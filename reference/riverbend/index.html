@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riverbend Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm and personal for volunteers; clear and calm for leaders.
+   IDEA: a church's own welcome booklet that walks with you, built on MissionForm.
+   PICTURE: the volunteer's phone journey beside the people who walk it with them.
+   COLOUR and TYPE: Riverbend teal and sand (the church's brand); MissionForm carbon and orange only in the review bar. Manrope.
+   LAYOUT: review bar, perspective tabs, one working view at a time. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F1EA,#121A1C);--card:light-dark(#FFFFFF,#1B2629);--sunk:light-dark(#EAE5DA,#0E1517);
+--ink:light-dark(#142A2F,#EEF2F1);--muted:light-dark(#566468,#A3B1B3);--line:light-dark(#DDD6C8,#2C3B3E);--line2:light-dark(#8A938F,#6E7C7F);
+--teal:light-dark(#1F6F78,#5FB3BC);--teal-ink:light-dark(#165A62,#7CC6CE);--teal-bg:light-dark(#E2EFEF,#173336);
+--gold:#E7B24A;--good:light-dark(#1F7A4D,#4CC38A);--good-bg:light-dark(#E4F1EA,#1B3328);--warn:light-dark(#8A5A00,#E8B53A);--warn-bg:light-dark(#F6EEDC,#3A2F17);
+--bad:light-dark(#B1253A,#F26B7A);--bad-bg:light-dark(#F8E4E7,#3A1F25);--mf:#17191C;--mfo:#FF5C28}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}button,input,textarea,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.rb{background:var(--mf);color:#F5F4F0;padding:10px max(3vw,16px);display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;font-size:13px}
+.rb .mf{display:flex;align-items:center;gap:8px;font-weight:700}
+.rb .note{color:#A1A19F}
+.rb .sp{flex:1}
+.rb button{background:transparent;border:1px solid #5C5D5E;color:#F5F4F0;border-radius:6px;padding:6px 12px;cursor:pointer;min-height:34px}
+.rb .saved{color:#A1A19F}
+.tabs{display:flex;gap:4px;padding:12px max(3vw,16px) 0;border-bottom:1px solid var(--line);background:var(--card);overflow-x:auto}
+.tabs button{border:0;background:none;padding:12px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.church{display:flex;align-items:center;gap:10px;margin-right:16px;padding-bottom:10px;font-weight:800;white-space:nowrap}
+.tabs{flex-wrap:wrap;align-items:center}#tabs{overflow-x:auto;max-width:100%}.tabs button{flex:none}.who-pick button{flex:none;max-width:100%}
+@media(max-width:700px){.tabs{padding-top:10px}#tabs{width:100%}.church{padding-bottom:0}}
+main{padding:clamp(20px,3vw,40px) max(3vw,16px) 64px;max-width:1320px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.pad{padding:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:14px}.tiny{font-size:13px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:700;white-space:nowrap}
+.t-good{background:var(--good-bg);color:var(--good)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-bad{background:var(--bad-bg);color:var(--bad)}.t-teal{background:var(--teal-bg);color:var(--teal-ink)}.t-n{background:var(--sunk);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+h2.h{font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:18px;line-height:1.3}
+.sample{font-size:13px;color:var(--muted);border:1px dashed var(--line2);border-radius:8px;padding:8px 12px;display:inline-block}
+textarea,input[type=text],select{width:100%;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:var(--card);font-size:16px}
+textarea{min-height:96px;resize:vertical}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.list>div{padding:14px 0;border-top:1px solid var(--line)}
+.list>div:first-child{border-top:0}
+.ph{background:repeating-linear-gradient(102deg,var(--sunk) 0 40px,color-mix(in srgb,var(--sunk) 80%,var(--line)) 40px 48px);border-radius:10px;min-height:140px;display:flex;align-items:flex-end;padding:12px}
+.ph span{background:var(--card);border-radius:6px;padding:6px 10px;font-size:13px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+<div class="rb" role="region" aria-label="Founder review">
+<span class="mf"><svg width="22" height="18" viewBox="0 0 123.56 100" aria-hidden="true"><path fill="#F5F4F0" d="M28.9 7.8L12.3 21.5L0.3 77.8L1.3 86.4L11.7 92.2L40.1 92.2L43.8 74.4L19.9 74.4L19 73.3L29 26.7L30.3 25.6L54.2 25.6L58 7.8ZM93.9 92.2L111.3 78.5L123.2 22.2L122.5 14.2L111.9 7.8L83.5 7.8L79.7 25.6L103.7 25.6L104.5 26.7L94.6 73.3L93.3 74.4L69.3 74.4L65.6 92.2Z"/><path fill="#FF5C28" d="M81.3 0L60 100L42.3 100L63.5 0Z"/></svg>Founder review · Ministry Knowledge &amp; Playbook prototype</span>
+<span class="note">Fictional church, people and materials. Not connected to any live system.</span>
+<span class="sp"></span><span class="saved" id="saved" aria-live="polite"></span>
+<button type="button" id="reset">Reset demo</button>
+</div>
+<nav class="tabs" aria-label="Perspective">
+<span class="church"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#1F6F78"/><path d="M5 15c3-3 5-3 8 0s5 3 8 0M5 10c3-3 5-3 8 0s5 3 8 0" stroke="#F4F1EA" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Riverbend Church</span>
+<div role="tablist" style="display:flex;gap:4px" id="tabs"></div>
+</nav>
+<main id="app" aria-live="polite"></main>
+<footer style="text-align:center;padding:0 16px 32px" class="tiny muted">Riverbend Church Playbook · Built with MissionForm</footer>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:24px}
+.fstep{border-top:4px solid var(--teal);padding-top:12px}
+.fstep b{display:block;font-size:17px}
+.who{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.who button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;min-height:44px}
+.who button span{display:block;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.flow{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.flow{grid-template-columns:1fr}}
+.vol{display:grid;grid-template-columns:390px minmax(0,1fr);gap:32px;align-items:start}
+.phone{border-radius:34px;background:#0F1416;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.18);position:sticky;top:16px}
+.scr{border-radius:26px;overflow:hidden;background:var(--bg);height:760px;overflow-y:auto}
+.vhead{background:var(--teal);color:#fff;padding:22px 20px 18px}
+.vhead p{opacity:.85;font-size:13px}
+.stage{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:12px 18px;align-items:start;border:0;background:none;width:100%;text-align:left;cursor:pointer}
+.dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid var(--line2);color:var(--muted)}
+.dot.done{background:var(--good);border-color:var(--good);color:#fff}
+.dot.now{background:var(--gold);border-color:var(--gold);color:#142A2F}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-top:8px;width:100%;text-align:left;cursor:pointer;min-height:52px}
+.lsec{padding:16px 20px;border-top:1px solid var(--line)}
+.lsec h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line2);border-radius:10px;padding:12px;margin-top:8px;background:var(--card);cursor:pointer}
+.opt.sel.ok{border-color:var(--good);background:var(--good-bg)}.opt.sel.no{border-color:var(--warn);background:var(--warn-bg)}
+.back{border:0;background:none;color:inherit;font-weight:700;cursor:pointer;padding:0;min-height:44px}
+.side h3{margin-bottom:10px}
+@media(max-width:900px){.vol{grid-template-columns:1fr}.phone{position:static;max-width:390px}}
+.who-pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.who-pick button{border:1px solid var(--line2);background:var(--card);border-radius:22px;padding:8px 14px;cursor:pointer;min-height:44px;font-weight:700}
+.who-pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.person{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center}
+.av{width:44px;height:44px;border-radius:50%;background:var(--teal-bg);color:var(--teal-ink);display:flex;align-items:center;justify-content:center;font-weight:800}
+.lane{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.lane>div{background:var(--sunk);border-radius:10px;padding:12px;min-height:120px}
+.lane h4{font-size:13px;margin-bottom:8px}
+.chip{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:6px}
+@media(max-width:1000px){.lane{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.lane{grid-template-columns:1fr 1fr}}
+dialog{border:0;border-radius:14px;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,22,.55)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:8px;border-bottom:1px solid var(--line)}td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<script type="application/json" id="seed">{"v":1}</script>
+<script>
+{
+const TPL = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAGES = [
+ {k:'belong',n:'Belong',d:'A personal welcome. Who we are, what we believe, why we exist.'},
+ {k:'understand',n:'Understand',d:'Why we serve and how we care for people.'},
+ {k:'equip',n:'Equip',d:'What your role needs: practical how-to and real situations.'},
+ {k:'experience',n:'Experience',d:'Serve alongside a mentor, then reflect together.'},
+ {k:'serve',n:'Serve',d:'A conversation with your leader, then your first Sunday.'},
+ {k:'grow',n:'Grow',d:'Encouragement, refreshers and, in time, leading others.'}];
+const MIN = {
+ fi:{name:'First Impressions',role:'Greeter',leader:'elena',color:'#1F6F78'},
+ prod:{name:'Production',role:'Audio volunteer',leader:'marcus',color:'#5A4FA0'},
+ kids:{name:'Next Gen',role:"Children's ministry volunteer",leader:'tasha',color:'#B5651D',safe:true}};
+const PEOPLE = {
+ jordan:{n:'Jordan Ellis',min:'fi',mentor:'maria'}, sam:{n:'Sam Okafor',min:'prod',mentor:'ben'}, priya:{n:'Priya Shah',min:'kids',mentor:'grace'},
+ chris:{n:'Chris Patel',min:'fi',mentor:'maria'}, lee:{n:'Lee Tran',min:'prod',mentor:'ben'}, ana:{n:'Ana Ruiz',min:'kids',mentor:'grace'}, dana:{n:'Dana Whitfield',min:'fi',mentor:'maria'},
+ maria:{n:'Maria Gómez',min:'fi',mentorOnly:1}, ben:{n:'Ben Carter',min:'prod',mentorOnly:1}, grace:{n:'Grace Kim',min:'kids',mentorOnly:1},
+ elena:{n:'Elena Brooks',min:'fi',title:'First Impressions Director'}, marcus:{n:'Marcus Hale',min:'prod',title:'Production Director'}, tasha:{n:'Tasha Green',min:'kids',title:'Next Gen Director'}};
+const VOLS = ['jordan','sam','priya','chris','lee','ana','dana'];
+// Pathway items. type: welcome | lesson | mentor | shadow | reflect | convo | first | ack | refresh | lead
+const BASE = m => ({
+ belong:[{id:'welcome',t:'A welcome from Pastor Daniel',ty:'welcome'},{id:'who',t:'Who we are',ty:'lesson'},{id:'why',t:'Why we serve',ty:'lesson'}],
+ understand:[{id:'care',t:'How we care for people',ty:'lesson'},{id:'expect',t:'What to expect when you serve',ty:'lesson'}],
+ equip:{fi:[{id:'fi_greet',t:'Greeting a first-time guest',ty:'lesson'},{id:'fi_doors',t:'Doors, timing and who to ask',ty:'lesson'}],
+        prod:[{id:'prod_mic',t:'When a microphone fails',ty:'lesson'},{id:'prod_check',t:'Line check and the 8:30 routine',ty:'lesson'}],
+        kids:[{id:'kids_pickup',t:'Check-in and safe pickup',ty:'lesson'},{id:'kids_room',t:'Leading a room with care',ty:'lesson'}]}[m],
+ experience:[{id:'mentor',t:'Meet your mentor',ty:'mentor'},{id:'shadow',t:'Shadow a Sunday',ty:'shadow'},{id:'reflect',t:'Reflect together',ty:'reflect'}],
+ serve:[{id:'convo',t:'Conversation with your leader',ty:'convo'},{id:'first',t:'Your first Sunday',ty:'first'}],
+ grow:[{id:'refresh',t:'Refresher and encouragement',ty:'refresh'},{id:'lead',t:'Interested in leading?',ty:'lead'}]});
+const L = {
+ who:{why:'Everyone who serves at Riverbend is part of one story: people finding and following Jesus together. Knowing that story is where serving starts.',
+  heart:'We are a church for people who are far from God and people who have been walking with him a long time. Both belong here.',
+  how:['We gather on Sundays at 9:00 and 11:00, and in homes during the week.','We say “come as you are” and mean it.','We would rather be clear than clever.'],
+  practice:'When someone asks you “what is this church about?”, you can answer in one sentence, in your own words.',
+  sc:{q:'A guest asks you in the lobby: “So what kind of church is this?” What do you say?',o:[['Tell them what our church believes, in your own words, and invite them to the Next Steps class.',1,'That is it. Short, honest, and a door to go further.'],['Hand them the bulletin.',0,'The bulletin helps, but they asked you. A sentence from a person lands better.'],['Explain every belief in our statement of faith.',0,'Good intent, wrong moment. Keep it short and offer the class.']]},
+  reflect:'What first made you feel at home at Riverbend?',src:['Riverbend Welcome Guide','§1 Who we are',['Sep 2026 · Pastor Daniel Reyes · Updated service times','Jan 2026 · Communications team · First edition']]},
+ why:{why:'Serving is how we live out what we believe: that every person matters to God.',heart:'We serve because we were served first. Nobody at Riverbend is a volunteer “filling a slot.” You are part of how someone meets God.',
+  how:['Serve from a full tank: rest is part of serving.','Serve with a team, never alone.','Ask for help early.'],practice:'You will rarely see the full result of one Sunday. A kind word at the door can be the reason someone comes back.',
+  sc:{q:'You are scheduled to serve, but it has been a hard week and you are running on empty. What do you do?',o:[['Tell your leader honestly and ask whether you can swap this week.',1,'Exactly. We would rather you rest than serve empty. Your leader would rather know.'],['Push through and say nothing.',0,'We appreciate the heart, but serving empty wears people down. Tell your leader.'],['Just do not show up.',0,'That leaves your team short. A message, even late, helps them plan.']]},
+  reflect:'Who served you when you first came to church? What did they do?',src:['Riverbend Welcome Guide','§2 Why we serve',['Jan 2026 · Pastor Daniel Reyes · First edition']]},
+ care:{why:'How we treat people on a Sunday says more than anything we say from the stage.',heart:'Romans 15:7 (WEB): “Therefore receive one another, even as Christ also received you, to the glory of God.”',
+  how:['Notice people, especially anyone standing alone.','Learn names and use them.','When something is beyond you, bring in a leader. Never guess.'],practice:'Care looks like a coffee refilled, a door held, a parent walked to the right room, a name remembered next week.',
+  sc:{q:'Someone in the lobby is visibly upset and crying. What do you do?',o:[['Gently ask if they are OK, offer a quiet place, and find a pastor or care team member.',1,'Yes. Be present, offer space, and bring in the care team. You do not need to fix it.'],['Give them space and keep walking.',0,'Respect matters, but a gentle offer of help is how we care.'],['Ask them what is wrong in front of everyone.',0,'Move the conversation somewhere private first.']]},
+  reflect:'Think of a time someone cared for you well. What did they actually do?',src:['Riverbend Care Practices','§1 Everyone is a carer',['Mar 2026 · Care team · Added quiet room locations']]},
+ expect:{why:'Clear expectations are a kindness. You should never wonder whether you are doing it right.',heart:'We want serving to be life-giving, not confusing.',
+  how:['Most teams serve two Sundays a month.','Arrive 45 minutes before the service you serve.','Use the Playbook to swap or decline, not a group text.'],practice:'If you will be late, message your team leader before 8:00 a.m.',
+  sc:{q:'You will be 15 minutes late on a Sunday you are scheduled. What do you do?',o:[['Message your team leader through the Playbook before 8:00 a.m.',1,'That gives them time to adjust. Thank you.'],['Text a friend on the team.',0,'Your friend may not see it. Your leader needs to know.'],['Just come in late quietly.',0,'Your team may already be covering for you without knowing why.']]},
+  reflect:'What helps you show up rested and ready on a Sunday morning?',src:['Riverbend Serving Expectations','§1–3',['Aug 2026 · Operations · Updated arrival time to 45 minutes']]},
+ fi_greet:{why:'A first-time guest decides within minutes whether they belong. The greeter is often the first face they see.',heart:'Romans 15:7: we welcome others the way Christ welcomed us. Greeting is ministry, not traffic control.',
+  how:['Notice first: step toward people who pause or look for signs.','Name, then direction: give your first name, ask theirs, offer to walk them where they are going.','Hand off, do not drop off: introduce them to the next person by name.'],
+  practice:'A family arrives at 10:58 with two kids. You walk them to Kids check-in, introduce them to Grace by name, then point the parents to the auditorium.',
+  sc:{q:'A family with two young kids arrives at 10:58, unsure where to go. What do you do first?',o:[['Walk them to Kids check-in and introduce them to the check-in leader by name.',1,'That is how we do it here. Walking with them takes 60 seconds and changes their morning.'],['Point down the hall to Kids check-in.',0,'Directions are fine, but walking with them is our practice. They are new and running late.'],['Tell them service is starting and they should hurry.',0,'Never rush a guest. A calm welcome matters more than the start time.']]},
+  reflect:'What would make a first-time guest feel genuinely welcome, not processed?',src:['First Impressions Playbook','§2.3 Greeting a first-time guest',['Oct 2026 · Elena Brooks · Added Kids hand-off step','May 2026 · Elena Brooks · First edition']]},
+ fi_doors:{why:'Consistent doors and timing mean guests never walk into a locked or empty entrance.',heart:'Being ready early is a way of saying “we were expecting you.”',how:['Doors team in place 30 minutes before service.','Main doors open, side doors staffed until 10 minutes after start.','Questions you cannot answer go to the First Impressions host at the info desk.'],practice:'At 10:30 you are at the east doors with a host lanyard on, coffee in the lobby ready.',
+  sc:{q:'A guest asks where to park for accessible seating. You are not sure. What do you do?',o:[['Walk them to the info desk host, who has the accessibility map.',1,'Right. When you are unsure, hand off to the host.'],['Guess the closest lot.',0,'Never guess. A wrong answer is worse than a hand-off.'],['Tell them to ask at the info desk.',0,'Close, but walk them there.']]},
+  reflect:'Where do you feel least sure on a Sunday morning? Ask your mentor about it.',src:['First Impressions Playbook','§1 Doors and timing',['Oct 2026 · Elena Brooks · Updated side-door timing']]},
+ prod_mic:{why:'When a microphone fails during the message, 700 people stop hearing God’s word. A calm, practised response keeps the room with the speaker.',heart:'Production serves the moment, not the gear. The goal is that nobody remembers the problem.',
+  how:['Do not troubleshoot from the stage. Mute the failed channel at the console.','Signal the stage manager, who hands the backup handheld to the speaker.','Bring up the backup channel (CH 2), then check the pack at the next break.'],
+  practice:'Pastor Daniel’s headset drops at minute 12. Within 15 seconds the stage manager hands him the handheld and you have CH 2 up. Nobody else moves.',
+  sc:{q:'The pastor’s headset cuts out mid-message. What is your first move?',o:[['Mute the dead channel, signal the stage manager for the backup handheld, bring up CH 2.',1,'Exactly the Riverbend procedure. Fast, quiet, no one on stage.'],['Walk up and swap the battery pack.',0,'Never troubleshoot on stage during the message. Use the backup.'],['Turn up the room mics until he is audible.',0,'That brings in feedback and noise. Use the backup handheld.']]},
+  reflect:'What helps you stay calm when something goes wrong in the booth?',src:['Production Playbook','§4.2 Wireless failure during a message',['Nov 2026 · Marcus Hale · Backup moved to CH 2','Feb 2026 · Marcus Hale · First edition']]},
+ prod_check:{why:'Most Sunday problems are found at 8:30, not 9:05.',heart:'Preparation is a way of honouring the people who will be in the room.',how:['Batteries: fresh in every pack, every Sunday.','Line check every input with the band by 8:30.','Walk the room once during rehearsal and listen.'],practice:'You find a crackle on the keys DI at 8:25, swap the cable, and note it in the log.',
+  sc:{q:'At 8:28 a guitar input is crackling. What do you do?',o:[['Swap the cable now and log it.',1,'Yes. Fix it at 8:28, not at 9:05.'],['Wait and see if it clears up.',0,'It rarely does. Swap it now.'],['Mute the guitar for the whole service.',0,'Only as a last resort, and tell the worship leader.']]},
+  reflect:'What is one thing you would add to the 8:30 routine?',src:['Production Playbook','§2 Sunday routine',['Nov 2026 · Marcus Hale · Battery rule added']]},
+ kids_pickup:{why:'Parents trust us with what matters most to them. Safe pickup is how we keep that trust every single week.',heart:'Jesus said “Let the little children come to me.” Keeping them safe is part of welcoming them.',
+  how:['Release a child only to an adult with the matching pickup tag.','No tag: the child stays in the room and you call the Next Gen leader. No exceptions.','Two approved adults in every room, always.'],
+  practice:'A grandparent arrives without a tag. You keep the child in the room, smile, and radio Tasha, who verifies with the parent.',
+  sc:{q:'A parent arrives at pickup without the printed tag, clearly frustrated. What do you do?',o:[['Keep the child in the room and call the Next Gen leader to verify, warmly and calmly.',1,'Exactly. The rule protects every family, including this one. The leader handles the exception.'],['Release the child, since the child clearly knows the parent.',0,'Never release without a matching tag. Call the leader. This is non-negotiable.'],['Send the parent back to the check-in desk alone.',0,'Stay with them and call the leader so the family is not passed around.']]},
+  reflect:'How would you explain the pickup rule to a frustrated parent, kindly?',src:['Next Gen Safety Policy','§3 Check-in and pickup',['Sep 2026 · Tasha Green · Clarified grandparent pickup','Jan 2026 · Next Gen · Adopted by elders']]},
+ kids_room:{why:'Kids learn whether church is safe and joyful from the adults in the room.',heart:'Every child should be known by name and leave knowing God loves them.',how:['Learn every name by the end of the hour.','Get down to eye level.','Follow the lesson plan, but follow the child first.'],practice:'A shy five-year-old will not join the circle. You sit nearby, invite once, and let them watch.',
+  sc:{q:'A child is crying for their parent ten minutes in. What do you do?',o:[['Comfort them, try a calm activity, and if it continues, page the parent with the check-in system.',1,'Right. Comfort first, then page the parent. Never leave the room with the child alone.'],['Walk the child to find their parent.',0,'Never leave the room alone with a child. Page the parent instead.'],['Let them cry it out.',0,'Comfort first. Paging the parent is fine.']]},
+  reflect:'What helped you feel safe as a kid? How could you give that to someone else?',src:['Next Gen Playbook','§2 In the room',['Aug 2026 · Tasha Green · First edition']]}};
+const SAFE = [{k:'bg',t:'Background check (through Planning Center)'},{k:'policy',t:'Child safety policy read and signed'},{k:'train',t:'Safeguarding training (60 min, in person)'}];
+const DOCS = [['Riverbend Welcome Guide','All','Approved','Sep 2026','Pastor Daniel Reyes'],['Riverbend Care Practices','All','Approved','Mar 2026','Care team'],['Riverbend Serving Expectations','All','Approved','Aug 2026','Operations'],['First Impressions Playbook','First Impressions','Approved','Oct 2026','Elena Brooks'],['Production Playbook','Production','Approved','Nov 2026','Marcus Hale'],['Next Gen Safety Policy','Next Gen','Approved by elders','Sep 2026','Tasha Green'],['Next Gen Playbook','Next Gen','Approved','Aug 2026','Tasha Green']];
+
+function seed(){
+ const p = {}; const all = m => [].concat(...STAGES.map(s=>BASE(m)[s.k].map(i=>i.id)));
+ const upto = (m,n) => all(m).slice(0,n);
+ p.jordan={done:upto('fi',6),inv:1,ref:{why:'My first Sunday someone remembered my name the next week.'},fb:[],notes:[],acks:[],safe:{}};
+ p.sam={done:upto('prod',8),inv:1,ref:{},fb:[{by:'ben',t:'Sam ran the line check with me and caught a bad DI cable. Calm under pressure. Keep practising the backup-mic handoff.',ready:false,d:'Dec 1'}],notes:[],acks:[],safe:{},shadow:'Sun Dec 14 · 9:00 with Ben'};
+ p.priya={done:upto('kids',3),inv:1,ref:{},fb:[],notes:[],acks:[],safe:{bg:'pending',policy:false,train:false}};
+ p.chris={done:upto('fi',13),inv:1,ref:{},fb:[],notes:[],acks:['fi_doors_v2'],safe:{},leadInterest:true};
+ p.lee={done:upto('prod',10),inv:1,ref:{},fb:[{by:'ben',t:'Lee handled a full Sunday on the console with me nearby. Ready for a conversation with Marcus.',ready:true,d:'Nov 30'}],notes:[],acks:[],safe:{}};
+ p.ana={done:upto('kids',10),inv:1,ref:{},fb:[{by:'grace',t:'Ana is warm with the kids and followed pickup perfectly, including a tricky grandparent pickup.',ready:true,d:'Nov 23'}],notes:[],acks:[],safe:{bg:'cleared',policy:true,train:true}};
+ p.dana={done:upto('fi',13),inv:1,ref:{},fb:[],notes:[],acks:[],safe:{}};
+ return {v:1,p,cfg:{off:{},custom:{}},updates:[{id:'fi_doors_v2',min:'fi',t:'Side doors now staffed until 10 minutes after start',d:'Oct 2026'}],ui:{view:'journey',vol:'jordan',mentor:'maria',leader:'all'}};
+}
+let S; try{ const raw=document.getElementById('seed').textContent; const j=JSON.parse(raw); S = j.p ? j : null }catch(e){S=null}
+if(!S){ try{ const ls=localStorage.getItem('rb-playbook-v1'); if(ls) S=JSON.parse(ls) }catch(e){} }
+if(!S) S = seed();
+let ui = Object.assign({view:'journey',vol:'jordan',mentor:'maria',leader:'all',screen:null}, (()=>{try{return JSON.parse(localStorage.getItem('rb-ui')||'{}')}catch(e){return {}}})());
+let art=null, pubT=null;
+(async()=>{ try{ art = await window.claude?.use?.('artifact') }catch(e){ art=null } })();
+function save(msg,local){
+ try{ localStorage.setItem('rb-playbook-v1', JSON.stringify(S)) }catch(e){}
+ $('#saved').textContent = msg || 'Saved';
+ if(art && !local){ clearTimeout(pubT); pubT=setTimeout(async()=>{ try{ const json=JSON.stringify(S).replace(/</g,'\\u003c'); const html=TPL.replace(/<script type="application\/json" id="seed">[\s\S]*?<\/script>/, '<script type="application/json" id="seed">'+json+'<\/script>'); await art.publish(html) }catch(e){ $('#saved').textContent='Saved on this device' } },1200) }
+}
+function saveUi(){ try{ localStorage.setItem('rb-ui', JSON.stringify(ui)) }catch(e){} }
+
+const items = m => STAGES.map(s=>({...s, items:BASE(m)[s.k].filter(i=>!(S.cfg.off[m]||{})[i.id]).concat((S.cfg.custom[m]||{})[s.k]||[])}));
+function stageOf(pid){ const pr=S.p[pid], m=PEOPLE[pid].min; const st=items(m); for(let i=0;i<st.length;i++){ if(st[i].items.some(it=>!pr.done.includes(it.id))) return i } return 5 }
+const isDone=(pid,id)=>S.p[pid].done.includes(id);
+function safeDone(pid){ const s=S.p[pid].safe; return s.bg==='cleared' && s.policy && s.train }
+const ini = n => n.split(' ').map(x=>x[0]).join('');
+const nm = id => PEOPLE[id].n.split(' ')[0];
+
+const TABS=[['journey','The journey'],['volunteer','Volunteer'],['mentor','Mentor'],['leader','Ministry leader'],['admin','Administrator']];
+function tabs(){ $('#tabs').innerHTML = TABS.map(([k,t])=>`<button role="tab" aria-selected="${ui.view===k}" data-tab="${k}">${t}</button>`).join('') }
+function go(view, extra){ Object.assign(ui,{view,screen:null},extra||{}); saveUi(); render(); window.scrollTo({top:0}) }
+
+// ---------- Journey (founder review) ----------
+function vJourney(){
+ const steps=[['Invitation','A leader invites a person by name. Pastor Daniel’s welcome is the first thing they see.',[['Volunteer','See Priya’s invitation',{view:'volunteer',vol:'priya',screen:'invite'}]]],
+ ['Belong','Who we are, what we believe, why we exist.',[['Volunteer','Jordan’s journey',{view:'volunteer',vol:'jordan'}]]],
+ ['Understand','Why we serve and how we care for people.',[['Volunteer','A lesson: How we care',{view:'volunteer',vol:'jordan',screen:'lesson:care'}]]],
+ ['Equip','Role-specific how-to and real situations, different for every ministry.',[['Volunteer','Greeter scenario',{view:'volunteer',vol:'jordan',screen:'lesson:fi_greet'}],['Volunteer','Audio scenario',{view:'volunteer',vol:'sam',screen:'lesson:prod_mic'}],['Volunteer','Kids pickup scenario',{view:'volunteer',vol:'priya',screen:'lesson:kids_pickup'}]]],
+ ['Experience','A mentor, a shadowed Sunday, reflection together.',[['Mentor','Ben’s mentees',{view:'mentor',mentor:'ben'}]]],
+ ['Serve','A real conversation with the leader, then a first Sunday.',[['Leader','Confirm readiness',{view:'leader',leader:'all'}]]],
+ ['Grow','Encouragement, procedure updates, future leaders.',[['Administrator','Pathways and knowledge',{view:'admin'}]]]];
+ return `<p class="muted small">Ministry Knowledge &amp; Playbook · founder review</p>
+ <h2 class="h" style="margin-top:6px;max-width:900px">From an invitation to a prepared, cared-for person serving on Sunday.</h2>
+ <p class="muted" style="margin-top:12px;max-width:760px">Riverbend Church is fictional. Follow one person at a time, or switch perspective with the tabs. Everything you do here is saved, so the journey moves forward as you test it.</p>
+ <div class="flow">${steps.map(([t,d,l],i)=>`<div class="fstep"><span class="tiny muted">${i===0?'Start':'Stage '+i}</span><b>${t}</b><p class="small muted" style="margin-top:4px">${d}</p><div class="who">${l.map(([who,lab,go],j)=>`<button type="button" data-go='${esc(JSON.stringify(go))}'><span>${who}</span>${lab}</button>`).join('')}</div></div>`).join('')}</div>
+ <div class="grid3" style="margin-top:32px">
+ <div class="card pad"><h3>What this never does</h3><p class="small muted" style="margin-top:8px">No spiritual maturity scores, no ranking of anyone’s faith, no software verdicts in place of pastoral discernment. Readiness is confirmed by a leader in a conversation, never by a quiz.</p></div>
+ <div class="card pad"><h3>Safeguarding stays separate</h3><p class="small muted" style="margin-top:8px">Next Gen background checks, the safety policy and in-person training are required and tracked on their own. Finishing lessons never unlocks serving with children.</p></div>
+ <div class="card pad"><h3>Answers come from the church</h3><p class="small muted" style="margin-top:8px">Every lesson cites the approved Riverbend document and its revision history. The Playbook never invents a policy or a theological position.</p></div></div>
+ ${pcFit()}`;
+}
+function pcFit(){
+ const rows=[['People','Profiles, households, contact info','Read: who the volunteer is. No second copy of people.'],['People · Workflows','Workflow cards and steps, card assignee','One workflow per pathway; stages map to steps; mentor is the card assignee.'],['People · Background checks','Check status from the church’s screening provider','Read-only: Next Gen safeguarding status. Never stored or re-run here.'],['People · Forms','Form submissions','Child safety policy signature and procedure acknowledgments.'],['Services · Teams and positions','Team membership and positions','On leader confirmation, add the person to the team position.'],['Services · Schedules and blockouts','Who is scheduled when, unavailable dates','Shadow Sundays and first Sunday are scheduled where the team already schedules.']];
+ return `<div class="card" style="margin-top:32px"><div class="pad"><h3>How this could sit on Planning Center</h3><p class="small muted" style="margin-top:6px">Investigation only. Nothing here is connected; people, scheduling and screening would stay in Planning Center, and the Playbook adds what it lacks: lessons from the church’s own materials, scenarios, mentoring, reflection and leader confirmation.</p></div>
+ <div style="overflow-x:auto;padding:0 22px 18px"><table><thead><tr><th>Planning Center</th><th>What is there</th><th>How the Playbook would use it</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+// ---------- Volunteer ----------
+function vVolunteer(){
+ const pid=ui.vol, P=PEOPLE[pid], M=MIN[P.min], pr=S.p[pid];
+ const pick=`<div class="who-pick" role="group" aria-label="Choose a volunteer">${['jordan','sam','priya'].map(id=>`<button type="button" aria-pressed="${ui.vol===id}" data-vol="${id}">${PEOPLE[id].n} · ${MIN[PEOPLE[id].min].role}</button>`).join('')}</div>`;
+ let scr;
+ if(!pr.inv || ui.screen==='invite') scr=sInvite(pid);
+ else if(ui.screen&&ui.screen.startsWith('lesson:')) scr=sLesson(pid, ui.screen.slice(7));
+ else if(ui.screen&&ui.screen.startsWith('item:')) scr=sItem(pid, ui.screen.slice(5));
+ else scr=sHome(pid);
+ const si=stageOf(pid);
+ return `${pick}<div class="vol"><div class="phone"><div class="scr" id="scr">${scr}</div></div>
+ <div class="side"><p class="muted small">What ${nm(pid)} sees</p><h2 class="h" style="margin:6px 0 12px">${esc(P.n)} · ${M.role}, ${M.name}</h2>
+ <p class="muted" style="max-width:620px">The volunteer experience is mobile-first and carries Riverbend’s voice. Tap through the phone: open lessons, try the scenarios, write a reflection. Progress saves and shows up for ${nm(P.mentor)} (mentor) and ${nm(M.leader)} (leader).</p>
+ <div class="grid2" style="margin-top:20px">
+ <div class="card pad"><h3>Where ${nm(pid)} is</h3><p style="margin-top:6px"><b>${STAGES[si].n}</b>: ${STAGES[si].d}</p><p class="small muted" style="margin-top:8px">Mentor: ${PEOPLE[P.mentor].n}</p></div>
+ <div class="card pad"><h3>How ${M.name} is different</h3><p class="small muted" style="margin-top:6px">${P.min==='fi'?'Greeters learn to notice, name and hand off. Practical: doors, timing, walking families to Kids.':P.min==='prod'?'Audio volunteers learn the console routine and a calm failure procedure. Practical: line check by 8:30, backup on CH 2.':'Kids volunteers learn safe pickup and caring for a room. Safeguarding is required separately before serving.'}</p></div>
+ ${M.safe?`<div class="card pad" style="grid-column:1/-1"><h3>Required before serving with children</h3><p class="small muted" style="margin:6px 0 10px">Tracked separately from learning. ${nm(M.leader)} confirms these, not the app.</p>${SAFE.map(x=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span>${x.t}</span>${safeTag(pr.safe[x.k])}</div>`).join('')}</div>`:''}
+ <div class="ph" style="grid-column:1/-1;min-height:180px"><span>Photo placeholder · ${P.min==='fi'?'A greeter walking a family to Kids check-in':P.min==='prod'?'An audio volunteer and mentor at the console during rehearsal':'A kids volunteer at eye level with a child, room in the background'}</span></div>
+ </div></div></div>`;
+}
+function safeTag(v){ return v==='cleared'||v===true?'<span class="tag t-good">Complete</span>':v==='pending'?'<span class="tag t-warn">In progress</span>':'<span class="tag t-n">Not started</span>' }
+function sInvite(pid){ const P=PEOPLE[pid], M=MIN[P.min], L0=PEOPLE[M.leader];
+ return `<div class="vhead" style="padding-bottom:28px"><p>Riverbend Church</p><h2 style="font-size:26px;line-height:1.2;margin-top:10px">${esc(nm(pid))}, we would love to have you on the ${M.name} team.</h2></div>
+ <div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+ <div class="card pad"><p class="small">“${esc(nm(pid))}, I noticed how you welcome people. ${M.name} is where that matters most. I would love to walk with you as you get started.”</p><p class="tiny muted" style="margin-top:8px">${L0.n}, ${L0.title}</p></div>
+ <div class="ph" style="min-height:170px"><span>Video placeholder · A 90-second welcome from Pastor Daniel</span></div>
+ <p class="small muted">Six stages, at your pace, mostly on your phone. A mentor walks the last part with you. You can step back any time.</p>
+ <button class="btn pri" type="button" data-act="accept">Yes, I’m in</button>
+ <button class="btn" type="button" data-act="later">Not right now</button></div>`; }
+function sHome(pid){ const P=PEOPLE[pid], M=MIN[P.min], st=items(P.min), si=stageOf(pid);
+ const left=st[si].items.filter(i=>!isDone(pid,i.id)).length;
+ return `<div class="vhead"><p>Riverbend Church · ${M.name}</p><h2 style="font-size:24px;line-height:1.2;margin-top:8px">Hi ${esc(nm(pid))}. You’re in <span style="color:var(--gold)">${STAGES[si].n}</span>.</h2><p style="margin-top:6px">${left?left+' thing'+(left>1?'s':'')+' left in this stage. No rush.':'This stage is done.'}</p></div>
+ <div style="padding:8px 0 20px">${st.map((s,i)=>{ const state=i<si?'done':i===si?'now':'';
+  return `<div><button class="stage" type="button" aria-expanded="${i===si}" data-stage="${i}"><span class="dot ${state}">${i<si?'✓':i+1}</span><span><b>${s.n}</b><span class="tiny muted" style="display:block">${s.d}</span></span></button>
+  ${i===si||ui.open===i?`<div style="padding:0 18px 8px 62px">${s.items.map(it=>`<button class="item" type="button" data-item="${it.id}"><span>${esc(it.t)}</span>${isDone(pid,it.id)?'<span class="tag t-good">Done</span>':it.ty==='lesson'?'<span class="tag t-teal">8 min</span>':'<span class="tag t-n">Open</span>'}</button>`).join('')}</div>`:''}</div>`}).join('')}
+ ${S.updates.filter(u=>u.min===P.min&&si>=4&&!S.p[pid].acks.includes(u.id)).map(u=>`<div class="card pad" style="margin:8px 18px"><b class="small">Procedure update</b><p class="small" style="margin-top:4px">${esc(u.t)}</p><button class="btn sm" style="margin-top:10px" type="button" data-ack="${u.id}">I’ve read this</button></div>`).join('')}
+ </div>`; }
+function sLesson(pid,id){ const l=L[id]; if(!l) return sHome(pid); const ans=(S.p[pid].sc||{})[id]; const ref=(S.p[pid].ref||{})[id]||'';
+ const title=[].concat(...STAGES.map(s=>BASE(PEOPLE[pid].min)[s.k])).find(i=>i.id===id)?.t||'';
+ return `<div style="padding:12px 20px"><button class="back" type="button" data-home>← Back</button></div>
+ <div style="padding:0 20px 14px"><p class="tiny muted">Ministry Knowledge · ${esc(l.src[0])}</p><h2 style="font-size:24px;line-height:1.2;margin-top:4px">${esc(title)}</h2></div>
+ <div class="lsec"><h4>Why this matters</h4><p class="small">${esc(l.why)}</p></div>
+ <div class="lsec"><h4>The heart behind it</h4><p class="small">${esc(l.heart)}</p></div>
+ <div class="lsec"><h4>How we do it here</h4><ol class="small" style="margin:0;padding-left:20px">${l.how.map(h=>`<li style="margin-bottom:6px">${esc(h)}</li>`).join('')}</ol></div>
+ <div class="lsec"><h4>What this looks like</h4><div class="ph" style="min-height:120px;margin-bottom:10px"><span>Photo placeholder</span></div><p class="small">${esc(l.practice)}</p></div>
+ <div class="lsec"><h4>A real situation</h4><p class="small"><b>${esc(l.sc.q)}</b></p>${l.sc.o.map((o,i)=>`<button class="opt small ${ans===i?'sel '+(o[1]?'ok':'no'):''}" type="button" data-sc="${id}:${i}">${esc(o[0])}${ans===i?`<span style="display:block;margin-top:6px;font-weight:700">${esc(o[2])}</span>`:''}</button>`).join('')}<p class="tiny muted" style="margin-top:8px">This is practice, not a test. Nothing is scored.</p></div>
+ <div class="lsec"><h4>Reflect</h4><label for="refl">${esc(l.reflect)}</label><textarea id="refl" placeholder="A few words is plenty. Your mentor can see this.">${esc(ref)}</textarea></div>
+ <div class="lsec"><h4>Source</h4><p class="small"><b>${esc(l.src[0])}</b>, ${esc(l.src[1])}</p>${l.src[2].map(r=>`<p class="tiny muted">${esc(r)}</p>`).join('')}<p class="tiny muted" style="margin-top:6px">Sample Riverbend material written for this prototype.</p></div>
+ <div style="padding:16px 20px 28px"><button class="btn pri" style="width:100%" type="button" data-finish="${id}">${isDone(pid,id)?'Save and go back':'Finish lesson'}</button></div>`; }
+function sItem(pid,id){ const P=PEOPLE[pid], pr=S.p[pid], mt=PEOPLE[P.mentor], ld=PEOPLE[MIN[P.min].leader]; const all=[].concat(...items(P.min).map(s=>s.items)); const it=all.find(i=>i.id===id)||{t:'',ty:''};
+ let body='';
+ if(it.ty==='welcome') body=`<div class="ph" style="min-height:190px"><span>Video placeholder · Pastor Daniel’s welcome</span></div><p class="small" style="margin-top:12px">“Whatever brought you here, we are glad you are part of this. Serving is not about filling a slot. It is about the people who will walk through our doors and meet Jesus. Thank you for saying yes.”</p><p class="tiny muted" style="margin-top:6px">Pastor Daniel Reyes (fictional)</p>`;
+ else if(it.ty==='mentor') body=`<div class="person"><div class="av">${ini(mt.n)}</div><div><b>${mt.n}</b><p class="tiny muted">Your mentor · serving on ${MIN[P.min].name} for 4 years</p></div></div><p class="small" style="margin-top:12px">“I remember my first Sunday. I will be right next to you for yours.”</p><p class="small muted" style="margin-top:10px">${mt.n.split(' ')[0]} will reach out this week to grab coffee before your shadow Sunday.</p>`;
+ else if(it.ty==='shadow') body=`<p class="small"><b>${esc(pr.shadow||'Sunday Dec 14 · 9:00 with '+nm(P.mentor))}</b></p><p class="small muted" style="margin-top:6px">Arrive 45 minutes early. You will watch first, then do it with ${nm(P.mentor)} beside you. Scheduled where your team already schedules (Planning Center Services).</p>`;
+ else if(it.ty==='reflect') body=`<label for="refl">After your shadow Sunday: what surprised you, and what do you want to practise?</label><textarea id="refl">${esc((pr.ref||{}).after||'')}</textarea>${(pr.fb||[]).map(f=>`<div class="card pad" style="margin-top:12px"><p class="tiny muted">From ${PEOPLE[f.by].n} · ${esc(f.d)}</p><p class="small" style="margin-top:4px">${esc(f.t)}</p></div>`).join('')}`;
+ else if(it.ty==='convo') body=`<p class="small">${ld.n} will sit down with you for 20 minutes. It is a conversation, not an exam: how you are doing, what you have learned, any questions.</p>${pr.confirmed?`<p class="tag t-good" style="margin-top:12px">${nm(MIN[P.min].leader)} confirmed you’re ready</p>`:`<p class="tag t-n" style="margin-top:12px">${MIN[P.min].safe&&!safeDone(pid)?'Safeguarding first, then your conversation':'Waiting for your conversation'}</p>`}`;
+ else if(it.ty==='first') body=`<p class="small">Your first Sunday serving. ${nm(P.mentor)} will be nearby. Afterwards, ${nm(MIN[P.min].leader)} will check in.</p>`;
+ else if(it.ty==='refresh') body=`<p class="small">Every few months, a short refresher and any procedure updates. And a note from your leader, because what you do matters.</p>`;
+ else if(it.ty==='lead') body=`<p class="small">Some people find they love helping others get started. If that is you, tell ${nm(MIN[P.min].leader)}.</p><button class="btn" style="margin-top:12px" type="button" data-lead>${pr.leadInterest?'Told '+nm(MIN[P.min].leader):'I might be interested'}</button>`;
+ else body=`<p class="small muted">Custom step added by Riverbend.</p>`;
+ const canDone=!['convo','first'].includes(it.ty)||pr.confirmed;
+ return `<div style="padding:12px 20px"><button class="back" type="button" data-home>← Back</button></div>
+ <div style="padding:0 20px 20px"><h2 style="font-size:24px;line-height:1.2;margin-bottom:14px">${esc(it.t)}</h2>${body}
+ ${canDone?`<button class="btn pri" style="width:100%;margin-top:20px" type="button" data-done="${id}">${isDone(pid,id)?'Done · go back':'Mark as done'}</button>`:''}</div>`; }
+
+// ---------- Mentor ----------
+function vMentor(){ const mid=ui.mentor, mm=PEOPLE[mid]; const mine=VOLS.filter(v=>PEOPLE[v].mentor===mid);
+ return `<div class="who-pick" role="group" aria-label="Choose a mentor">${['maria','ben','grace'].map(id=>`<button type="button" aria-pressed="${mid===id}" data-mentor="${id}">${PEOPLE[id].n} · ${MIN[PEOPLE[id].min].name}</button>`).join('')}</div>
+ <h2 class="h">The people ${esc(mm.n.split(' ')[0])} is walking with</h2><p class="muted" style="margin-top:8px;max-width:760px">Mentors see where each person is, what they wrote in their reflections, and when they are shadowing. Feedback is words, never a score.</p>
+ <div class="grid2" style="margin-top:24px">${mine.map(v=>{ const pr=S.p[v], si=stageOf(v);
+  return `<div class="card pad"><div class="person"><div class="av">${ini(PEOPLE[v].n)}</div><div><b>${PEOPLE[v].n}</b><p class="tiny muted">${MIN[PEOPLE[v].min].role} · ${STAGES[si].n}</p></div>${si>=3&&si<4?'<span class="tag t-teal">Shadowing soon</span>':si>=4?'<span class="tag t-good">Serving or ready</span>':'<span class="tag t-n">Learning</span>'}</div>
+  ${Object.entries(pr.ref||{}).filter(([k,t])=>t).slice(0,2).map(([k,t])=>`<div style="margin-top:12px;padding:10px 12px;background:var(--sunk);border-radius:8px"><p class="tiny muted">${nm(v)} reflected</p><p class="small">“${esc(t)}”</p></div>`).join('')}
+  ${pr.shadow?`<p class="small" style="margin-top:12px"><b>Shadow:</b> ${esc(pr.shadow)}</p>`:''}
+  ${(pr.fb||[]).map(f=>`<p class="tiny muted" style="margin-top:10px">Your note · ${esc(f.d)}${f.ready?' · suggested a leader conversation':''}</p><p class="small">${esc(f.t)}</p>`).join('')}
+  <details style="margin-top:14px"><summary class="btn sm" style="list-style:none">Write feedback</summary>
+  <div style="margin-top:12px"><label for="fb-${v}">What went well, and what should ${nm(v)} keep practising?</label><textarea id="fb-${v}"></textarea>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="rd-${v}" style="width:20px;height:20px"> I think ${nm(v)} is ready for a conversation with ${nm(MIN[PEOPLE[v].min].leader)}</label>
+  <button class="btn pri sm" style="margin-top:10px" type="button" data-fb="${v}">Send to ${nm(v)} and ${nm(MIN[PEOPLE[v].min].leader)}</button></div></details></div>` }).join('')}</div>`; }
+
+// ---------- Leader ----------
+function vLeader(){ const f=ui.leader; const vols=VOLS.filter(v=>f==='all'||PEOPLE[v].min===f);
+ const lanes=STAGES.map((s,i)=>`<div><h4>${s.n}</h4>${vols.filter(v=>stageOf(v)===i).map(v=>`<span class="chip"><b>${PEOPLE[v].n}</b><br><span class="muted">${MIN[PEOPLE[v].min].role}</span></span>`).join('')||'<span class="tiny muted">No one here right now</span>'}</div>`).join('');
+ const ready=vols.filter(v=>stageOf(v)===4 && !S.p[v].confirmed && ((S.p[v].fb||[]).some(x=>x.ready)));
+ const shadows=vols.filter(v=>S.p[v].shadow && stageOf(v)<=3);
+ const kids=vols.filter(v=>PEOPLE[v].min==='kids');
+ const enc=vols.map(v=>{ const pr=S.p[v]; if(stageOf(v)===2&&pr.done.length) return [v,`${nm(v)} reached the role lessons. A short note goes a long way.`]; if(pr.confirmed&&!pr.notes.length) return [v,`${nm(v)} just got confirmed. Tell them you’re glad they’re on the team.`]; if(stageOf(v)===5&&!pr.notes.length) return [v,`${nm(v)} has been serving faithfully. Thank them by name.`]; return null }).filter(Boolean);
+ return `<div class="who-pick" role="group" aria-label="Ministry">${[['all','All ministries'],['fi','First Impressions · Elena'],['prod','Production · Marcus'],['kids','Next Gen · Tasha']].map(([k,t])=>`<button type="button" aria-pressed="${f===k}" data-leader="${k}">${t}</button>`).join('')}</div>
+ <h2 class="h">Who you’re preparing, and who needs you this week</h2>
+ <div class="card pad" style="margin-top:20px"><h3 style="margin-bottom:12px">Where people are</h3><div class="lane">${lanes}</div></div>
+ <div class="grid2" style="margin-top:20px">
+ <div class="card pad"><h3>Ready for a conversation</h3><p class="small muted" style="margin:4px 0 10px">Suggested by their mentor. You decide, after you talk.</p><div class="list">${ready.map(v=>{ const blocked=PEOPLE[v].min==='kids'&&!safeDone(v); return `<div class="person"><div class="av">${ini(PEOPLE[v].n)}</div><div><b>${PEOPLE[v].n}</b><p class="tiny muted">${esc((S.p[v].fb.find(x=>x.ready)||{}).t||'')}</p>${blocked?'<p class="tiny" style="color:var(--bad);font-weight:700">Safeguarding not complete</p>':''}</div><button class="btn sm ${blocked?'':'pri'}" type="button" data-confirm="${v}" ${blocked?'disabled aria-disabled="true"':''}>Record conversation</button></div>`}).join('')||'<p class="small muted">No one is waiting. Mentors will suggest people here.</p>'}</div></div>
+ <div class="card pad"><h3>Shadowing coming up</h3><div class="list" style="margin-top:8px">${shadows.map(v=>`<div class="person"><div class="av">${ini(PEOPLE[v].n)}</div><div><b>${PEOPLE[v].n}</b><p class="tiny muted">${esc(S.p[v].shadow)}</p></div><span class="tag t-teal">${nm(PEOPLE[v].mentor)}</span></div>`).join('')||'<p class="small muted">None scheduled.</p>'}</div></div>
+ <div class="card pad"><h3>Mentors</h3><div class="list" style="margin-top:8px">${vols.filter(v=>stageOf(v)<5).map(v=>`<div class="row" style="justify-content:space-between"><span><b>${PEOPLE[v].n}</b></span><label class="tiny" style="margin:0;font-weight:600;display:flex;gap:8px;align-items:center">Mentor <select data-assign="${v}" style="width:auto;min-height:40px">${['maria','ben','grace'].filter(m=>PEOPLE[m].min===PEOPLE[v].min).concat(PEOPLE[v].min==='fi'?['chris']:[]).map(m=>`<option value="${m}" ${PEOPLE[v].mentor===m?'selected':''}>${PEOPLE[m].n}</option>`).join('')}</select></label></div>`).join('')}</div></div>
+ <div class="card pad"><h3>Encourage someone</h3><div class="list" style="margin-top:8px">${enc.map(([v,t])=>`<div class="person"><div class="av">${ini(PEOPLE[v].n)}</div><p class="small">${t}</p><button class="btn sm" type="button" data-note="${v}">Write a note</button></div>`).join('')||'<p class="small muted">Everyone has heard from you recently.</p>'}</div></div>
+ ${kids.length?`<div class="card pad" style="grid-column:1/-1;border-color:var(--warn)"><h3>Next Gen safeguarding · required, separate from learning</h3><p class="small muted" style="margin:4px 0 12px">Status comes from Planning Center background checks and signed forms. Lessons finished do not change these.</p><div style="overflow-x:auto"><table><thead><tr><th>Volunteer</th>${SAFE.map(s=>`<th>${s.t}</th>`).join('')}</tr></thead><tbody>${kids.map(v=>`<tr><td><b>${PEOPLE[v].n}</b></td>${SAFE.map(s=>`<td>${safeTag(S.p[v].safe[s.k])}${s.k!=='bg'&&!S.p[v].safe[s.k]?` <button class="btn sm" type="button" data-safe="${v}:${s.k}">Mark complete</button>`:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`:''}
+ <div class="card pad"><h3>Procedure updates</h3>${S.updates.filter(u=>f==='all'||u.min===f).map(u=>{ const who=VOLS.filter(v=>PEOPLE[v].min===u.min&&stageOf(v)>=4); return `<p class="small" style="margin-top:8px"><b>${esc(u.t)}</b> · ${esc(u.d)}</p><p class="tiny muted">Read by ${who.filter(v=>S.p[v].acks.includes(u.id)).map(nm).join(', ')||'no one yet'}. Waiting: ${who.filter(v=>!S.p[v].acks.includes(u.id)).map(nm).join(', ')||'no one'}.</p>` }).join('')||'<p class="small muted">No updates.</p>'}</div>
+ <div class="card pad"><h3>Future leaders</h3><div class="list" style="margin-top:8px">${vols.filter(v=>S.p[v].leadInterest).map(v=>`<div class="person"><div class="av">${ini(PEOPLE[v].n)}</div><div><b>${PEOPLE[v].n}</b><p class="tiny muted">Said they might be interested in helping others start</p></div><span class="tag t-teal">Talk soon</span></div>`).join('')||'<p class="small muted">No one has raised their hand yet.</p>'}</div></div>
+ </div>`; }
+
+// ---------- Admin ----------
+function vAdmin(){ const m=ui.adm||'fi'; const st=STAGES.map(s=>({...s,items:BASE(m)[s.k],custom:(S.cfg.custom[m]||{})[s.k]||[]}));
+ return `<h2 class="h">Pathways and knowledge</h2><p class="muted" style="margin-top:8px;max-width:760px">Riverbend’s staff shape each pathway from the six stages, and keep the source material current. Turning a step off removes it for everyone on that pathway.</p>
+ <div class="who-pick" role="group" aria-label="Pathway" style="margin-top:18px">${Object.entries(MIN).map(([k,v])=>`<button type="button" aria-pressed="${m===k}" data-adm="${k}">${v.name} · ${v.role}</button>`).join('')}</div>
+ <div class="grid3">${st.map(s=>`<div class="card pad"><h3>${s.n}</h3><p class="tiny muted" style="margin-bottom:8px">${s.d}</p>${s.items.map(it=>`<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" data-tog="${m}:${it.id}" ${(S.cfg.off[m]||{})[it.id]?'':'checked'} style="width:20px;height:20px">${esc(it.t)}</label>`).join('')}${s.custom.map(it=>`<p class="small" style="padding:6px 0">+ ${esc(it.t)} <span class="tag t-n">Custom</span></p>`).join('')}
+ <form data-add="${m}:${s.k}" class="row" style="margin-top:8px;flex-wrap:nowrap"><label for="add-${m}-${s.k}" style="position:absolute;left:-9999px">Add a step to ${s.n}</label><input type="text" id="add-${m}-${s.k}" placeholder="Add a step" style="min-height:40px"><button class="btn sm" type="submit">Add</button></form></div>`).join('')}</div>
+ ${MIN[m].safe?`<div class="card pad" style="margin-top:20px;border-color:var(--warn)"><h3>Required for this pathway (not configurable)</h3><p class="small muted" style="margin-top:6px">${SAFE.map(s=>s.t).join(' · ')}. Set by elder-approved policy; cannot be turned off here.</p></div>`:''}
+ <div class="card" style="margin-top:20px"><div class="pad"><h3>Ministry Knowledge library</h3><p class="small muted" style="margin-top:4px">Only approved documents are used in lessons and answers. Every change keeps a revision history.</p></div><div style="overflow-x:auto;padding:0 22px 12px"><table><thead><tr><th>Document</th><th>Ministry</th><th>Status</th><th>Last revised</th><th>Owner</th></tr></thead><tbody>${DOCS.map(d=>`<tr><td><b>${d[0]}</b></td><td>${d[1]}</td><td><span class="tag t-good">${d[2]}</span></td><td>${d[3]}</td><td>${d[4]}</td></tr>`).join('')}</tbody></table></div>
+ <form id="upd" class="pad" style="border-top:1px solid var(--line)"><label for="updt">Publish a procedure update to people serving on this pathway</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="updt" placeholder="e.g. New check-in kiosks in the east lobby"><button class="btn pri sm" type="submit">Publish</button></div></form></div>
+ ${pcFit()}`; }
+
+function render(){ tabs(); const V={journey:vJourney,volunteer:vVolunteer,mentor:vMentor,leader:vLeader,admin:vAdmin}[ui.view]||vJourney; $('#app').innerHTML=V(); }
+function captureRef(){ const t=$('#refl'); if(!t) return; const pid=ui.vol; S.p[pid].ref=S.p[pid].ref||{}; const key=ui.screen&&ui.screen.startsWith('lesson:')?ui.screen.slice(7):'after'; if(t.value.trim()) S.p[pid].ref[key]=t.value.trim(); }
+function openDlg(html){ $('#dlgBody').innerHTML=html; const d=$('#dlg'); try{ d.showModal() }catch(e){ d.setAttribute('open','') } }
+function closeDlg(){ const d=$('#dlg'); try{ d.close() }catch(e){ d.removeAttribute('open') } }
+
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+ if(d.tab) return go(d.tab);
+ if(d.go) return go(JSON.parse(d.go).view, JSON.parse(d.go));
+ if(d.vol){ ui.vol=d.vol; ui.screen=null; ui.open=null; saveUi(); return render() }
+ if(d.mentor){ ui.mentor=d.mentor; saveUi(); return render() }
+ if(d.leader){ ui.leader=d.leader; saveUi(); return render() }
+ if(d.adm){ ui.adm=d.adm; return render() }
+ if(d.act==='accept'){ S.p[ui.vol].inv=1; ui.screen=null; save('Saved · invitation accepted'); return render() }
+ if(d.act==='later'){ $('#saved').textContent='Declined for now: the leader is told, kindly, and can ask again later.'; return }
+ if(d.stage){ ui.open=+d.stage; return render() }
+ if(d.item){ const id=d.item; ui.screen=L[id]?'lesson:'+id:'item:'+id; saveUi(); render(); $('#scr').scrollTop=0; return }
+ if(d.home!==undefined){ captureRef(); ui.screen=null; saveUi(); return render() }
+ if(d.sc){ const [id,i]=d.sc.split(':'); const pr=S.p[ui.vol]; pr.sc=pr.sc||{}; captureRef(); pr.sc[id]=+i; const top=$('#scr').scrollTop; save('Answer kept',true); render(); $('#scr').scrollTop=top; return }
+ if(d.finish||d.done){ const id=d.finish||d.done; captureRef(); const pr=S.p[ui.vol]; if(!pr.done.includes(id)) pr.done.push(id); ui.screen=null; save('Saved · '+nm(ui.vol)+' moved forward'); return render() }
+ if(d.ack){ S.p[ui.vol].acks.push(d.ack); save('Saved · update acknowledged'); return render() }
+ if(d.lead!==undefined){ S.p[ui.vol].leadInterest=true; save(); return render() }
+ if(d.fb){ const v=d.fb, t=$('#fb-'+v).value.trim(); if(!t){ $('#fb-'+v).focus(); return } const now=new Date(); S.p[v].fb.push({by:ui.mentor,t,ready:$('#rd-'+v).checked,d:now.toLocaleDateString(undefined,{month:'short',day:'numeric'})}); save('Saved · feedback sent'); return render() }
+ if(d.confirm){ const v=d.confirm; openDlg(`<form id="cf" class="pad" style="padding:24px"><h3>Conversation with ${PEOPLE[v].n}</h3><p class="small muted" style="margin:6px 0 14px">Record what you talked about. This is your judgement after a real conversation, not a test result.</p><label for="cfn">Notes (visible to you and ${nm(v)}’s mentor)</label><textarea id="cfn" placeholder="How they’re doing, what they’re excited about, anything to keep practising"></textarea><label style="display:flex;gap:8px;align-items:center;font-weight:600;margin-top:12px"><input type="checkbox" id="cfr" style="width:20px;height:20px" checked> ${nm(v)} is ready for a first Sunday</label><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit" data-v="${v}">Save</button></div></form>`); return }
+ if(d.close!==undefined) return closeDlg();
+ if(d.note){ const v=d.note; openDlg(`<form id="nf" class="pad" style="padding:24px" data-v="${v}"><h3>A note to ${nm(v)}</h3><label for="nft" style="margin-top:12px">Your words, in your voice</label><textarea id="nft">${esc(nm(v))}, thank you. </textarea><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="submit">Save note</button></div><p class="tiny muted" style="margin-top:10px">In this prototype the note is saved, not sent.</p></form>`); return }
+ if(d.safe){ const [v,k]=d.safe.split(':'); S.p[v].safe[k]=true; save('Saved · safeguarding updated'); return render() }
+});
+document.addEventListener('change',e=>{ const t=e.target;
+ if(t.dataset.tog){ const [m,id]=t.dataset.tog.split(':'); S.cfg.off[m]=S.cfg.off[m]||{}; if(t.checked) delete S.cfg.off[m][id]; else S.cfg.off[m][id]=true; save('Saved · pathway updated') }
+ if(t.dataset.assign){ PEOPLE[t.dataset.assign].mentor=t.value; S.mentors=S.mentors||{}; S.mentors[t.dataset.assign]=t.value; save('Saved · mentor assigned'); render() }
+});
+document.addEventListener('submit',e=>{ e.preventDefault(); const f=e.target;
+ if(f.dataset.add){ const [m,k]=f.dataset.add.split(':'); const inp=f.querySelector('input'); const t=inp.value.trim(); if(!t) return; S.cfg.custom[m]=S.cfg.custom[m]||{}; (S.cfg.custom[m][k]=S.cfg.custom[m][k]||[]).push({id:'c'+Date.now(),t,ty:'custom'}); save('Saved · step added'); render() }
+ if(f.id==='upd'){ const t=$('#updt').value.trim(); if(!t) return; S.updates.push({id:'u'+Date.now(),min:ui.adm||'fi',t,d:new Date().toLocaleDateString(undefined,{month:'short',year:'numeric'})}); save('Saved · update published to '+MIN[ui.adm||'fi'].name); render() }
+ if(f.id==='cf'){ const v=f.querySelector('[data-v]').dataset.v; if($('#cfr').checked){ S.p[v].confirmed=true; if(!S.p[v].done.includes('convo')) S.p[v].done.push('convo') } S.p[v].convo=$('#cfn').value.trim(); closeDlg(); save('Saved · conversation recorded'); render() }
+ if(f.id==='nf'){ const v=f.dataset.v; S.p[v].notes.push({t:$('#nft').value.trim(),by:ui.leader}); closeDlg(); save('Saved · note kept'); render() }
+});
+$('#reset').addEventListener('click',()=>{ openDlg(`<div class="pad" style="padding:24px"><h3>Reset the demo?</h3><p class="small muted" style="margin:8px 0 16px">Every person goes back to where the demo started. This cannot be undone.</p><div class="row" style="justify-content:flex-end"><button class="btn" type="button" data-close>Cancel</button><button class="btn pri" type="button" id="doReset">Reset</button></div></div>`); $('#doReset').addEventListener('click',()=>{ S=seed(); closeDlg(); ui={view:'journey',vol:'jordan',mentor:'maria',leader:'all',screen:null}; saveUi(); save('Demo reset'); render() }) });
+if(S.mentors) for(const [v,m] of Object.entries(S.mentors)) if(PEOPLE[v]) PEOPLE[v].mentor=m;
+render();
+}
+</script>
+</body>
+</html>

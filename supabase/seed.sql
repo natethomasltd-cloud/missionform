@@ -1,0 +1,82 @@
+-- DEVELOPMENT AND TEST ONLY. Two fictional churches and fictional people. Never load into a pilot or production database.
+-- IDs are fixed so tests can refer to them (tests/db/helpers.js).
+
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-8000-000000000001', 'dana@riverbend.test'),
+  ('00000000-0000-4000-8000-000000000002', 'ben@riverbend.test'),
+  ('00000000-0000-4000-8000-000000000003', 'maria@riverbend.test'),
+  ('00000000-0000-4000-8000-000000000004', 'jordan@riverbend.test'),
+  ('00000000-0000-4000-8000-000000000005', 'elena@cedarhill.test'),
+  ('00000000-0000-4000-8000-000000000006', 'sam@both.test');
+
+insert into churches (id, slug, name, status, is_demo, branding, mission) values
+  ('10000000-0000-4000-8000-000000000001', 'riverbend', 'Riverbend Church (fictional)', 'live', true,
+   '{"displayName":"Riverbend","primary":"#1F6F78","primaryDark":"#5FB3BC","accent":"#E7B24A"}',
+   '{"mission":"Help every person take their next step with Jesus.","values":["Everyone belongs","Excellence is a form of hospitality"]}'),
+  ('10000000-0000-4000-8000-000000000002', 'cedar-hill', 'Cedar Hill Church (fictional)', 'implementing', true,
+   '{"displayName":"Cedar Hill","primary":"#5B4B8A","primaryDark":"#A99BD6","accent":"#D9822B"}', '{}');
+
+insert into campuses (id, church_id, name) values
+  ('11000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'North Campus'),
+  ('11000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', 'Main Campus');
+
+insert into ministries (id, church_id, name, safeguarding) values
+  ('12000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'First Impressions', false),
+  ('12000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Next Gen', true),
+  ('12000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', 'Worship', false);
+
+insert into teams (id, church_id, ministry_id, campus_id, name) values
+  ('13000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '12000000-0000-4000-8000-000000000001', '11000000-0000-4000-8000-000000000001', 'Greeters'),
+  ('13000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', '12000000-0000-4000-8000-000000000003', '11000000-0000-4000-8000-000000000002', 'Band');
+
+insert into serving_roles (id, church_id, team_id, name) values
+  ('14000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '13000000-0000-4000-8000-000000000001', 'Greeter'),
+  ('14000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', '13000000-0000-4000-8000-000000000002', 'Vocalist');
+
+insert into people (id, church_id, user_id, display_name, email) values
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'Dana Reyes (fictional)', 'dana@riverbend.test'),
+  ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000002', 'Ben Okafor (fictional)', 'ben@riverbend.test'),
+  ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000003', 'Maria Lopez (fictional)', 'maria@riverbend.test'),
+  ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000004', 'Jordan Hale (fictional)', 'jordan@riverbend.test'),
+  ('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000005', 'Elena Park (fictional)', 'elena@cedarhill.test'),
+  ('20000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000006', 'Sam Ito (fictional)', 'sam@both.test'),
+  ('20000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000006', 'Sam Ito (fictional)', 'sam@both.test');
+
+insert into church_memberships (church_id, person_id, role, ministry_id) values
+  ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'church_admin', null),
+  ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 'ministry_leader', '12000000-0000-4000-8000-000000000001'),
+  ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003', 'mentor', '12000000-0000-4000-8000-000000000001'),
+  ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000004', 'volunteer', null),
+  ('10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000005', 'church_admin', null),
+  ('10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000006', 'volunteer', null),
+  ('10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007', 'volunteer', null);
+
+insert into knowledge_records (id, church_id, ministry_id, owner_person_id, category, title, review_every, next_review_on) values
+  ('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '12000000-0000-4000-8000-000000000001',
+   '20000000-0000-4000-8000-000000000002', 'culture', 'How we welcome first-time guests', '1 year', '2027-09-01'),
+  ('30000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', null,
+   '20000000-0000-4000-8000-000000000005', 'emergency', 'Medical emergency during a service', '6 months', '2027-03-01');
+
+insert into knowledge_revisions (church_id, record_id, revision, body, origin, status, approved_by, approved_at, effective_on) values
+  ('10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', 1,
+   '{"summary":"Greet at the curb, walk guests to where they are going, introduce them to one person by name."}',
+   'starter', 'approved', '20000000-0000-4000-8000-000000000001', now(), '2026-09-01'),
+  ('10000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', 1,
+   '{"summary":"Draft for review."}', 'starter', 'draft', null, null, null);
+
+insert into templates (id, church_id, family, name) values
+  ('40000000-0000-4000-8000-000000000001', null, 'first_impressions', 'First Impressions (MissionForm master)');
+insert into template_versions (template_id, version, definition, content_status, published_at) values
+  ('40000000-0000-4000-8000-000000000001', 1,
+   '{"stages":["Belong","Understand","Equip","Experience","Serve","Grow"],"lessons":[]}', 'starter', now());
+
+insert into pathways (id, church_id, serving_role_id, name) values
+  ('50000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '14000000-0000-4000-8000-000000000001', 'Greeter');
+insert into pathway_versions (id, church_id, pathway_id, version, definition, knowledge_refs, status, published_at) values
+  ('51000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 1,
+   '{"stages":[{"key":"belong","name":"Belong","activities":[{"key":"welcome","kind":"lesson","knowledge":"30000000-0000-4000-8000-000000000001"}]}]}',
+   '{30000000-0000-4000-8000-000000000001}', 'published', now());
+
+insert into enrollments (id, church_id, person_id, pathway_version_id, mentor_person_id) values
+  ('60000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000004',
+   '51000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003');
