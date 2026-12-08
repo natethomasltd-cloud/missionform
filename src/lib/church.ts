@@ -35,6 +35,7 @@ export async function churchHome(session: Session, churchId: string) {
       `select k.title, k.category, r.revision from knowledge_records k
          join knowledge_revisions r on r.record_id = k.id and r.status = 'approved'
         where k.church_id = $1 and k.archived_at is null order by k.title`, [churchId]);
-    return { me, ministries, knowledge };
+    const [{ needs }] = await q<{ needs: boolean }>('select needs_second_factor() as needs');
+    return { me, ministries, knowledge, needsSecondFactor: needs };
   });
 }

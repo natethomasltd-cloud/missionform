@@ -2,6 +2,7 @@
 // without row-level security or without church_id fails the first test until it is added here deliberately.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { as, end, CHURCH, ID, PERSON } from './helpers.js';
 
 after(end);
@@ -93,3 +94,48 @@ test('a revoked membership loses access', async () => {
     assert.equal((await q('select id from churches')).length, 0);
   });
 });
+
+// Writes, table by table: take a real Cedar Hill row, then as Riverbend's admin try to copy it (with a fresh id),
+// change it and delete it. Every attempt must fail or touch nothing. Riverbend's admin is the most privileged
+// signed-in person in Riverbend, so if this holds for them it holds for everyone there.
+const KEY = { external_ids: ['external_org_id', 'external_type', 'external_id'] };
+test('a church admin cannot insert, update or delete another church’s rows in any tenant table', async () => {
+  const samples = {};
+  await as('owner', async (q) => {
+    for (const t of TENANT) {
+      const [row] = await q(`select to_jsonb(x) as r from ${t} x where church_id = $1 limit 1`, [CHURCH.cedar]);
+      assert.ok(row, `seed has no Cedar Hill row in ${t}`);
+      samples[t] = row.r;
+    }
+  });
+  await as('dana', async (q) => {
+    for (const t of TENANT) {
+      const copy = { ...samples[t] };
+      if ('id' in copy) copy.id = t === 'audit_log' ? null : crypto.randomUUID();
+      if (t === 'external_ids') copy.external_id = 'copied';
+      const ins = await q.try(`insert into ${t} select * from jsonb_populate_record(null::${t}, $1)`, [copy]);
+      assert.equal(ins.ok, false, `${t}: cross-church insert succeeded`);
+      assert.equal(ins.code, '42501', `${t}: insert failed for the wrong reason: ${ins.error}`);
+
+      const where = KEY[t] ? KEY[t].map((k, i) => `${k} = $${i + 2}`).join(' and ') : 'id = $2';
+      const params = KEY[t] ? [CHURCH.cedar, ...KEY[t].map((k) => samples[t][k])] : [CHURCH.cedar, samples[t].id];
+      const upd = await q.try(`update ${t} set church_id = church_id where church_id = $1 and ${where}`, params);
+      assert.ok(!upd.ok || upd.count === 0, `${t}: cross-church update touched ${upd.count} rows`);
+      const del = await q.try(`delete from ${t} where church_id = $1 and ${where}`, params);
+      assert.ok(!del.ok || del.count === 0, `${t}: cross-church delete removed ${del.count} rows`);
+    }
+  });
+  await as('owner', async (q) => {
+    for (const t of TENANT) {
+      const [{ n }] = await q(`select count(*)::int as n from ${t} where church_id = $1`, [CHURCH.cedar]);
+      assert.ok(n >= 1, `${t}: Cedar Hill rows disappeared`);
+    }
+  });
+});
+
+test('a church admin cannot move a row of their own church into another church', () => as('dana', async (q) => {
+  for (const t of ['ministries', 'people', 'knowledge_records', 'pathways', 'enrollments']) {
+    const r = await q.try(`update ${t} set church_id = $1 where church_id = $2`, [CHURCH.cedar, CHURCH.riverbend]);
+    assert.ok(!r.ok, `${t}: a row was moved into another church`);
+  }
+}));

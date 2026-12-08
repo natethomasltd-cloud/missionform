@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Next.js would otherwise append its own section to AGENTS.md on every dev start; our agent rules live in CLAUDE.md.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   serverExternalPackages: ['pg'],
   async headers() {
     return [{

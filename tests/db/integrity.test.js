@@ -98,7 +98,7 @@ test('readiness is a leader’s decision, made as themselves, and never rewritte
 test('an enrollment is visible to the person, their mentor and leaders, not other volunteers', async () => {
   for (const [who, sees] of [['jordan', 1], ['maria', 1], ['ben', 1], ['dana', 1], ['sam', 0]]) {
     await as(who, async (q) => {
-      assert.equal((await q('select id from enrollments')).length, sees, `${who}`);
+      assert.equal((await q('select id from enrollments where id = $1', [ID.jordanEnrollment])).length, sees, `${who}`);
     });
   }
 });
@@ -131,3 +131,29 @@ test('a ministry leader has no say over another ministry’s volunteers', () => 
   const r = await q.try(`insert into readiness_confirmations (church_id, enrollment_id, confirmed_by, decision) values ($1, $2, $3, 'ready')`, [CHURCH.riverbend, enr, PERSON.ben]);
   assert.equal(r.ok, false);
 }));
+
+test('an admin without a second factor can read their church but not change it', async () => {
+  await as('dana', async (q) => {
+    assert.ok((await q('select id from ministries')).length > 0);
+    const r = await q.try(`insert into ministries (church_id, name) values ($1, 'Care')`, [CHURCH.riverbend]);
+    assert.equal(r.ok, false);
+    assert.equal(r.code, '42501');
+    assert.equal((await q.try(`update churches set name = 'Changed' where id = $1`, [CHURCH.riverbend])).count, 0);
+    assert.equal((await q('select id from audit_log')).length, 0, 'audit log is admin-only and needs the second factor');
+    assert.equal((await q('select needs_second_factor() as n'))[0].n, true);
+  }, { aal: 'aal1' });
+  await as('dana', async (q) => {
+    assert.equal((await q.try(`insert into ministries (church_id, name) values ($1, 'Care')`, [CHURCH.riverbend])).ok, true);
+  }, { aal: 'aal2' });
+});
+
+test('volunteers, mentors and ministry leaders don’t need a second factor', async () => {
+  for (const who of ['jordan', 'maria', 'ben']) {
+    await as(who, async (q) => assert.equal((await q('select needs_second_factor() as n'))[0].n, false, who), { aal: 'aal1' });
+  }
+  await as('ben', async (q) => {
+    const r = await q.try(`insert into readiness_confirmations (church_id, enrollment_id, confirmed_by, decision) values ($1, $2, $3, 'not_yet')`,
+      [CHURCH.riverbend, ID.jordanEnrollment, PERSON.ben]);
+    assert.equal(r.ok, true, r.error);
+  }, { aal: 'aal1' });
+});
