@@ -10,7 +10,9 @@ on:
       link_as:
         description: Which fictional person (dana, ben, maria, jordan, elena, sam)
         required: false
-concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: false }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
