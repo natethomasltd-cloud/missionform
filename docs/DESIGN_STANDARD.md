@@ -79,7 +79,9 @@ Continue the currently authorized development scope. Do not initiate an unnecess
 
 Proposed, awaiting the founder: MF-DES-001 governs the look; the prototype keeps governing the journey, lesson structure and words; a church shows through its name and logo, not through interface colours.
 
-**Until that is answered:** keep building the authorized scope on the existing shell. Don't add new uses of `--teal` or `--gold`. Use `--mf-*` for anything new.
+**Decided 2026-12-08 (MF-D-22).** MF-DES-001 governs the frame: layout, type, spacing, charcoal navigation, warm neutral pages. A church shows through its full-colour logo and its own colours, which replace MissionForm orange everywhere a church is in view (orange would clash with many churches' branding). Palettes are suggested from the logo or chosen by the church, and always adjusted to pass AA. The prototype keeps governing the journey, lesson structure and words. The shell is restyled to this in MF-016; logo upload and palette in MF-018.
+
+**Until the shell is restyled (MF-016):** don't add new uses of `--teal` or `--gold`. Use `--mf-*` for anything new; the church accent becomes a `--mf-*` token set from the `churches` row.
 
 **Things in the reference pictures that are sample content, not rules**
 
@@ -93,7 +95,7 @@ Every pull request that changes a screen, and every release review, answers thes
 
 - [ ] Recognizably the same product as the reference.
 - [ ] Colours, type, spacing and radii come from `--mf-*`; no raw hex in components.
-- [ ] Orange marks the one thing that matters most; text on orange is charcoal.
+- [ ] The church's accent (MissionForm orange where no church is in view) marks the one thing that matters most; text on it passes AA.
 - [ ] Status is words plus colour, never colour alone.
 - [ ] Leader screens: what needs a decision comes first, numbers have context, every figure names its source.
 - [ ] Volunteer screens: welcoming words, clear progress, one obvious next action.
