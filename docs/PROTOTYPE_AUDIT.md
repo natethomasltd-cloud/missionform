@@ -2,7 +2,7 @@
 
 The approved prototype is `reference/riverbend/index.html` (checksum in `reference/riverbend/SHA256`). This audit lists every screen, flow, data shape and rule in it and maps each to the MissionForm task that delivers it, so nothing in the approved experience falls through.
 
-Status as of 2026-12-08 (main after MF-017):
+Status as of 2026-12-08 (main after MF-018):
 - **Built**: in `main`, tested.
 - **Partly**: the foundation is built; the prototype's screen or behaviour isn't yet.
 - **Planned**: covered by a task that hasn't started.
@@ -33,7 +33,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | S17 | Administrator · knowledge library | Documents with ministry, status, last revised, owner; "only approved documents are used" | MF-010 | Built (PR #2, #7, #8) |
 | S18 | Administrator · publish a procedure update | Send an update to people serving on a pathway | MF-022, MF-017 | Built (MF-017) (from the leader view); what-changed impact is MF-022 |
 | S19 | Administrator · Planning Center fit | Which Planning Center data the Playbook reads and why (investigation only) | MF-019 (verify), MF-021 (read) | Planned |
-| S20 | Shell | Church name and colours, perspective tabs, saved notice | MF-006, MF-018, MF-036 | Built: MF-DES-001 frame with the church’s accent (MF-D-22, MF-016); logo upload and palette in MF-018 |
+| S20 | Shell | Church name and colours, perspective tabs, saved notice | MF-006, MF-018, MF-036 | Built: MF-DES-001 frame with the church’s accent (MF-D-22, MF-016); logo upload and palette from the logo (MF-018) |
 
 ## 2. Flows
 

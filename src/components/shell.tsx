@@ -56,7 +56,7 @@ export function ChurchShell({ church, churches, perspectives, active, devNote, c
     <div data-church={church.slug} style={churchStyle(church)} className="frame">
       <aside className="side-nav" aria-label={name}>
         <div className="sn-who">
-          <div className="church-mark" aria-hidden="true">{name.replace(/[^A-Za-z]/g, '').slice(0, 1)}</div>
+          <div className="church-mark" aria-hidden="true">{church.logo ? <img src={church.logo} alt="" /> : name.replace(/[^A-Za-z]/g, '').slice(0, 1)}</div>
           <span><b>{name}</b>{devNote && <span>{devNote}</span>}</span>
         </div>
         <nav aria-label="Perspective">
