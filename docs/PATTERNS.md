@@ -65,6 +65,7 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 - **A shim makes Supabase-specific SQL run on stock Postgres**, so CI needs only a Postgres service container.
 - **Fictional seed with fixed IDs**, including a row in every tenant table for the second tenant, so isolation tests always have something to fail on.
 - **The approved prototype is checksummed in CI.** The experience reference can't drift silently.
+- **Hosted deploys go through CI with a checksum ledger** (`scripts/deploy-db.mjs`, ported from Studio OS): `ops.migrations` records each applied file's SHA-256; an applied file that changed stops the run. Fixture data is loaded once, only where `MF_ENVIRONMENT=development`. Every deploy ends with isolation checks run on the hosted database itself, in a transaction that is always rolled back. *Rehearsed against a Supabase-shaped local database; first hosted run pending.*
 
 ## 8. Automated testing — *Proven*
 
@@ -73,13 +74,15 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 - **End-to-end flows in a real browser** (Playwright with system Chrome) as several people in turn: author, approver, volunteer, other tenant's admin. Run by hand so far; not yet in CI.
 - CI order: prototype checksum → database tests → typecheck → production build.
 
-## 9. Preview, staging and production separation — *Designed; nothing deployed (needs founder approval, F-04)*
+## 9. Preview, staging and production separation — *Development database created (Supabase `missionform-dev`, own organization, free plan); nothing else deployed*
 
 - **One Supabase project and one Vercel project per environment, per product.** Development (fictional data, previews), then production. A staging environment is added only when a customer's data exists to protect.
 - **Never share a database across environments or across products.** Preview deployments point at the development database only. MissionForm's production database is MissionForm's alone. Studio OS, Vigilem and custom builds each get their own.
 - **Customer isolation inside a product is row-level security** (one database, many churches, per Directive 001). A customer that contractually needs its own database gets its own production project, same code, no fork.
 - **Migrations deploy from `main` through CI**, never by hand against production (the Studio OS pattern, D-45).
 - **Production refuses development sign-in by construction** (see 2).
+- **Each product gets its own Supabase organization**, so billing, plan and access stay separate (MissionForm's is "MissionForm"). Supabase's Data API (PostgREST) is switched off: the app talks to Postgres directly as the signed-in person, so there is no second door to the data to secure.
+- **The deploy script refuses any environment but development** while it carries fictional data; a pilot or production deploy will be a separate, data-free path.
 
 ## 10. Reusable UI components — *Proven for MissionForm; not shared*
 

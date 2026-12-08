@@ -2,6 +2,15 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      link_email:
+        description: Email of a Supabase Auth user (already invited and confirmed) to link to a fictional person
+        required: false
+      link_as:
+        description: Which fictional person (dana, ben, maria, jordan, elena, sam)
+        required: false
+concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: false }
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -26,4 +35,29 @@ jobs:
       - run: npm run test:db
       - run: npm run typecheck
       - run: npm run build
-# No deploy job: hosting needs founder approval (F-04). Nothing here reaches a real database.
+
+  # Applies migrations to the hosted DEVELOPMENT database (fictional churches only) and proves isolation there.
+  # Runs only on main, only after every check above passed, and only once the secrets exist.
+  deploy-dev-db:
+    needs: check
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: development
+    env:
+      MF_ENVIRONMENT: development
+      DATABASE_URL: ${{ secrets.MF_DEV_DATABASE_URL }}
+      DATABASE_CA_CERT: ${{ secrets.SUPABASE_CA_CERT }}
+      LINK_EMAIL: ${{ inputs.link_email }}
+      LINK_AS: ${{ inputs.link_as }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Apply migrations, load fictional churches, verify isolation
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$DATABASE_CA_CERT" ]; then
+            echo "::notice::MF_DEV_DATABASE_URL / SUPABASE_CA_CERT not set yet; skipping the development database deploy."
+            exit 0
+          fi
+          node scripts/deploy-db.mjs
