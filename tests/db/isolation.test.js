@@ -8,7 +8,7 @@ import { as, end, CHURCH, ID, PERSON } from './helpers.js';
 after(end);
 
 // Tables with church_id. Anything else in public must be listed in GLOBAL with a reason.
-const TENANT = ['template_adoptions', 'knowledge_approvers', 'campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'audit_log',
+const TENANT = ['enrollment_moves', 'template_adoptions', 'knowledge_approvers', 'campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'audit_log',
   'knowledge_records', 'knowledge_revisions', 'pathways', 'pathway_versions', 'enrollments', 'activity_events',
   'readiness_confirmations', 'integration_connections', 'external_ids', 'sync_runs'];
 const GLOBAL = {
@@ -116,6 +116,8 @@ test('a church admin cannot insert, update or delete another church’s rows in 
       if (t === 'external_ids') copy.external_id = 'copied';
       // A copied revision must get past the workflow rule (new revisions start as drafts) so row-level security decides.
       if (t === 'knowledge_revisions') Object.assign(copy, { status: 'draft', approved_by: null, approved_at: null, submitted_by: null, submitted_at: null, rejected_by: null, rejected_at: null });
+      // A copied move must pass the move rules (from the version the person is on now) so row-level security decides.
+      if (t === 'enrollment_moves') copy.from_version_id = copy.to_version_id;
       const ins = await q.try(`insert into ${t} select * from jsonb_populate_record(null::${t}, $1)`, [copy]);
       assert.equal(ins.ok, false, `${t}: cross-church insert succeeded`);
       assert.equal(ins.code, '42501', `${t}: insert failed for the wrong reason: ${ins.error}`);

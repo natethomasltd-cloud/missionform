@@ -24,7 +24,7 @@ export function PathwaysAdminCard({ churchSlug, versions, adopted, roles, canBui
         {versions.map((v) => (
           <div key={v.id} style={{ display: 'grid', gap: 8 }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span><b>{v.pathway}</b> <span className="muted small">· version {v.version}{v.is_foundation ? ' · foundation' : v.role ? ` · ${v.role}${v.ministry ? `, ${v.ministry}` : ''}` : ''}</span></span>
+              <span><Link href={`/pathways/${v.pathway_id}?church=${churchSlug}`}><b>{v.pathway}</b></Link> <span className="muted small">· version {v.version}{v.is_foundation ? ' · foundation' : v.role ? ` · ${v.role}${v.ministry ? `, ${v.ministry}` : ''}` : ''}</span></span>
               <span className="row" style={{ gap: 6 }}><span className={`tag ${STATUS[v.status][1]}`}>{STATUS[v.status][0]}</span>{v.enrolled > 0 && <span className="tag t-n">{v.enrolled} on it</span>}</span>
             </div>
             <p className="tiny">{v.stages.map((s) => `${s.name} (${s.steps})`).join(' → ')}</p>
@@ -90,7 +90,7 @@ export function PeopleOnPathwaysCard({ churchSlug, enrollments, published, peopl
 }
 
 // Volunteer: a plain list of their journey from the engine. The prototype's phone journey replaces this in MF-016.
-export function JourneyList({ churchSlug, journeys }: { churchSlug: string; journeys: { id: string; pathway: string; steps: Step[] }[] }) {
+export function JourneyList({ churchSlug, journeys, preview = false }: { churchSlug: string; journeys: { id: string; pathway: string; steps: Step[] }[]; preview?: boolean }) {
   if (!journeys.length) return <p className="empty">You’re not on a pathway yet. A ministry leader will add you when you start serving.</p>;
   return (
     <>{journeys.map((j) => {
@@ -103,9 +103,10 @@ export function JourneyList({ churchSlug, journeys }: { churchSlug: string; jour
               <p className="eyebrow">{name}</p>
               <div className="list">{j.steps.filter((s) => `${s.source}:${s.stage_key}` === k).map((s) => (
                 <div key={`${s.source_enrollment}:${s.activity_key}`} className="row" style={{ justifyContent: 'space-between' }}>
-                  <span className={s.state === 'locked' ? 'muted' : ''}>{s.record_id && s.state !== 'locked' ? <Link href={`/knowledge/${s.record_id}?church=${churchSlug}`}>{s.title}</Link> : s.title}</span>
+                  <span className={s.state === 'locked' ? 'muted' : ''}>{s.record_id && s.state !== 'locked' && !preview ? <Link href={`/knowledge/${s.record_id}?church=${churchSlug}`}>{s.title}</Link> : s.title}</span>
                   {s.state === 'done' ? <span className="tag t-good">Done</span>
                     : s.state === 'locked' ? <span className="tag t-n">Later</span>
+                    : s.recorder === 'self' && preview ? <span className="btn sm" aria-disabled="true">Mark done</span>
                     : s.recorder === 'self' ? <form action={markDone}>{hidden('church', churchSlug)}{hidden('enrollment', s.source_enrollment)}{hidden('activity', s.activity_key)}<button className="btn sm" type="submit">Mark done</button></form>
                     : <span className="tag t-teal">{s.recorder === 'mentor' ? 'With your mentor' : 'With your leader'}</span>}
                 </div>

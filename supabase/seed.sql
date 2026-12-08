@@ -88,6 +88,13 @@ insert into enrollments (id, church_id, person_id, pathway_version_id) values
 insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values
   ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'listen', 'completed', '20000000-0000-4000-8000-000000000007'),
   ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', 'welcome', 'completed', '20000000-0000-4000-8000-000000000004');
+-- Cedar Hill published a second Vocalist version and its admin moved everyone onto it (MF-015).
+insert into pathway_versions (id, church_id, pathway_id, version, definition, status, published_at) values
+  ('51000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', '50000000-0000-4000-8000-000000000002', 2,
+   '{"stages":[{"key":"belong","name":"Belong","activities":[{"key":"listen","kind":"experience"},{"key":"rehearse","kind":"mentor","title":"Rehearse with the team"}]}]}', 'published', now());
+insert into enrollment_moves (church_id, enrollment_id, from_version_id, to_version_id, moved_by) values
+  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '51000000-0000-4000-8000-000000000002',
+   '51000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000005');
 insert into readiness_confirmations (church_id, enrollment_id, confirmed_by, decision, note) values
   ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000005', 'not_yet', 'One more rehearsal first'),
   ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 'not_yet', 'Shadow one more Sunday');
