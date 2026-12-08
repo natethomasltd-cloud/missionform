@@ -7,8 +7,11 @@ import { ChurchShell, MissionFormBar, perspectivesFor } from '@/components/shell
 import { KnowledgeLibrary } from '@/components/library';
 import { approvers, library, starterTemplates } from '@/lib/knowledge';
 import { TemplatesCard } from '@/components/templates';
-import { PathwaysAdminCard, PeopleOnPathwaysCard } from '@/components/pathways';
-import { leaderView, pathwaysAdmin } from '@/lib/pathways';
+import { PathwaysAdminCard } from '@/components/pathways';
+import { pathwaysAdmin } from '@/lib/pathways';
+import { leaderDashboard, mentorView, volunteerExtras } from '@/lib/mentoring';
+import { LeaderView, MentorView, NoteReadersCard, UpdateBanner } from '@/components/leading';
+import { withUser } from '@/lib/db';
 import { myJourneys } from '@/lib/journey';
 import { Declined, Invitation, JourneyHome } from '@/components/journey';
 import { ApproversCard } from '@/components/approvers';
@@ -24,7 +27,7 @@ const COMING: Record<string, [string, string]> = {
   admin: ['Set up your church', 'The implementation center (branding, ministries, teams, people, launch checklist) arrives with MF-018.'],
 };
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ church?: string; view?: string; err?: string; ok?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ church?: string; view?: string; ministry?: string; err?: string; ok?: string }> }) {
   const session = await getSession();
   if (!session) redirect('/sign-in');
   const churches = await myChurches(session);
@@ -46,8 +49,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const appr = view === 'admin' ? await approvers(session, church.id) : null;
   const tpl = view === 'admin' ? await starterTemplates(session, church.id) : null;
   const pw = view === 'admin' ? await pathwaysAdmin(session, church.id) : null;
-  const lead = view === 'leader' ? await leaderView(session, church.id) : null;
+  const ministry = sp.ministry && /^[0-9a-f-]{36}$/.test(sp.ministry) ? sp.ministry : null;
+  const lead = view === 'leader' ? await leaderDashboard(session, church.id, ministry) : null;
+  const mentees = view === 'mentor' ? await mentorView(session, church.id) : null;
   const mine = view === 'volunteer' ? await myJourneys(session, church.id) : null;
+  const extras = mine ? await volunteerExtras(session, church.id, mine.journeys.map((j) => j.id)) : null;
+  const readers = view === 'admin' ? (await withUser(session, (q) => q<{ r: string[] }>(`select note_readers as r from churches where id = $1`, [church.id])))[0]?.r ?? [] : null;
   const first = me?.display_name.replace(' (fictional)', '').split(' ')[0] ?? 'friend';
 
   return (
@@ -102,19 +109,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </>
         ) : (
           <>
+            {extras?.updates.map((u) => <UpdateBanner key={u.id} churchSlug={church.slug} u={u} />)}
             {mine ? (
               mine.journeys.length ? mine.journeys.map((j) => j.answer === null
-                ? <Invitation key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} />
-                : j.answer === 'accepted' ? <JourneyHome key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} />
+                ? <Invitation key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} notes={extras?.notes[j.id] ?? []} />
+                : j.answer === 'accepted' ? <JourneyHome key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} notes={extras?.notes[j.id] ?? []} />
                 : <Declined key={j.id} churchSlug={church.slug} j={j} />)
               : <section className="journey card pad" style={{ display: 'grid', gap: 'var(--mf-space-2)' }}><h3>Welcome, {mine.me}.</h3><p className="muted">When a ministry leader invites you to serve, your journey starts here: a few short lessons, a mentor, and your first Sunday.</p></section>
             ) : (
-              <section className={lead ? '' : 'card pad'}>
+              <section className={lead || mentees ? '' : 'card pad'}>
                 <h2 className="h">{COMING[view][0]}</h2>
-                {!lead && <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>}
+                {!lead && !mentees && <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>}
               </section>
             )}
-            {lead && <PeopleOnPathwaysCard churchSlug={church.slug} {...lead} />}
+            {mentees && <MentorView churchSlug={church.slug} mentees={mentees.mentees} />}
+            {lead && <LeaderView churchSlug={church.slug} ministry={ministry} data={lead} />}
+            {readers && <NoteReadersCard churchSlug={church.slug} readers={readers} />}
             {pw && <PathwaysAdminCard churchSlug={church.slug} {...pw} />}
             {(view === 'admin' || view === 'leader') && lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}
             {tpl && <TemplatesCard churchSlug={church.slug} {...tpl} />}

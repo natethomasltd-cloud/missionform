@@ -40,21 +40,7 @@ export async function publishPathway(form: FormData) {
   go(view(slug, 'admin'), 'ok', 'Published. Leaders can now put people on it.', '#pathways');
 }
 
-export async function enrollPerson(form: FormData) {
-  const slug = Slug.parse(form.get('church')); const version = Id.parse(form.get('version')); const person = Id.parse(form.get('person'));
-  const mentor = form.get('mentor') ? Id.parse(form.get('mentor')) : null;
-  await run(view(slug, 'leader'), (q) => q(`select enroll($1, $2, $3)`, [version, person, mentor]));
-  go(view(slug, 'leader'), 'ok', 'Added to the pathway. Their foundations come first.', '#people');
-}
 
-export async function markDone(form: FormData) {
-  const slug = Slug.parse(form.get('church')); const enrollment = Id.parse(form.get('enrollment'));
-  const key = z.string().regex(/^[a-z0-9_]{1,60}$/).parse(form.get('activity'));
-  await run(view(slug, 'volunteer'), (q) => q(
-    `insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by)
-     select e.church_id, e.id, $2, 'completed', my_person_id(e.church_id) from enrollments e where e.id = $1`, [enrollment, key]));
-  go(view(slug, 'volunteer'), 'ok', 'Marked done.');
-}
 
 // ── Pathway studio (MF-015): every edit lands on the pathway's draft version ─
 const studioPath = (slug: string, id: string) => `/pathways/${id}?church=${slug}`;
