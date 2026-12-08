@@ -32,7 +32,12 @@ export async function myJourneys(session: Session, churchId: string): Promise<{ 
         order by e.started_at`, [churchId]);
     const journeys: Journey[] = [];
     for (const r of rows) {
-      journeys.push({ ...r, mentor: first(r.mentor), leader: first(r.leader), steps: await q<Step>(`select * from pathway_progress($1)`, [r.id]) });
+      // MF-022: a lesson finished before its current approved words took effect is marked updated.
+      const steps = await q<Step>(
+        `select g.*, (g.state = 'done' and c.record_id is not null
+                      and greatest(c.approved_at, c.effective_on::timestamptz) > g.done_at) as updated
+           from pathway_progress($1) g left join current_knowledge c on c.record_id = g.record_id`, [r.id]);
+      journeys.push({ ...r, mentor: first(r.mentor), leader: first(r.leader), steps });
     }
     return { me: first(me?.name ?? null) ?? 'there', journeys };
   });

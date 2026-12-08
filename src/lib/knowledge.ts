@@ -81,9 +81,17 @@ export async function record(session: Session, churchId: string, recordId: strin
          from knowledge_revisions r where r.record_id = $1 order by r.revision desc`, [recordId]);
     const [live] = await q<{ revision_id: string }>(`select revision_id from current_knowledge where record_id = $1`, [recordId]);
     const [me] = await q<{ id: string }>(`select my_person_id($1) as id`, [churchId]);
-    return { rec, revisions, liveRevisionId: live?.revision_id ?? null, myPersonId: me?.id ?? null };
+    // MF-022: every pathway step that teaches this, and how many people are on it now.
+    const impact = await q<ImpactRow>(`select * from knowledge_impact($1)`, [recordId]);
+    const ministries = await q<{ id: string; name: string }>(
+      `select id, name from ministries where church_id = $1 and archived_at is null
+          and has_ministry_role($1, id, array['church_admin','staff','ministry_leader']) order by name`, [churchId]);
+    return { rec, revisions, liveRevisionId: live?.revision_id ?? null, myPersonId: me?.id ?? null, impact, ministries };
   });
 }
+
+export type ImpactRow = { pathway_id: string; pathway: string; is_foundation: boolean; ministry_id: string | null; ministry: string | null;
+  version_id: string; version: number; status: string; step_key: string; step_title: string; people_on_it: number };
 
 export type ApproverRow = { id: string; category: string; person: string; ministry: string | null };
 

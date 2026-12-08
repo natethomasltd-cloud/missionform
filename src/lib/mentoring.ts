@@ -110,15 +110,15 @@ export async function leaderDashboard(session: Session, churchId: string, minist
 
 // For the volunteer: notes they're allowed to read, and updates waiting for them.
 export async function volunteerExtras(session: Session, churchId: string, enrollmentIds: string[]) {
-  if (!enrollmentIds.length) return { notes: {} as Record<string, Note[]>, updates: [] as { id: string; title: string; ministry: string; on: string }[] };
+  if (!enrollmentIds.length) return { notes: {} as Record<string, Note[]>, updates: [] as { id: string; title: string; ministry: string; on: string; record_id: string | null }[] };
   return withUser(session, async (q) => {
     const rows = await q<{ enrollment_id: string; id: string; kind: string; body: string; suggests_conversation: boolean; by: string; at: string }>(
       `select n.enrollment_id, n.id, n.kind, n.body, n.suggests_conversation, p.display_name as by, n.at::text as at
          from journey_notes n join people p on p.id = n.written_by where n.enrollment_id = any ($1) order by n.at desc`, [enrollmentIds]);
     const notes: Record<string, Note[]> = {};
     for (const r of rows) (notes[r.enrollment_id] ??= []).push({ id: r.id, kind: r.kind, body: r.body, suggests: r.suggests_conversation, by: firstName(r.by), on: day(r.at) });
-    const updates = await q<{ id: string; title: string; ministry: string; on: string }>(
-      `select u.id, u.title, mi.name as ministry, u.at::text as on from procedure_updates u join ministries mi on mi.id = u.ministry_id
+    const updates = await q<{ id: string; title: string; ministry: string; on: string; record_id: string | null }>(
+      `select u.id, u.title, mi.name as ministry, u.at::text as on, u.record_id from procedure_updates u join ministries mi on mi.id = u.ministry_id
         where u.church_id = $1 and serves_in(u.church_id, u.ministry_id)
           and not exists (select 1 from update_acknowledgments a where a.update_id = u.id and a.person_id = my_person_id($1)) order by u.at desc`, [churchId]);
     return { notes, updates: updates.map((u) => ({ ...u, on: day(u.on) })) };

@@ -74,9 +74,10 @@ export async function changeMentor(form: FormData) {
 
 export async function publishUpdate(form: FormData) {
   const ministry = Id.parse(form.get('for')); const title = text(form, 'title', 200);
+  const record = form.get('record') ? Id.parse(form.get('record')) : null;
   if (!title) go(back(form).path, 'err', 'Say what changed first.', '#updates');
-  await act(form, (q) => q(`insert into procedure_updates (church_id, ministry_id, title, body, published_by)
-    select church_id, id, $2, nullif($3, ''), my_person_id(church_id) from ministries where id = $1`, [ministry, title, text(form, 'body')]),
+  await act(form, (q) => q(`insert into procedure_updates (church_id, ministry_id, title, body, published_by, record_id)
+    select church_id, id, $2, nullif($3, ''), my_person_id(church_id), $4 from ministries where id = $1`, [ministry, title, text(form, 'body'), record]),
     'Published to everyone serving there.', '#updates');
 }
 
