@@ -6,7 +6,7 @@ Status as of 2026-12-08 (main after PR #9):
 - **Built**: in `main`, tested.
 - **Partly**: the foundation is built; the prototype's screen or behaviour isn't yet.
 - **Planned**: covered by a task that hasn't started.
-- **Gap**: no task clearly covers it. These need a founder decision (section 5).
+- **Gap**: no task clearly covered it. All four were decided on 2026-12-08 (section 5).
 
 ## 1. Screens
 
@@ -25,10 +25,10 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | S9 | Ministry leader · ready for a conversation | People their mentor suggested; mentor's words; "Safeguarding not complete" flag; Record conversation | MF-017 | Planned (readiness table exists, 0002) |
 | S10 | Ministry leader · record conversation (dialog) | Notes visible to leader and mentor; "ready for a first Sunday" tick; "your judgement, not a test result" | MF-017 | Planned |
 | S11 | Ministry leader · shadowing coming up, mentors | Upcoming shadow Sundays; assign or change a mentor | MF-017; schedules MF-021 | Partly: mentor is set when enrolling (PR #9); changing it isn't |
-| S12 | Ministry leader · encourage someone | Prompts ("Jordan reached the role lessons. A short note goes a long way.") and a note dialog | MF-017 | Gap (see 5.3) |
-| S13 | Ministry leader · Next Gen safeguarding | Per person: background check (from Planning Center), policy signed, training; "Lessons finished do not change these" | MF-017; background checks MF-021; policy forms MF-052 | Planned, with a gap (see 5.2) |
+| S12 | Ministry leader · encourage someone | Prompts ("Jordan reached the role lessons. A short note goes a long way.") and a note dialog | MF-017 | Planned (MF-D-19) |
+| S13 | Ministry leader · Next Gen safeguarding | Per person: background check (from Planning Center), policy signed, training; "Lessons finished do not change these" | MF-017; background checks MF-021; policy forms MF-052 | Planned (MF-D-19) |
 | S14 | Ministry leader · procedure updates | Who has read each update, who hasn't | MF-017, MF-022 | Planned |
-| S15 | Ministry leader · future leaders | People who said they might like to help others start | MF-017 | Gap (see 5.3) |
+| S15 | Ministry leader · future leaders | People who said they might like to help others start | MF-017 | Planned (MF-D-19) |
 | S16 | Administrator · pathways | Pathway picker; six stages with steps; turn a step off; add a custom step; required safeguarding steps can't be turned off | MF-015 | Partly: build and publish from templates is live (PR #9); editing isn't |
 | S17 | Administrator · knowledge library | Documents with ministry, status, last revised, owner; "only approved documents are used" | MF-010 | Built (PR #2, #7, #8) |
 | S18 | Administrator · publish a procedure update | Send an update to people serving on a pathway | MF-022, MF-017 | Planned |
@@ -46,7 +46,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | F5 | Leader has the conversation → records notes → confirms ready, or not yet | MF-017 | Planned (readiness is a person's decision: built in the schema) |
 | F6 | Leader conversation and first Sunday can't be completed until the leader confirms | MF-014, MF-017 | Partly: only a leader can record a leader conversation (PR #9); the first-Sunday lock is MF-017 |
 | F7 | Next Gen: confirmation blocked until background check, policy and training are complete | MF-017 | Planned |
-| F8 | Admin turns a step off or adds a custom step; it applies to that pathway | MF-015 | Planned; see 5.1 on who it applies to |
+| F8 | Admin turns a step off or adds a custom step; it applies to that pathway | MF-015 | Planned; reaches new people, opt-in move for everyone (MF-D-19) |
 | F9 | Admin publishes a procedure update → people serving acknowledge → leader sees who has | MF-017, MF-022 | Planned |
 | F10 | A person moves through more than one ministry without repeating the foundations | MF-014 | Built (PR #9) |
 | F11 | Knowledge is drafted, reviewed by a named approver, approved, and only then used | MF-010, MF-012 | Built (PR #2, #7, #8) |
@@ -68,7 +68,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | `safe` (background, policy, training) | Not yet modelled; background status read from Planning Center, never stored as our own check | MF-017, MF-021 |
 | `acks`, `updates` | Not yet modelled | MF-017, MF-022 |
 | `shadow` date | Planning Center Services schedules | MF-021 |
-| `leadInterest` | Not yet modelled | Gap (5.3) |
+| `leadInterest` | Not yet modelled | MF-017 (MF-D-19) |
 | `cfg.off`, `cfg.custom` | Edits to a pathway definition, published as a new version | MF-015 |
 | `DOCS` | `knowledge_records`, `current_knowledge` view | Built |
 
@@ -82,12 +82,14 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | "Every change keeps a revision history." | Immutable approved revisions; new revision supersedes | Built |
 | "Required for this pathway (not configurable). Set by elder-approved policy." | Not yet enforced | MF-015, MF-017 |
 | "Lessons finished do not change these." (safeguarding separate from learning) | Not yet enforced | MF-017 |
-| "Status comes from Planning Center background checks." Never stored or re-run here | Not yet built | MF-021, see 5.2 |
+| "Status comes from Planning Center background checks." Never stored or re-run here | Not yet built | MF-021 (MF-D-19) |
 | "Six stages, at your pace." "You can step back any time." | Stages and order built; stepping back isn't modelled | MF-016 |
-| "Turning a step off removes it for everyone on that pathway." | Differs from the build on purpose; see 5.1 | Founder decision |
+| "Turning a step off removes it for everyone on that pathway." | People stay on the version they started; admins may move everyone, recorded | MF-015 (MF-D-19) |
 | One church's data never seen by another | Row-level security, tested on every deploy | Built |
 
-## 5. Gaps and differences for the founder
+## 5. Gaps and differences: decided 2026-12-08 (MF-D-19)
+
+The founder accepted all four recommendations below; the tasks named now carry them as acceptance criteria.
 
 1. **Turning a step off.** The prototype says it "removes it for everyone on that pathway". The build pins each person to the version they started (MF-D-06), so a published change reaches new people only. Options: keep pinning (history never moves, people mid-way aren't surprised), or let admins choose to move everyone on the pathway to the new version, recorded as a new enrollment version. Recommendation: keep pinning, add the opt-in move in MF-015.
 2. **Background checks and signed policy.** MF-021's read-only sync lists people, campuses, teams, positions and schedules, not background checks; signed forms are in MF-052 (Later). The prototype's Next Gen gate depends on both. Recommendation: add background-check status to MF-021 and let a leader mark the policy signed by hand in MF-017 until Forms arrive.
