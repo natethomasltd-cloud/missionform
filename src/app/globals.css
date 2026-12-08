@@ -82,3 +82,20 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:2
 .opt[aria-pressed=true]{border-width:2px}
 .sn-mf{display:flex;align-items:center;gap:6px}
 .card .dock{background:linear-gradient(transparent,var(--mf-raised) 30%)}
+
+/* ── Setup: ministries, teams and roles (MF-018) ── */
+.struct-block{display:grid;gap:var(--mf-space-2)}
+.struct-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--mf-space-2)}
+.struct-form{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mf-space-2);flex:1 1 320px}
+.struct-form input[type=text]{flex:1 1 220px;width:auto;min-height:44px}
+.struct-form select{flex:0 1 200px;width:auto;min-height:44px}
+.struct-check{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;font-size:14px;min-height:44px}
+.struct-item{border:1px solid var(--mf-line);border-radius:var(--mf-radius-lg);background:var(--mf-raised)}
+.struct-item.inner{background:var(--mf-surface);margin-top:var(--mf-space-2)}
+.struct-item>summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--mf-space-2);padding:var(--mf-space-3) var(--mf-space-4);cursor:pointer;min-height:52px;list-style:none}
+.struct-item>summary::-webkit-details-marker{display:none}
+.struct-item>summary:focus-visible{outline:3px solid var(--mf-accent-text);outline-offset:2px;border-radius:var(--mf-radius-lg)}
+.struct-title{display:flex;flex-wrap:wrap;align-items:center;gap:var(--mf-space-2)}
+.struct-edit{color:var(--mf-accent-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.struct-item[open]>summary .struct-edit::after{content:" (close)"}
+.struct-body{display:grid;gap:var(--mf-space-3);padding:0 var(--mf-space-4) var(--mf-space-4);border-top:1px solid var(--mf-line);padding-top:var(--mf-space-3)}

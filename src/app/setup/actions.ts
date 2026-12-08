@@ -10,7 +10,8 @@ const Id = z.string().uuid();
 const Slug = z.string().regex(/^[a-z0-9-]{3,40}$/);
 const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const path = (slug: string) => `/setup?church=${slug}`;
-const go = (slug: string, key: 'ok' | 'err', msg: string, anchor = ''): never => redirect(`${path(slug)}&${key}=${encodeURIComponent(msg)}${anchor}`);
+const go = (slug: string, key: 'ok' | 'err', msg: string, anchor = '', open = ''): never =>
+  redirect(`${path(slug)}${open ? `&open=${open}` : ''}&${key}=${encodeURIComponent(msg)}${anchor}`);
 const text = (form: FormData, name: string, max = 200) => String(form.get(name) ?? '').trim().slice(0, max);
 
 function plain(e: unknown): string {
@@ -22,17 +23,19 @@ function plain(e: unknown): string {
   if (code === '42501' || m.includes('row-level security')) return 'Only a church admin with two-step sign-in can change setup.';
   return 'That didn’t save. Try again.';
 }
-async function act(form: FormData, fn: (q: Query, church: string) => Promise<unknown>, ok: string, anchor = '') {
+// open: the ministry or team to show expanded afterwards, so the next step (add a team, add a role) is right there.
+async function act(form: FormData, fn: (q: Query, church: string) => Promise<unknown>, ok: string, anchor = '', open: string | (() => string) = '') {
   const slug = Slug.parse(form.get('church'));
   const session = await requireSession();
+  const back = form.get('open') ? Id.parse(form.get('open')) : '';
   try {
     await withUser(session, async (q) => {
       const [c] = await q<{ id: string }>(`select id from churches where slug = $1`, [slug]);
       if (!c) throw Object.assign(new Error('not allowed'), { code: '42501' });
       await fn(q, c.id);
     });
-  } catch (e) { go(slug, 'err', plain(e), anchor); }
-  go(slug, 'ok', ok, anchor);
+  } catch (e) { go(slug, 'err', plain(e), anchor, back); }
+  go(slug, 'ok', ok, anchor, (typeof open === 'function' ? open() : open) || back);
 }
 
 export async function saveIdentity(form: FormData) {
@@ -64,21 +67,36 @@ export async function uploadLogo(form: FormData) {
 export async function addThing(form: FormData) {
   const kind = z.enum(['campus', 'ministry', 'team', 'role']).parse(form.get('kind'));
   const name = text(form, 'name', 80);
-  if (!name) go(Slug.parse(form.get('church')), 'err', 'Give it a name.', '#structure');
   const parent = form.get('parent') ? Id.parse(form.get('parent')) : null;
+  if (!name) go(Slug.parse(form.get('church')), 'err', 'Give it a name.', '#structure', parent ?? '');
   const campus = form.get('campus') ? Id.parse(form.get('campus')) : null;
-  await act(form, (q, c) => {
-    if (kind === 'campus') return q(`insert into campuses (church_id, name) values ($1, $2)`, [c, name]);
-    if (kind === 'ministry') return q(`insert into ministries (church_id, name, safeguarding) values ($1, $2, $3)`, [c, name, form.get('safeguarding') === 'on']);
-    if (kind === 'team') return q(`insert into teams (church_id, ministry_id, campus_id, name) values ($1, $2, $3, $4)`, [c, parent, campus, name]);
-    return q(`insert into serving_roles (church_id, team_id, name) values ($1, $2, $3)`, [c, parent, name]);
-  }, `Added ${name}.`, '#structure');
+  let created = '';
+  await act(form, async (q, c) => {
+    const one = async (sql: string, p: unknown[]) => { created = (await q<{ id: string }>(sql, p))[0].id; };
+    if (kind === 'campus') return one(`insert into campuses (church_id, name) values ($1, $2) returning id`, [c, name]);
+    if (kind === 'ministry') return one(`insert into ministries (church_id, name, safeguarding) values ($1, $2, $3) returning id`, [c, name, form.get('safeguarding') === 'on']);
+    if (kind === 'team') return one(`insert into teams (church_id, ministry_id, campus_id, name) values ($1, $2, $3, $4) returning id`, [c, parent, campus, name]);
+    return one(`insert into serving_roles (church_id, team_id, name) values ($1, $2, $3) returning id`, [c, parent, name]);
+  }, kind === 'ministry' ? `Added ${name}. Now add its first team.` : kind === 'team' ? `Added ${name}. Now add the roles people serve in.` : `Added ${name}.`,
+  '#structure', () => (kind === 'ministry' || kind === 'team' ? created : kind === 'role' ? parent ?? '' : ''));
+}
+
+// Rename (and for ministries, whether they work with children; for teams, which campus).
+export async function updateThing(form: FormData) {
+  const table = z.enum(['campuses', 'ministries', 'teams', 'serving_roles']).parse(form.get('table'));
+  const id = Id.parse(form.get('id')); const name = text(form, 'name', 80);
+  if (!name) go(Slug.parse(form.get('church')), 'err', 'It needs a name.', '#structure', form.get('open') ? String(form.get('open')) : '');
+  await act(form, (q) => {
+    if (table === 'ministries') return q(`update ministries set name = $2, safeguarding = $3 where id = $1`, [id, name, form.get('safeguarding') === 'on']);
+    if (table === 'teams') return q(`update teams set name = $2, campus_id = $3 where id = $1`, [id, name, form.get('campus') ? Id.parse(form.get('campus')) : null]);
+    return q(`update ${table} set name = $2 where id = $1`, [id, name]);
+  }, 'Saved.', '#structure');
 }
 
 export async function archiveThing(form: FormData) {
   const table = z.enum(['campuses', 'ministries', 'teams', 'serving_roles', 'people']).parse(form.get('table'));
   const id = Id.parse(form.get('id'));
-  await act(form, (q) => q(`update ${table} set archived_at = now() where id = $1`, [id]), 'Archived. Its history stays.', table === 'people' ? '#people' : '#structure');
+  await act(form, (q) => q(`update ${table} set archived_at = now() where id = $1`, [id]), 'Removed. Anyone who served there keeps their history.', table === 'people' ? '#people' : '#structure');
 }
 
 export async function addPerson(form: FormData) {
