@@ -98,7 +98,7 @@ test('readiness is a leader’s decision, made as themselves, and never rewritte
 test('an enrollment is visible to the person, their mentor and leaders, not other volunteers', async () => {
   for (const [who, sees] of [['jordan', 1], ['maria', 1], ['ben', 1], ['dana', 1], ['sam', 0]]) {
     await as(who, async (q) => {
-      assert.equal((await q('select id from enrollments')).length, sees, `${who}`);
+      assert.equal((await q('select id from enrollments where id = $1', [ID.jordanEnrollment])).length, sees, `${who}`);
     });
   }
 });

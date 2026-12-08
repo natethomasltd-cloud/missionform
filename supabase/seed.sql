@@ -80,3 +80,30 @@ insert into pathway_versions (id, church_id, pathway_id, version, definition, kn
 insert into enrollments (id, church_id, person_id, pathway_version_id, mentor_person_id) values
   ('60000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000004',
    '51000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003');
+
+-- Cedar Hill rows in every remaining tenant table, so isolation tests have something to fail on.
+insert into pathways (id, church_id, serving_role_id, name) values
+  ('50000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', '14000000-0000-4000-8000-000000000002', 'Vocalist');
+insert into pathway_versions (id, church_id, pathway_id, version, definition, status, published_at) values
+  ('51000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', '50000000-0000-4000-8000-000000000002', 1,
+   '{"stages":[{"key":"belong","name":"Belong","activities":[{"key":"listen","kind":"experience"}]}]}', 'published', now());
+insert into enrollments (id, church_id, person_id, pathway_version_id) values
+  ('60000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007',
+   '51000000-0000-4000-8000-000000000002');
+insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values
+  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'listen', 'completed', '20000000-0000-4000-8000-000000000007'),
+  ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', 'welcome', 'completed', '20000000-0000-4000-8000-000000000004');
+insert into readiness_confirmations (church_id, enrollment_id, confirmed_by, decision, note) values
+  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000005', 'not_yet', 'One more rehearsal first'),
+  ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 'not_yet', 'Shadow one more Sunday');
+
+-- Fictional Planning Center organizations (no real org IDs).
+insert into integration_connections (id, church_id, provider, external_org_id, external_org_name, scopes, connected_by) values
+  ('70000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'planning_center', 'fictional-org-riverbend', 'Riverbend (fictional)', '{people,services}', '20000000-0000-4000-8000-000000000001'),
+  ('70000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', 'planning_center', 'fictional-org-cedar', 'Cedar Hill (fictional)', '{people,services}', '20000000-0000-4000-8000-000000000005');
+insert into external_ids (church_id, provider, external_org_id, external_type, external_id, local_table, local_id) values
+  ('10000000-0000-4000-8000-000000000001', 'planning_center', 'fictional-org-riverbend', 'Person', 'fic-1001', 'people', '20000000-0000-4000-8000-000000000004'),
+  ('10000000-0000-4000-8000-000000000002', 'planning_center', 'fictional-org-cedar', 'Person', 'fic-2001', 'people', '20000000-0000-4000-8000-000000000007');
+insert into sync_runs (church_id, finished_at, outcome, counts) values
+  ('10000000-0000-4000-8000-000000000001', now(), 'ok', '{"people":1}'),
+  ('10000000-0000-4000-8000-000000000002', now(), 'ok', '{"people":1}');
