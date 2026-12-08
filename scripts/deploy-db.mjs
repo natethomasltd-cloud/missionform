@@ -92,6 +92,21 @@ if (!applied.has(SEED) && !(await one(`select 1 x from churches where id = $1`, 
   } catch (e) { await client.query('rollback'); console.error(`fictional churches failed: ${e.message}`); process.exit(1); }
 }
 
+// ---------- Fictional fixtures added after the first load (each once, by name) ----------
+const fixtures = join(root, 'supabase/fixtures');
+for (const f of readdirSync(fixtures).filter((f) => f.endsWith('.sql')).sort()) {
+  const sql = readFileSync(join(fixtures, f), 'utf8');
+  const name = `fixtures/${f}`;
+  if (applied.has(name)) continue;
+  await client.query('begin');
+  try {
+    await client.query(sql);
+    await client.query(`insert into ops.migrations (name, sha256) values ($1, $2)`, [name, sha(sql)]);
+    await client.query('commit');
+    log(`loaded ${name}`);
+  } catch (e) { await client.query('rollback'); console.error(`${name} failed: ${e.message}`); process.exit(1); }
+}
+
 // ---------- Link a Supabase Auth account to a fictional person ----------
 const email = process.env.LINK_EMAIL?.trim().toLowerCase();
 const as = process.env.LINK_AS?.trim().toLowerCase();
@@ -146,7 +161,7 @@ try {
     await client.query(`update people set user_id = null where id = $1`, [pid]);
     await client.query(`update people set user_id = $1 where id = $2`, [id, pid]);
   }
-  const TENANT = ['campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'knowledge_records', 'knowledge_revisions',
+  const TENANT = ['knowledge_approvers', 'campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'knowledge_records', 'knowledge_revisions',
     'pathways', 'pathway_versions', 'enrollments', 'activity_events', 'readiness_confirmations', 'integration_connections', 'external_ids', 'sync_runs', 'audit_log'];
 
   await setUser('authenticated', { sub: a, role: 'authenticated', aal: 'aal2' });
