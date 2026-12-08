@@ -1,55 +1,18 @@
-@import 'tailwindcss';
 @import '@fontsource-variable/manrope';
+@import './riverbend.css';
 
-/* Tokens carried over from the Riverbend reference (reference/riverbend/index.html).
-   Church colours (--church, --church-accent) are set per church from its branding configuration. */
-:root {
-  color-scheme: light dark;
-  --bg: light-dark(#F4F1EA, #121A1C);
-  --card: light-dark(#FFFFFF, #1B2629);
-  --sunk: light-dark(#EAE5DA, #0E1517);
-  --ink: light-dark(#142A2F, #EEF2F1);
-  --muted: light-dark(#566468, #A3B1B3);
-  --line: light-dark(#DDD6C8, #2C3B3E);
-  --good: light-dark(#1F7A4D, #4CC38A);
-  --warn: light-dark(#8A5A00, #E8B53A);
-  --warn-bg: light-dark(#F6EEDC, #3A2F17);
-  --church: light-dark(#1F6F78, #5FB3BC);
-  --church-accent: #E7B24A;
-  --mf: #17191C;
-  --mf-orange: #FF5C28;
-}
-
-* { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 'Manrope Variable', system-ui, sans-serif; }
-h1, h2, h3, p { margin: 0; }
-button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--church); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-
-.shell { max-width: 960px; margin: 0 auto; padding: 24px max(3vw, 16px) 64px; display: grid; gap: 20px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
-.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.title { font-size: clamp(24px, 4vw, 32px); font-weight: 800; letter-spacing: -.01em; }
-.muted { color: var(--muted); }
-.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700;
-  background: color-mix(in srgb, var(--church) 14%, transparent); color: var(--church); }
-.pill.warn { background: var(--warn-bg); color: var(--warn); }
-.btn { min-height: 44px; border-radius: 10px; padding: 10px 16px; border: 1px solid var(--line); background: var(--card); font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-.btn.primary { background: var(--church); border-color: var(--church); color: #fff; }
-.bar { background: var(--mf); color: #F5F4F0; font-size: 13px; padding: 10px max(3vw, 16px); display: flex; gap: 12px; align-items: center; }
-.bar a { color: #F5F4F0; }
-.bar .mark { font-weight: 800; }
-.bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mf-orange); }
-.empty { border: 1px dashed var(--line); border-radius: 12px; padding: 20px; color: var(--muted); }
-
-.field { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
-.field input:not([type=checkbox]) { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; font-weight: 500; font-size: 16px; }
-.code { min-height: 56px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); text-align: center; font: 600 26px/1 ui-monospace, monospace; letter-spacing: .4em; }
-.notice { border-radius: 10px; padding: 12px 14px; font-weight: 600; }
-.notice.danger { background: light-dark(#FBE9E7, #3A1E1A); color: light-dark(#A1301C, #FF9C86); }
-.btn:disabled { opacity: .6; cursor: default; }
-.notice.warn { background: var(--warn-bg); color: var(--warn); }
-.notice a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* Additions the prototype didn't need: sign-in forms, notices, empty states. Built from its tokens. */
+.shell-narrow{max-width:440px;margin:0 auto;display:grid;gap:20px}
+.field{display:grid;gap:6px;font-weight:700;font-size:14px}
+.field input:not([type=checkbox]){min-height:48px;border-radius:8px;border:1px solid var(--line2);background:var(--card);padding:10px 12px;font-weight:500;font-size:16px}
+.code{min-height:56px;border-radius:8px;border:1px solid var(--line2);background:var(--card);text-align:center;font:600 26px/1 ui-monospace,monospace;letter-spacing:.4em}
+.notice{border-radius:8px;padding:12px 14px;font-weight:600}
+.notice.danger{background:var(--bad-bg);color:var(--bad)}
+.notice.warn{background:var(--warn-bg);color:var(--warn)}
+.notice a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.empty{border:1px dashed var(--line2);border-radius:10px;padding:20px;color:var(--muted)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.btn:disabled{opacity:.6;cursor:default}
+.tabs a{display:inline-flex;align-items:center;padding:12px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;min-height:44px;text-decoration:none}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--teal)}
+.tabs a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}

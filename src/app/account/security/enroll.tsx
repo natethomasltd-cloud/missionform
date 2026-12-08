@@ -31,13 +31,13 @@ export function EnrollTotp({ url, anonKey }: { url: string; anonKey: string }) {
   }
 
   if (!factor) return (
-    <div className="card" style={{ display: 'grid', gap: 12 }}>
+    <div className="card pad" style={{ display: 'grid', gap: 12 }}>
       {err && <p className="notice danger" role="alert">{err}</p>}
-      <button className="btn primary" onClick={start} disabled={busy}>{busy ? 'Starting…' : 'Set up authenticator app'}</button>
+      <button className="btn pri" onClick={start} disabled={busy}>{busy ? 'Starting…' : 'Set up authenticator app'}</button>
     </div>
   );
   return (
-    <form onSubmit={verify} className="card" style={{ display: 'grid', gap: 16 }}>
+    <form onSubmit={verify} className="card pad" style={{ display: 'grid', gap: 16 }}>
       {err && <p className="notice danger" role="alert">{err}</p>}
       <div>
         <strong>1. Scan this code with your authenticator app.</strong>
@@ -51,7 +51,7 @@ export function EnrollTotp({ url, anonKey }: { url: string; anonKey: string }) {
       <label className="field"><strong>2. Enter the 6-digit code it shows.</strong>
         <input className="code" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" maxLength={7} required aria-label="Authentication code" />
       </label>
-      <button className="btn primary" disabled={busy}>{busy ? 'Checking…' : 'Turn on two-step sign-in'}</button>
+      <button className="btn pri" disabled={busy}>{busy ? 'Checking…' : 'Turn on two-step sign-in'}</button>
     </form>
   );
 }
