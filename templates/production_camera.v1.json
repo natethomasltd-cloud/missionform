@@ -1,0 +1,303 @@
+{
+  "family": "production",
+  "name": "production_camera",
+  "title": "Production: Camera and livestream",
+  "description": "Camera operators and stream: framing, what never goes on camera, and the livestream checklist.",
+  "requires": [
+    "church_wide"
+  ],
+  "documents": [
+    {
+      "key": "prod_booth",
+      "scope": "ministry",
+      "category": "culture",
+      "title": "Serving from the booth",
+      "body": {
+        "kind": "lesson",
+        "why": "When production goes well, nobody notices it. When it doesn’t, everybody does. That’s the job: make the moment work and stay invisible.",
+        "heart": "We serve the room and the people on stage. The best compliment is a service where nobody thought about us.",
+        "how": [
+          "Arrive by [call time] and run your checklist before anyone else needs you.",
+          "Talk to the stage with the agreed signals or the talkback mic, never by shouting.",
+          "Stay at your position for the whole service, including the message and the closing song.",
+          "Keep the booth for production: no visitors, food away from the desk, phones on silent.",
+          "Write problems in [the production log] before you leave, so the next team knows."
+        ],
+        "practice": "During the message a guest wanders up to ask about the camera. The engineer smiles, points to the info desk and keeps his eyes on the stage.",
+        "scenario": {
+          "question": "Someone you know stops by the booth to chat during the sermon. What do you do?",
+          "options": [
+            {
+              "text": "Smile, say you’ll catch them after, and keep your attention on the service.",
+              "best": true,
+              "note": "Kind and clear. The service needs your eyes."
+            },
+            {
+              "text": "Chat quietly. The sermon doesn’t need much.",
+              "best": false,
+              "note": "That’s when mics fail. Stay on it."
+            },
+            {
+              "text": "Ignore them completely.",
+              "best": false,
+              "note": "A friendly word and a ‘later’ is better."
+            }
+          ]
+        },
+        "reflect": "What does ‘invisible’ service look like in your role?"
+      }
+    },
+    {
+      "key": "cam_frame",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Framing and following the speaker",
+      "body": {
+        "kind": "lesson",
+        "why": "For people watching at home or in overflow, the camera is their seat in the room.",
+        "heart": "Help people at home feel present. Never make anyone on screen look bad.",
+        "how": [
+          "Frame the speaker from mid-chest up with a little space in the direction they face.",
+          "Move slowly. Let the speaker walk out of frame a little before you follow.",
+          "Hold your shot while the director is on another camera; only reframe when you’re not live.",
+          "Watch the tally light. If it’s on, you’re live: no zooming or refocusing.",
+          "Listen on comms for the director’s calls: ‘ready two’, ‘take two’, ‘clear’."
+        ],
+        "practice": "The tally light goes red as the pastor steps left. The operator holds the shot steady and waits for the director to cut away before reframing.",
+        "scenario": {
+          "question": "Your tally light is on and the speaker walks to the edge of your frame. What do you do?",
+          "options": [
+            {
+              "text": "Pan smoothly and slowly to keep them in frame.",
+              "best": true,
+              "note": "Gentle movement on a live shot is fine. Never zoom or refocus live."
+            },
+            {
+              "text": "Quickly zoom out to catch them.",
+              "best": false,
+              "note": "Zooming live is jarring. Pan gently."
+            },
+            {
+              "text": "Wait for the director to call it.",
+              "best": false,
+              "note": "Keep them in frame. A small, smooth pan."
+            }
+          ]
+        },
+        "reflect": "What does a good shot of a speaker look like to you?"
+      }
+    },
+    {
+      "key": "cam_privacy",
+      "scope": "ministry",
+      "category": "safeguarding",
+      "title": "What never goes on camera",
+      "body": {
+        "kind": "lesson",
+        "why": "A livestream is public and permanent. Some moments belong only to the people in the room.",
+        "heart": "We protect people, especially children and people in hard moments, before we capture anything.",
+        "how": [
+          "Never show children’s faces close up. Wide shots of the room only when children are present, unless [your church’s written policy] says otherwise.",
+          "Never show people at the altar, praying with someone, crying, or receiving care.",
+          "If there’s a medical emergency or disruption, cut to the stage, a wide shot or a holding slide right away.",
+          "Respect the ‘no camera’ seating area [where it is in your room].",
+          "If you’re not sure, don’t show it. Ask [the production lead] afterwards."
+        ],
+        "practice": "During the response time a woman comes forward in tears. The director calls ‘wide on stage’ and the cameras stay off the front.",
+        "scenario": {
+          "question": "Someone collapses in the third row during the stream. What do you do?",
+          "options": [
+            {
+              "text": "Cut away immediately to the stage or a holding slide, and tell the director.",
+              "best": true,
+              "note": "Protect the person first. The safety team handles the rest."
+            },
+            {
+              "text": "Keep the camera on so people know what’s happening.",
+              "best": false,
+              "note": "Never. Their emergency isn’t content."
+            },
+            {
+              "text": "End the stream without a word.",
+              "best": false,
+              "note": "Cut to a holding slide; the director decides about the stream."
+            }
+          ]
+        },
+        "reflect": "Which moments in a service do you think should never be filmed?"
+      }
+    },
+    {
+      "key": "cam_stream",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "The livestream checklist",
+      "body": {
+        "kind": "lesson",
+        "why": "People at home depend on the stream starting on time and sounding right.",
+        "heart": "The online congregation is still the congregation.",
+        "how": [
+          "Power on cameras and the streaming computer by [time]. Check every camera’s picture and focus.",
+          "Confirm the stream audio feed from the audio team, not room microphones.",
+          "Start the stream [10 minutes] before service with the countdown slide.",
+          "Watch the stream on a phone for one minute to check picture, sound and delay.",
+          "If the stream drops, restart it and post a short message in [your stream chat]. Tell the production lead."
+        ],
+        "practice": "At 8:50 the operator starts the stream, checks it on a phone, notices the audio is quiet, and asks the audio team to raise the stream send.",
+        "scenario": {
+          "question": "Ten minutes in, viewers say the sound is out of sync. What do you do?",
+          "options": [
+            {
+              "text": "Tell the production lead and follow your church’s fix for delay; post a short note in the chat.",
+              "best": true,
+              "note": "Use the agreed fix and let viewers know."
+            },
+            {
+              "text": "Restart everything immediately without telling anyone.",
+              "best": false,
+              "note": "That drops the stream. Check with the lead."
+            },
+            {
+              "text": "Ignore it. It’ll catch up.",
+              "best": false,
+              "note": "It usually doesn’t. Act and tell viewers."
+            }
+          ]
+        },
+        "reflect": "What’s the one check you’ll never skip before going live?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "key": "belong",
+      "name": "Belong",
+      "description": "A personal welcome. Who we are, what we believe, why we exist.",
+      "activities": [
+        {
+          "key": "welcome",
+          "kind": "welcome",
+          "title": "A welcome from [your pastor]"
+        },
+        {
+          "key": "who",
+          "kind": "lesson",
+          "title": "Who we are",
+          "document": "who"
+        },
+        {
+          "key": "why",
+          "kind": "lesson",
+          "title": "Why we serve",
+          "document": "why"
+        }
+      ]
+    },
+    {
+      "key": "understand",
+      "name": "Understand",
+      "description": "Why we serve and how we care for people.",
+      "activities": [
+        {
+          "key": "care",
+          "kind": "lesson",
+          "title": "How we care for people",
+          "document": "care"
+        },
+        {
+          "key": "expect",
+          "kind": "lesson",
+          "title": "What to expect when you serve",
+          "document": "expect"
+        }
+      ]
+    },
+    {
+      "key": "equip",
+      "name": "Equip",
+      "description": "What your role needs: practical how-to and real situations.",
+      "activities": [
+        {
+          "key": "prod_booth",
+          "kind": "lesson",
+          "title": "Serving from the booth",
+          "document": "prod_booth"
+        },
+        {
+          "key": "cam_frame",
+          "kind": "lesson",
+          "title": "Framing and following the speaker",
+          "document": "cam_frame"
+        },
+        {
+          "key": "cam_privacy",
+          "kind": "lesson",
+          "title": "What never goes on camera",
+          "document": "cam_privacy"
+        },
+        {
+          "key": "cam_stream",
+          "kind": "lesson",
+          "title": "The livestream checklist",
+          "document": "cam_stream"
+        }
+      ]
+    },
+    {
+      "key": "experience",
+      "name": "Experience",
+      "description": "Serve alongside a mentor, then reflect together.",
+      "activities": [
+        {
+          "key": "mentor",
+          "kind": "mentor",
+          "title": "Meet your mentor"
+        },
+        {
+          "key": "shadow",
+          "kind": "shadow",
+          "title": "Shadow a Sunday"
+        },
+        {
+          "key": "reflect",
+          "kind": "reflect",
+          "title": "Reflect together"
+        }
+      ]
+    },
+    {
+      "key": "serve",
+      "name": "Serve",
+      "description": "A conversation with your leader, then your first Sunday.",
+      "activities": [
+        {
+          "key": "convo",
+          "kind": "convo",
+          "title": "Conversation with your leader"
+        },
+        {
+          "key": "first",
+          "kind": "first",
+          "title": "Your first Sunday"
+        }
+      ]
+    },
+    {
+      "key": "grow",
+      "name": "Grow",
+      "description": "Encouragement, refreshers and, in time, leading others.",
+      "activities": [
+        {
+          "key": "refresh",
+          "kind": "refresh",
+          "title": "Refresher and encouragement"
+        },
+        {
+          "key": "lead",
+          "kind": "lead",
+          "title": "Interested in leading?"
+        }
+      ]
+    }
+  ]
+}

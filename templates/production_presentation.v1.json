@@ -1,0 +1,302 @@
+{
+  "family": "production",
+  "name": "production_presentation",
+  "title": "Production: Presentation",
+  "description": "Lyrics and slides: following the leader, sermon slides and scripture, licences and announcements.",
+  "requires": [
+    "church_wide"
+  ],
+  "documents": [
+    {
+      "key": "prod_booth",
+      "scope": "ministry",
+      "category": "culture",
+      "title": "Serving from the booth",
+      "body": {
+        "kind": "lesson",
+        "why": "When production goes well, nobody notices it. When it doesn’t, everybody does. That’s the job: make the moment work and stay invisible.",
+        "heart": "We serve the room and the people on stage. The best compliment is a service where nobody thought about us.",
+        "how": [
+          "Arrive by [call time] and run your checklist before anyone else needs you.",
+          "Talk to the stage with the agreed signals or the talkback mic, never by shouting.",
+          "Stay at your position for the whole service, including the message and the closing song.",
+          "Keep the booth for production: no visitors, food away from the desk, phones on silent.",
+          "Write problems in [the production log] before you leave, so the next team knows."
+        ],
+        "practice": "During the message a guest wanders up to ask about the camera. The engineer smiles, points to the info desk and keeps his eyes on the stage.",
+        "scenario": {
+          "question": "Someone you know stops by the booth to chat during the sermon. What do you do?",
+          "options": [
+            {
+              "text": "Smile, say you’ll catch them after, and keep your attention on the service.",
+              "best": true,
+              "note": "Kind and clear. The service needs your eyes."
+            },
+            {
+              "text": "Chat quietly. The sermon doesn’t need much.",
+              "best": false,
+              "note": "That’s when mics fail. Stay on it."
+            },
+            {
+              "text": "Ignore them completely.",
+              "best": false,
+              "note": "A friendly word and a ‘later’ is better."
+            }
+          ]
+        },
+        "reflect": "What does ‘invisible’ service look like in your role?"
+      }
+    },
+    {
+      "key": "pres_follow",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Following the worship leader on lyrics",
+      "body": {
+        "kind": "lesson",
+        "why": "If the words aren’t on the screen when people need them, they stop singing.",
+        "heart": "We serve the people in the seats who don’t know the song yet.",
+        "how": [
+          "Load the set from [your presentation software, e.g. ProPresenter] and the Planning Center plan before rehearsal. Check every song matches the arrangement the band is playing.",
+          "Advance on the last word of the line, so the next line is there when people need it.",
+          "Listen for repeats and changes. If the leader repeats the chorus, go back to it, not forward.",
+          "If you’re lost, put up a blank or a background, find the line, then bring the words back.",
+          "Never show lyrics with a typo. Fix it in rehearsal."
+        ],
+        "practice": "The leader goes back into the chorus unexpectedly. The operator clicks back to the chorus slide on the second word; most of the room never sees a wrong line.",
+        "scenario": {
+          "question": "You lose your place during a spontaneous moment. What do you do?",
+          "options": [
+            {
+              "text": "Go to a blank background, listen, find the line and bring the words back.",
+              "best": true,
+              "note": "A blank screen is better than the wrong words."
+            },
+            {
+              "text": "Keep clicking forward until something matches.",
+              "best": false,
+              "note": "That flashes wrong slides at the whole room."
+            },
+            {
+              "text": "Put up the next song’s title slide.",
+              "best": false,
+              "note": "That confuses people. Blank, listen, find it."
+            }
+          ]
+        },
+        "reflect": "What helps you know where the leader is going next?"
+      }
+    },
+    {
+      "key": "pres_message",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Sermon slides and scripture",
+      "body": {
+        "kind": "lesson",
+        "why": "Scripture on screen helps people follow along. Wrong references or typos pull them out of the message.",
+        "heart": "We handle God’s word carefully, even on a slide.",
+        "how": [
+          "Get the sermon slides by [Saturday noon]. Check every reference against [your church’s Bible translation].",
+          "Run through the slides with the speaker’s notes before service if you can.",
+          "Advance when the speaker says the first words of the point, not before.",
+          "If the speaker skips a point, skip the slide quietly. If they go off-script, leave the current slide up.",
+          "After service, save the deck in [your shared folder] for the livestream team."
+        ],
+        "practice": "The pastor skips point two. The operator jumps straight to point three as he starts it; nobody sees the skipped slide.",
+        "scenario": {
+          "question": "The pastor reads a verse that isn’t in the slides. What do you do?",
+          "options": [
+            {
+              "text": "Leave the current slide or a plain background up. Don’t try to type it live.",
+              "best": true,
+              "note": "Typing live risks typos in front of everyone."
+            },
+            {
+              "text": "Quickly type it into a new slide.",
+              "best": false,
+              "note": "Live typing in front of the room goes wrong. Leave it."
+            },
+            {
+              "text": "Put up the next point early.",
+              "best": false,
+              "note": "That jumps ahead of the speaker. Wait."
+            }
+          ]
+        },
+        "reflect": "What’s your checklist for a sermon deck before Sunday?"
+      }
+    },
+    {
+      "key": "pres_licence",
+      "scope": "ministry",
+      "category": "reference",
+      "title": "Lyrics, licences and announcements",
+      "body": {
+        "kind": "lesson",
+        "why": "Showing song lyrics and streaming music in church needs the right licences. Getting it wrong can cost the church money.",
+        "heart": "We honour the people who write the songs we sing.",
+        "how": [
+          "Show lyrics only for songs covered by [your church’s licence, e.g. CCLI]. Each slide carries the song’s credit line.",
+          "Streaming music needs its own licence [your church’s streaming licence]. If a song isn’t covered, ask [the production lead] before it goes online.",
+          "Announcements and the countdown come from [the communications team]. Don’t add or change announcements on your own.",
+          "Report the songs you used each week if [your licence] requires it."
+        ],
+        "practice": "The worship leader adds a brand-new song on Saturday. The operator checks it’s covered by the church’s licence before building the slides.",
+        "scenario": {
+          "question": "A guest speaker asks you to put up a song you can’t find in the licence list. What do you do?",
+          "options": [
+            {
+              "text": "Check with the production lead before you show it.",
+              "best": true,
+              "note": "They know what the church is covered for."
+            },
+            {
+              "text": "Show it. It’s only once.",
+              "best": false,
+              "note": "Once still counts. Check first."
+            },
+            {
+              "text": "Refuse and tell the speaker no.",
+              "best": false,
+              "note": "Not your call. Ask the lead."
+            }
+          ]
+        },
+        "reflect": "Who on your team knows the licence questions best?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "key": "belong",
+      "name": "Belong",
+      "description": "A personal welcome. Who we are, what we believe, why we exist.",
+      "activities": [
+        {
+          "key": "welcome",
+          "kind": "welcome",
+          "title": "A welcome from [your pastor]"
+        },
+        {
+          "key": "who",
+          "kind": "lesson",
+          "title": "Who we are",
+          "document": "who"
+        },
+        {
+          "key": "why",
+          "kind": "lesson",
+          "title": "Why we serve",
+          "document": "why"
+        }
+      ]
+    },
+    {
+      "key": "understand",
+      "name": "Understand",
+      "description": "Why we serve and how we care for people.",
+      "activities": [
+        {
+          "key": "care",
+          "kind": "lesson",
+          "title": "How we care for people",
+          "document": "care"
+        },
+        {
+          "key": "expect",
+          "kind": "lesson",
+          "title": "What to expect when you serve",
+          "document": "expect"
+        }
+      ]
+    },
+    {
+      "key": "equip",
+      "name": "Equip",
+      "description": "What your role needs: practical how-to and real situations.",
+      "activities": [
+        {
+          "key": "prod_booth",
+          "kind": "lesson",
+          "title": "Serving from the booth",
+          "document": "prod_booth"
+        },
+        {
+          "key": "pres_follow",
+          "kind": "lesson",
+          "title": "Following the worship leader on lyrics",
+          "document": "pres_follow"
+        },
+        {
+          "key": "pres_message",
+          "kind": "lesson",
+          "title": "Sermon slides and scripture",
+          "document": "pres_message"
+        },
+        {
+          "key": "pres_licence",
+          "kind": "lesson",
+          "title": "Lyrics, licences and announcements",
+          "document": "pres_licence"
+        }
+      ]
+    },
+    {
+      "key": "experience",
+      "name": "Experience",
+      "description": "Serve alongside a mentor, then reflect together.",
+      "activities": [
+        {
+          "key": "mentor",
+          "kind": "mentor",
+          "title": "Meet your mentor"
+        },
+        {
+          "key": "shadow",
+          "kind": "shadow",
+          "title": "Shadow a Sunday"
+        },
+        {
+          "key": "reflect",
+          "kind": "reflect",
+          "title": "Reflect together"
+        }
+      ]
+    },
+    {
+      "key": "serve",
+      "name": "Serve",
+      "description": "A conversation with your leader, then your first Sunday.",
+      "activities": [
+        {
+          "key": "convo",
+          "kind": "convo",
+          "title": "Conversation with your leader"
+        },
+        {
+          "key": "first",
+          "kind": "first",
+          "title": "Your first Sunday"
+        }
+      ]
+    },
+    {
+      "key": "grow",
+      "name": "Grow",
+      "description": "Encouragement, refreshers and, in time, leading others.",
+      "activities": [
+        {
+          "key": "refresh",
+          "kind": "refresh",
+          "title": "Refresher and encouragement"
+        },
+        {
+          "key": "lead",
+          "kind": "lead",
+          "title": "Interested in leading?"
+        }
+      ]
+    }
+  ]
+}

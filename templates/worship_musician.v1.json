@@ -1,0 +1,392 @@
+{
+  "family": "worship",
+  "name": "worship_musician",
+  "title": "Worship: Musician",
+  "description": "Instrumentalists on the worship team: leading people, preparing, rehearsal, click and in-ears, mistakes, and gear.",
+  "requires": [
+    "church_wide"
+  ],
+  "documents": [
+    {
+      "key": "wor_heart",
+      "scope": "ministry",
+      "category": "belief",
+      "title": "Leading people, not performing for them",
+      "body": {
+        "kind": "lesson",
+        "why": "From the stage you are helping a room full of people sing to God. What they see in you tells them whether that is safe to do.",
+        "heart": "Worship leading is pastoral. The song is a means; the people meeting God is the point. [Your church’s short statement on worship, in your own words.]",
+        "how": [
+          "Know why each song is in the set: what it says about God, and where it takes the room.",
+          "Sing to God first and with the people second. Look up and out, not at your stand the whole time.",
+          "If the room isn’t singing, simplify: fewer notes, clearer melody, a line spoken ahead of time.",
+          "Keep your life off the stage consistent with what you sing on it. [Your church’s expectations for people who lead from the platform.]"
+        ],
+        "practice": "During the bridge the room goes quiet. Instead of a vocal run, the worship leader brings the band down and sings the melody plainly. People start singing again.",
+        "scenario": {
+          "question": "The congregation isn’t singing a new song in the first service. What do you do in the second?",
+          "options": [
+            {
+              "text": "Sing the melody plainly and confidently so people can follow it.",
+              "best": true,
+              "note": "That’s how we do it here. A strong, simple melody invites people in."
+            },
+            {
+              "text": "Add harmonies and ad-libs so it sounds fuller.",
+              "best": false,
+              "note": "Fuller isn’t easier to follow. Keep the melody clear until the room knows the song."
+            },
+            {
+              "text": "Ask the leader to cut it from the set.",
+              "best": false,
+              "note": "That’s the worship leader’s call, after the service. Today, help people learn it."
+            }
+          ]
+        },
+        "reflect": "When have you been led well in worship? What did the people on stage do?"
+      }
+    },
+    {
+      "key": "wor_prep",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Preparing for a Sunday",
+      "body": {
+        "kind": "lesson",
+        "why": "Rehearsal time is for blending, not learning. When everyone arrives knowing their part, the team can serve the room instead of the charts.",
+        "heart": "Preparation is an act of love for the people you serve with and the people you lead.",
+        "how": [
+          "Confirm or decline your scheduling request in [your scheduling app, e.g. Planning Center Services] within [48 hours]. Block out dates you can’t serve.",
+          "Listen through the set with the charts by [Thursday]: keys, form, who starts each song.",
+          "Learn your part to the point you can look up. Mark tricky transitions on your chart.",
+          "Arrive by [call time] with gear ready: in-ears or headphones, capo, tuner, water.",
+          "If you’re sick or can’t make it, tell [your worship leader] directly, not just the app."
+        ],
+        "practice": "Wednesday night: a vocalist plays the set on her phone, marks the key change in song three, and texts the leader a question about the bridge before rehearsal, not during it.",
+        "scenario": {
+          "question": "It’s Saturday night and you realize you haven’t learned a song for tomorrow. What now?",
+          "options": [
+            {
+              "text": "Tell the worship leader tonight, learn what you can, and keep your part simple tomorrow.",
+              "best": true,
+              "note": "Honest and early. The leader can plan around it."
+            },
+            {
+              "text": "Say nothing and figure it out at rehearsal.",
+              "best": false,
+              "note": "Rehearsal time is for the whole team. A surprise costs everyone."
+            },
+            {
+              "text": "Skip Sunday without telling anyone.",
+              "best": false,
+              "note": "The team is counting on you. Tell your leader, always."
+            }
+          ]
+        },
+        "reflect": "What would help you arrive ready every week: a routine, a reminder, a time slot?"
+      }
+    },
+    {
+      "key": "wor_rehearsal",
+      "scope": "ministry",
+      "category": "culture",
+      "title": "Rehearsal and soundcheck",
+      "body": {
+        "kind": "lesson",
+        "why": "Soundcheck is when the audio team builds your mix. Noise and noodling make their job slow and your Sunday harder.",
+        "heart": "We honour each other’s time. Everyone on the team, on stage and in the booth, is serving.",
+        "how": [
+          "Be set up and tuned by [soundcheck time]. Quiet between songs: no playing while others are being checked.",
+          "When audio calls your channel, play or sing what you’ll actually do on Sunday, at Sunday volume.",
+          "Ask for monitor changes clearly and one at a time: ‘more keys in my ears, less click.’",
+          "Run transitions, not just songs. The gaps between songs are where things go wrong.",
+          "Pray together before you walk on stage."
+        ],
+        "practice": "The engineer calls the acoustic guitar. The guitarist strums the chorus at full strength for ten seconds and stops. Next.",
+        "scenario": {
+          "question": "Audio is checking the drums. You have a new riff you want to try. What do you do?",
+          "options": [
+            {
+              "text": "Wait. Play it when the leader opens the floor or after check.",
+              "best": true,
+              "note": "Exactly. One instrument at a time while channels are checked."
+            },
+            {
+              "text": "Play quietly. It won’t bother anyone.",
+              "best": false,
+              "note": "It bleeds into every open mic. Wait your turn."
+            },
+            {
+              "text": "Ask the drummer to stop so you can try it.",
+              "best": false,
+              "note": "Soundcheck order is the engineer’s call."
+            }
+          ]
+        },
+        "reflect": "What does it look like to make the audio team’s job easier?"
+      }
+    },
+    {
+      "key": "wor_band",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Playing on the team: click, in-ears and the leader",
+      "body": {
+        "kind": "lesson",
+        "why": "A band that locks to the click and the leader gives the room something steady to sing on.",
+        "heart": "Serve the song. The best part is often the simplest one that leaves room for the voices.",
+        "how": [
+          "Play to the click and listen for the cue track: count-ins, section calls (‘chorus’, ‘bridge’).",
+          "Keep stage volume low. Amps face away from the front rows; drums stay inside the shield if there is one.",
+          "Leave space. If the keys have the pad, guitar doesn’t need to fill it too.",
+          "Watch the leader for changes the cue track can’t know about: an extra chorus, an open ending.",
+          "Ask for your mix by instrument: ‘more kick and bass, less vocals in mine.’"
+        ],
+        "practice": "The leader signals one more chorus. The cue track says ‘outro’, but the drummer watches the leader, holds the groove and everyone follows him.",
+        "scenario": {
+          "question": "The leader signals to repeat the bridge but the click track moves on. Who do you follow?",
+          "options": [
+            {
+              "text": "The leader. The tech person will stop or loop the track.",
+              "best": true,
+              "note": "The leader serves the room; the track serves the leader."
+            },
+            {
+              "text": "The click. It keeps everyone together.",
+              "best": false,
+              "note": "Not when the leader changes the plan. Follow the leader."
+            },
+            {
+              "text": "Stop playing until it’s sorted out.",
+              "best": false,
+              "note": "Keep the groove going while the track catches up."
+            }
+          ]
+        },
+        "reflect": "Which instrument do you tend to overplay against? How will you leave space for it?"
+      }
+    },
+    {
+      "key": "wor_mistakes",
+      "scope": "ministry",
+      "category": "culture",
+      "title": "When something goes wrong on stage",
+      "body": {
+        "kind": "lesson",
+        "why": "Everyone misses a cue, a chord or a lyric eventually. How you recover decides whether the room notices.",
+        "heart": "We give each other grace. We don’t glare, we don’t laugh at each other on stage, and we talk it through afterwards, kindly.",
+        "how": [
+          "Keep going. Drop to the simplest version of your part until you’re back.",
+          "Watch the worship leader. They may repeat a section to give the band a reset.",
+          "Never stop the song unless the leader stops it.",
+          "Afterwards, own it in one sentence and move on. No long apologies."
+        ],
+        "practice": "The band misses the turnaround into the last chorus. The leader keeps singing the bridge again; on the second time through everyone is together.",
+        "scenario": {
+          "question": "You come in a bar early on the last chorus. What’s your next move?",
+          "options": [
+            {
+              "text": "Drop out, watch the leader, and come back in on the next downbeat.",
+              "best": true,
+              "note": "Calm and quick. The room barely notices."
+            },
+            {
+              "text": "Stop and wave the band to restart.",
+              "best": false,
+              "note": "Only the leader stops a song. Keep it moving."
+            },
+            {
+              "text": "Play louder so you lead the band into it.",
+              "best": false,
+              "note": "That turns a small miss into a big one."
+            }
+          ]
+        },
+        "reflect": "How do you want the team to respond when you make a mistake?"
+      }
+    },
+    {
+      "key": "wor_gear",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Gear, set-up and tear-down",
+      "body": {
+        "kind": "lesson",
+        "why": "The stage is shared by several teams in a week. Leaving it ready for the next one is part of the job.",
+        "heart": "We look after what the church has been given, and we make the next person’s job easier.",
+        "how": [
+          "Set up only in your marked spot; run cables along the stage edge and tape them down.",
+          "Bring your own strings, sticks and spare battery. Church gear stays on stage; personal gear goes home with you.",
+          "Tell [the production lead] about anything broken or missing the same day.",
+          "At tear-down, coil cables over-under and put things back where you found them."
+        ],
+        "practice": "After the last service the guitarist coils his cables over-under, hangs them on the cable rack, and texts the production lead that the DI box on input 7 crackles.",
+        "scenario": {
+          "question": "A cable crackles during rehearsal. What do you do?",
+          "options": [
+            {
+              "text": "Swap it for a spare, put a piece of tape on the bad one, and tell the production lead.",
+              "best": true,
+              "note": "Fixed now, and it won’t be used again by mistake."
+            },
+            {
+              "text": "Wiggle it until it works.",
+              "best": false,
+              "note": "It will fail during the service. Swap it."
+            },
+            {
+              "text": "Leave it for someone else.",
+              "best": false,
+              "note": "Swap it and tell the production lead."
+            }
+          ]
+        },
+        "reflect": "What would make set-up faster for your whole team?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "key": "belong",
+      "name": "Belong",
+      "description": "A personal welcome. Who we are, what we believe, why we exist.",
+      "activities": [
+        {
+          "key": "welcome",
+          "kind": "welcome",
+          "title": "A welcome from [your pastor]"
+        },
+        {
+          "key": "who",
+          "kind": "lesson",
+          "title": "Who we are",
+          "document": "who"
+        },
+        {
+          "key": "why",
+          "kind": "lesson",
+          "title": "Why we serve",
+          "document": "why"
+        }
+      ]
+    },
+    {
+      "key": "understand",
+      "name": "Understand",
+      "description": "Why we serve and how we care for people.",
+      "activities": [
+        {
+          "key": "care",
+          "kind": "lesson",
+          "title": "How we care for people",
+          "document": "care"
+        },
+        {
+          "key": "expect",
+          "kind": "lesson",
+          "title": "What to expect when you serve",
+          "document": "expect"
+        }
+      ]
+    },
+    {
+      "key": "equip",
+      "name": "Equip",
+      "description": "What your role needs: practical how-to and real situations.",
+      "activities": [
+        {
+          "key": "wor_heart",
+          "kind": "lesson",
+          "title": "Leading people, not performing for them",
+          "document": "wor_heart"
+        },
+        {
+          "key": "wor_prep",
+          "kind": "lesson",
+          "title": "Preparing for a Sunday",
+          "document": "wor_prep"
+        },
+        {
+          "key": "wor_rehearsal",
+          "kind": "lesson",
+          "title": "Rehearsal and soundcheck",
+          "document": "wor_rehearsal"
+        },
+        {
+          "key": "wor_band",
+          "kind": "lesson",
+          "title": "Playing on the team: click, in-ears and the leader",
+          "document": "wor_band"
+        },
+        {
+          "key": "wor_mistakes",
+          "kind": "lesson",
+          "title": "When something goes wrong on stage",
+          "document": "wor_mistakes"
+        },
+        {
+          "key": "wor_gear",
+          "kind": "lesson",
+          "title": "Gear, set-up and tear-down",
+          "document": "wor_gear"
+        }
+      ]
+    },
+    {
+      "key": "experience",
+      "name": "Experience",
+      "description": "Serve alongside a mentor, then reflect together.",
+      "activities": [
+        {
+          "key": "mentor",
+          "kind": "mentor",
+          "title": "Meet your mentor"
+        },
+        {
+          "key": "shadow",
+          "kind": "shadow",
+          "title": "Shadow a Sunday"
+        },
+        {
+          "key": "reflect",
+          "kind": "reflect",
+          "title": "Reflect together"
+        }
+      ]
+    },
+    {
+      "key": "serve",
+      "name": "Serve",
+      "description": "A conversation with your leader, then your first Sunday.",
+      "activities": [
+        {
+          "key": "convo",
+          "kind": "convo",
+          "title": "Conversation with your leader"
+        },
+        {
+          "key": "first",
+          "kind": "first",
+          "title": "Your first Sunday"
+        }
+      ]
+    },
+    {
+      "key": "grow",
+      "name": "Grow",
+      "description": "Encouragement, refreshers and, in time, leading others.",
+      "activities": [
+        {
+          "key": "refresh",
+          "kind": "refresh",
+          "title": "Refresher and encouragement"
+        },
+        {
+          "key": "lead",
+          "kind": "lead",
+          "title": "Interested in leading?"
+        }
+      ]
+    }
+  ]
+}

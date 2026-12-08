@@ -11,14 +11,14 @@ const claims = (sub, aal = 'aal2') => `select set_config('request.jwt.claims', '
 
 test('every member can read the master templates; nobody signed in can change them', () => as('jordan', async (q) => {
   const masters = await q(`select t.family from templates t where t.church_id is null order by 1`);
-  assert.deepEqual(masters.map((m) => m.family), ['church_wide', 'first_impressions', 'next_gen', 'production']);
+  assert.deepEqual([...new Set(masters.map((m) => m.family))], ['church_wide', 'first_impressions', 'next_gen', 'production', 'safety', 'worship']);
   assert.equal((await q.try(`update templates set title = 'x' where church_id is null`)).count ?? 0, 0);
   assert.equal((await q.try(`insert into template_versions (template_id, version, definition) select id, 9, '{"documents":[],"stages":[]}' from templates where church_id is null limit 1`)).ok, false);
 }, { aal: 'aal1' }));
 
 test('master starter content names no church and no person', () => as('owner', async (q) => {
   const [{ text }] = await q(`select string_agg(definition::text, ' ') as text from template_versions`);
-  for (const name of ['Riverbend', 'Cedar Hill', 'Daniel', 'Grace', 'Maria', 'Elena', 'Jordan']) assert.ok(!text.includes(name), `starter content mentions ${name}`);
+  for (const name of ['Riverbend', 'Cedar Hill', 'Daniel', 'Grace', 'Maria', 'Elena', 'Jordan', 'Sam', 'Ana', 'Lee', 'Chris', 'Ben']) assert.ok(!new RegExp(`\\b${name}\\b`).test(text), `starter content mentions ${name}`);
 }));
 
 test('adopting the foundations gives the church its own documents, all starter, all waiting for review', () => as('dana', async (q) => {
@@ -87,4 +87,26 @@ test('only church admins and staff, with the second factor, adopt templates', as
 test('nobody can write an adoption record directly', () => as('dana', async (q) => {
   const r = await q.try(`insert into template_adoptions (church_id, template_version_id) values ($1, ${version('next_gen')})`, [CHURCH.riverbend]);
   assert.equal(r.ok, false);
+}));
+
+test('the Worship, Production and Safety tracks adopt and build into pathways; shared lessons come over once', () => as('owner', async (q) => {
+  const tv = (name) => `(select v.id from template_versions v join templates t on t.id = v.template_id where t.church_id is null and t.name = '${name}' and v.version = 1)`;
+  await q(`set local role authenticated`);
+  await q(`select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000001","aal":"aal2"}', true)`);
+  const FI = '12000000-0000-4000-8000-000000000001';
+  await q(`select adopt_template((select v.id from template_versions v join templates t on t.id = v.template_id where t.church_id is null and t.family = 'church_wide'), $1)`, [CHURCH.riverbend]);
+  const [{ f }] = await q(`select build_pathway_from_template($1, (select v.id from template_versions v join templates t on t.id = v.template_id where t.church_id is null and t.family = 'church_wide')) as f`, [CHURCH.riverbend]);
+  await q(`select publish_pathway_version($1)`, [f]);
+  const [{ n: vocal }] = await q(`select adopt_template(${tv('worship_vocalist')}, $1, $2) as n`, [CHURCH.riverbend, FI]);
+  const [{ n: band }] = await q(`select adopt_template(${tv('worship_musician')}, $1, $2) as n`, [CHURCH.riverbend, FI]);
+  assert.equal(vocal, 6);
+  assert.equal(band, 2, 'the four lessons shared with the vocalist track are not duplicated');
+  const [{ n: safety }] = await q(`select adopt_template(${tv('safety_team')}, $1, $2) as n`, [CHURCH.riverbend, FI]);
+  assert.equal(safety, 7);
+  const [{ v }] = await q(`select build_pathway_from_template($1, ${tv('safety_team')}, $2) as v`, [CHURCH.riverbend, '14000000-0000-4000-8000-000000000001']);
+  await q(`select publish_pathway_version($1)`, [v]);
+  const steps = await q(`select a.activity_key from pathway_versions pv, pathway_activities(pv.definition) a where pv.id = $1`, [v]);
+  assert.ok(steps.some((s) => s.activity_key === 'safe_medical') && !steps.some((s) => s.activity_key === 'who'), 'role lessons in, foundations left to the foundations pathway');
+  const statuses = await q(`select distinct r.status from knowledge_records k join knowledge_revisions r on r.record_id = k.id where k.church_id = $1 and k.source_key like 'safe_%'`, [CHURCH.riverbend]);
+  assert.deepEqual(statuses.map((s) => s.status), ['in_review'], 'starter content waits for the church’s approvers');
 }));
