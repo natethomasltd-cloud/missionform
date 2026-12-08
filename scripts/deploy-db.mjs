@@ -178,6 +178,10 @@ try {
   const secret = await client.query(`select * from integration_secrets`).then(() => true, () => false);
   await client.query('rollback to savepoint s');
   check(!secret, 'Planning Center tokens are unreadable by a signed-in admin');
+  await client.query('savepoint d');
+  const deleted = await client.query(`delete from people where church_id = $1`, [CHURCH.riverbend]).then(() => true, () => false);
+  await client.query('rollback to savepoint d');
+  check(!deleted, 'an admin cannot hard-delete people in their own church (archive instead)');
   await client.query('reset role');
 
   await setUser('authenticated', { sub: a, role: 'authenticated', aal: 'aal1' });

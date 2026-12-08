@@ -56,7 +56,8 @@ test('a church admin cannot insert, update or delete in another church', () => a
   assert.equal(insert.ok, false);
   assert.match(insert.error, /row-level security/);
   assert.equal((await q.try(`update ministries set name = 'Hijacked' where id = $1`, [ID.cedarWorship])).count, 0);
-  assert.equal((await q.try(`delete from ministries where id = $1`, [ID.cedarWorship])).count, 0);
+  const del = await q.try(`delete from ministries where id = $1`, [ID.cedarWorship]);
+  assert.ok(!del.ok || del.count === 0, 'delete must be refused');  // since 0010 nobody may delete ministries at all
   assert.equal((await q.try(`update churches set name = 'Hijacked' where id = $1`, [CHURCH.cedar])).count, 0);
   const knowledge = await q.try(`insert into knowledge_records (church_id, category, title) values ($1, 'culture', 'Injected')`, [CHURCH.cedar]);
   assert.equal(knowledge.ok, false);
