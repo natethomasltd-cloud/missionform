@@ -1,13 +1,15 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { redirect } from 'next/navigation';
+import { supabaseConfigured, supabaseServer } from './supabase';
 
 export type Session = { userId: string; aal: 'aal1' | 'aal2' };
 
 const COOKIE = 'mf_session';
 
-// Development sign-in as a fictional person. Works only outside production and only when explicitly enabled.
-// Supabase Auth (invitation-only, second factor for admins and staff) replaces it in MF-004.
+// Development sign-in as a fictional person works only outside production and only when explicitly enabled.
+// Everywhere else, Supabase Auth: invitation-only accounts, a second factor for church admins and staff.
 export const devAuthEnabled = () => process.env.NODE_ENV !== 'production' && process.env.MF_DEV_AUTH === '1';
 
 function secret() {
@@ -17,18 +19,25 @@ function secret() {
 }
 const sign = (payload: string) => createHmac('sha256', secret()).update(payload).digest('base64url');
 
-export async function writeDevSession(userId: string) {
+export async function writeDevSession(session: Session) {
   if (!devAuthEnabled()) throw new Error('Development sign-in is disabled');
-  const payload = Buffer.from(JSON.stringify({ userId, aal: 'aal2', iat: Date.now() })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ ...session, iat: Date.now() })).toString('base64url');
   (await cookies()).set(COOKIE, `${payload}.${sign(payload)}`, { httpOnly: true, sameSite: 'lax', secure: false, path: '/', maxAge: 60 * 60 * 12 });
 }
 
 export async function clearSession() {
   (await cookies()).delete(COOKIE);
+  if (supabaseConfigured()) await (await supabaseServer()).auth.signOut();
 }
 
 export async function getSession(): Promise<Session | null> {
-  if (!devAuthEnabled()) return null;
+  if (!devAuthEnabled()) {
+    if (!supabaseConfigured()) return null;
+    // getClaims verifies the access token's signature before trusting it.
+    const { data, error } = await (await supabaseServer()).auth.getClaims();
+    if (error || !data?.claims?.sub) return null;
+    return { userId: data.claims.sub, aal: data.claims.aal === 'aal2' ? 'aal2' : 'aal1' };
+  }
   const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return null;
   const [payload, sig] = raw.split('.');
@@ -39,4 +48,10 @@ export async function getSession(): Promise<Session | null> {
   const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
   if (Date.now() - data.iat > 12 * 60 * 60 * 1000) return null;
   return { userId: data.userId, aal: data.aal === 'aal2' ? 'aal2' : 'aal1' };
+}
+
+export async function requireSession(): Promise<Session> {
+  const s = await getSession();
+  if (!s) redirect('/sign-in');
+  return s;
 }

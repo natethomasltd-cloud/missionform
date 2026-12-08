@@ -30,7 +30,8 @@ export const ID = {
 const pool = new pg.Pool({ connectionString: DB_URL, max: 4 });
 export const end = () => pool.end();
 
-export async function as(who, fn, { anon = false } = {}) {
+// Sessions are second-factor verified (aal2) unless a test says otherwise.
+export async function as(who, fn, { anon = false, aal = 'aal2' } = {}) {
   const client = await pool.connect();
   try {
     await client.query('begin');
@@ -38,7 +39,7 @@ export async function as(who, fn, { anon = false } = {}) {
       await client.query('set local role anon');
     } else if (who !== 'owner') {
       await client.query('set local role authenticated');
-      await client.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: USERS[who] ?? who, role: 'authenticated' })]);
+      await client.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: USERS[who] ?? who, role: 'authenticated', aal })]);
     }
     const q = async (sql, params = []) => (await client.query(sql, params)).rows;
     q.count = async (sql, params = []) => (await client.query(sql, params)).rowCount;

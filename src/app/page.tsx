@@ -27,7 +27,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   }
   const { church: slug } = await searchParams;
   const church = churches.find((c) => c.slug === slug) ?? churches[0];
-  const { me, ministries, knowledge } = await churchHome(session, church.id);
+  const { me, ministries, knowledge, needsSecondFactor } = await churchHome(session, church.id);
 
   return (
     <div style={churchStyle(church)}>
@@ -46,6 +46,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               </Link>
             ))}
           </nav>
+        )}
+        {needsSecondFactor && session.aal !== 'aal2' && (
+          <p className="notice warn" role="status">
+            You’re signed in without your second step, so you can look around but can’t change anything.{' '}
+            <Link href="/account/security">Set up two-step sign-in</Link>
+          </p>
         )}
         <header className="card" style={{ borderTop: '6px solid var(--church)' }}>
           <p className="eyebrow">{church.branding.displayName ?? church.name}</p>

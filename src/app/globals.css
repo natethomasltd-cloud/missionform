@@ -44,3 +44,12 @@ button, input, select { font: inherit; color: inherit; }
 .bar .mark { font-weight: 800; }
 .bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mf-orange); }
 .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 20px; color: var(--muted); }
+
+.field { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.field input:not([type=checkbox]) { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; font-weight: 500; font-size: 16px; }
+.code { min-height: 56px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); text-align: center; font: 600 26px/1 ui-monospace, monospace; letter-spacing: .4em; }
+.notice { border-radius: 10px; padding: 12px 14px; font-weight: 600; }
+.notice.danger { background: light-dark(#FBE9E7, #3A1E1A); color: light-dark(#A1301C, #FF9C86); }
+.btn:disabled { opacity: .6; cursor: default; }
+.notice.warn { background: var(--warn-bg); color: var(--warn); }
+.notice a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
