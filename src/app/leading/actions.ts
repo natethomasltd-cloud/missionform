@@ -1,0 +1,93 @@
+'use server';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { withUser, type Query } from '@/lib/db';
+import { requireSession } from '@/lib/session';
+
+// Mentor and leader actions (MF-017). Each states what the person did; the database decides whether it was theirs to do.
+const Id = z.string().uuid();
+const Slug = z.string().regex(/^[a-z0-9-]{3,40}$/);
+const back = (form: FormData) => {
+  const slug = Slug.parse(form.get('church')); const view = z.enum(['mentor', 'leader', 'volunteer', 'admin']).parse(form.get('view'));
+  const ministry = form.get('ministry') ? `&ministry=${Id.parse(form.get('ministry'))}` : '';
+  return { slug, path: `/?church=${slug}&view=${view}${ministry}` };
+};
+const go = (path: string, key: 'ok' | 'err', msg: string, anchor = ''): never => redirect(`${path}&${key}=${encodeURIComponent(msg)}${anchor}`);
+const text = (form: FormData, name: string, max = 4000) => String(form.get(name) ?? '').trim().slice(0, max);
+
+function plain(e: unknown): string {
+  const code = (e as { code?: string })?.code; const m = e instanceof Error ? e.message : String(e);
+  const s = m.match(/safeguarding isn't complete yet: (.*)/);
+  if (s) return `Safeguarding isn’t complete yet (${s[1]}). Ready can wait; you can record “not yet” with a note.`;
+  if (m.includes('first Sunday comes after')) return 'The first Sunday opens once a leader confirms they’re ready.';
+  if (code === '23505') return 'That’s already recorded.';
+  if (code === '42501' || m.includes('row-level security')) return 'That isn’t yours to do here.';
+  return 'That didn’t save. Try again, and if it keeps happening, tell your church admin.';
+}
+async function act(form: FormData, fn: (q: Query) => Promise<unknown>, ok: string, anchor = '') {
+  const { path } = back(form);
+  const session = await requireSession();
+  try { await withUser(session, fn); } catch (e) { go(path, 'err', plain(e), anchor); }
+  go(path, 'ok', ok, anchor);
+}
+
+export async function invite(form: FormData) {
+  const version = Id.parse(form.get('version')); const person = Id.parse(form.get('person'));
+  const mentor = form.get('mentor') ? Id.parse(form.get('mentor')) : null; const words = text(form, 'message');
+  await act(form, async (q) => {
+    const [{ e }] = await q<{ e: string }>(`select enroll($1, $2, $3) as e`, [version, person, mentor]);
+    if (words) await q(`insert into journey_notes (church_id, enrollment_id, kind, body, written_by) select church_id, id, 'invitation', $2, my_person_id(church_id) from enrollments where id = $1`, [e, words]);
+  }, 'Invitation sent. They’ll see it next time they open MissionForm.', '#invite');
+}
+
+export async function writeFeedback(form: FormData) {
+  const e = Id.parse(form.get('enrollment')); const words = text(form, 'body');
+  if (!words) go(back(form).path, 'err', 'Write a few words first.');
+  await act(form, (q) => q(`insert into journey_notes (church_id, enrollment_id, kind, body, suggests_conversation, written_by)
+    select church_id, id, 'feedback', $2, $3, my_person_id(church_id) from enrollments where id = $1`, [e, words, form.get('suggest') === 'on']), 'Feedback saved.');
+}
+
+export async function writeEncouragement(form: FormData) {
+  const e = Id.parse(form.get('enrollment')); const words = text(form, 'body');
+  if (!words) go(back(form).path, 'err', 'Write a few words first.');
+  await act(form, (q) => q(`insert into journey_notes (church_id, enrollment_id, kind, body, written_by)
+    select church_id, id, 'encouragement', $2, my_person_id(church_id) from enrollments where id = $1`, [e, words]), 'Note saved. They’ll see it on their journey.');
+}
+
+export async function recordConversation(form: FormData) {
+  const e = Id.parse(form.get('enrollment')); const decision = z.enum(['ready', 'not_yet']).parse(form.get('decision'));
+  await act(form, (q) => q(`insert into readiness_confirmations (church_id, enrollment_id, confirmed_by, decision, note)
+    select church_id, id, my_person_id(church_id), $2, nullif($3, '') from enrollments where id = $1`, [e, decision, text(form, 'note')]),
+    decision === 'ready' ? 'Recorded: ready for a first Sunday. Their journey shows it.' : 'Recorded: not yet. Your note is with their mentor.');
+}
+
+export async function markSafeguarding(form: FormData) {
+  const person = Id.parse(form.get('person')); const item = z.enum(['policy_signed', 'training']).parse(form.get('item'));
+  await act(form, (q) => q(`insert into safeguarding_records (church_id, person_id, item, status, source, recorded_by)
+    select church_id, id, $2, 'complete', 'leader', my_person_id(church_id) from people where id = $1`, [person, item]), 'Recorded with your name and today’s date.', '#safeguarding');
+}
+
+export async function changeMentor(form: FormData) {
+  const e = Id.parse(form.get('enrollment')); const mentor = form.get('mentor') ? Id.parse(form.get('mentor')) : null;
+  await act(form, (q) => q(`update enrollments set mentor_person_id = $2 where id = $1`, [e, mentor]), 'Mentor updated.', '#mentors');
+}
+
+export async function publishUpdate(form: FormData) {
+  const ministry = Id.parse(form.get('for')); const title = text(form, 'title', 200);
+  if (!title) go(back(form).path, 'err', 'Say what changed first.', '#updates');
+  await act(form, (q) => q(`insert into procedure_updates (church_id, ministry_id, title, body, published_by)
+    select church_id, id, $2, nullif($3, ''), my_person_id(church_id) from ministries where id = $1`, [ministry, title, text(form, 'body')]),
+    'Published to everyone serving there.', '#updates');
+}
+
+export async function acknowledgeUpdate(form: FormData) {
+  const u = Id.parse(form.get('update'));
+  await act(form, (q) => q(`insert into update_acknowledgments (church_id, update_id, person_id)
+    select church_id, id, my_person_id(church_id) from procedure_updates where id = $1`, [u]), 'Thanks. Your leader can see you’ve read it.');
+}
+
+export async function setNoteReaders(form: FormData) {
+  const slug = Slug.parse(form.get('church'));
+  const readers = ['volunteer', 'mentor', 'ministry_leader', 'staff', 'church_admin'].filter((r) => form.get(r) === 'on');
+  await act(form, (q) => q(`update churches set note_readers = $2 where slug = $1`, [slug, readers]), 'Saved. Mentor feedback now reaches the people you chose.', '#notes');
+}

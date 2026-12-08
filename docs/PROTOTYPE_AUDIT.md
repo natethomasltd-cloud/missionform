@@ -2,7 +2,7 @@
 
 The approved prototype is `reference/riverbend/index.html` (checksum in `reference/riverbend/SHA256`). This audit lists every screen, flow, data shape and rule in it and maps each to the MissionForm task that delivers it, so nothing in the approved experience falls through.
 
-Status as of 2026-12-08 (main after MF-016):
+Status as of 2026-12-08 (main after MF-017):
 - **Built**: in `main`, tested.
 - **Partly**: the foundation is built; the prototype's screen or behaviour isn't yet.
 - **Planned**: covered by a task that hasn't started.
@@ -19,19 +19,19 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | S3 | Volunteer · home | "Hi Jordan. You're in Belong. 2 things left in this stage. No rush." Stages listed; current one open; each step Done / 8 min / Open | MF-016 | Built (MF-016): headline in the reference’s words, progress from finished steps, stages with the current one open, one next action, step back |
 | S4 | Volunteer · lesson | Source document, why it matters, the heart behind it, how we do it here, what it looks like (photo), a real situation with choices and feedback, reflection box, source citation | MF-016; content shape MF-012; photos MF-011 | Built (MF-016): the seven parts from the church’s approved words only (unapproved lessons say so), the situation to tap through, reflection, source. Photos wait for MF-011 |
 | S5 | Volunteer · step detail | Welcome video, meet your mentor, shadow Sunday (date, arrive early), reflection, leader conversation, first Sunday, refresher, "I might be interested in leading", custom step | MF-016; shadow dates MF-021 | Built (MF-016) for every step kind, in the prototype’s words; shadow dates come with MF-021 |
-| S6 | Volunteer · procedure update | Banner for people already serving: "Side doors now staffed…", "I've read this" | MF-017 (acknowledgments), MF-022 (what changed) | Planned |
-| S7 | Mentor | Mentor picker; each mentee with stage, status (Learning / Shadowing soon / Serving or ready), their reflections, shadow date, past feedback; write feedback with "ready for a conversation" tick | MF-017 | Planned |
-| S8 | Ministry leader · lanes | Ministry filter; people in six stage lanes | MF-017 | Partly: a table of people by stage and next step is live (PR #9) |
-| S9 | Ministry leader · ready for a conversation | People their mentor suggested; mentor's words; "Safeguarding not complete" flag; Record conversation | MF-017 | Planned (readiness table exists, 0002) |
-| S10 | Ministry leader · record conversation (dialog) | Notes visible to leader and mentor; "ready for a first Sunday" tick; "your judgement, not a test result" | MF-017 | Planned |
-| S11 | Ministry leader · shadowing coming up, mentors | Upcoming shadow Sundays; assign or change a mentor | MF-017; schedules MF-021 | Partly: mentor is set when enrolling (PR #9); changing it isn't |
-| S12 | Ministry leader · encourage someone | Prompts ("Jordan reached the role lessons. A short note goes a long way.") and a note dialog | MF-017 | Planned (MF-D-19) |
-| S13 | Ministry leader · Next Gen safeguarding | Per person: background check (from Planning Center), policy signed, training; "Lessons finished do not change these" | MF-017; background checks MF-021; policy forms MF-052 | Planned (MF-D-19) |
-| S14 | Ministry leader · procedure updates | Who has read each update, who hasn't | MF-017, MF-022 | Planned |
-| S15 | Ministry leader · future leaders | People who said they might like to help others start | MF-017 | Planned (MF-D-19) |
+| S6 | Volunteer · procedure update | Banner for people already serving: "Side doors now staffed…", "I've read this" | MF-017 (acknowledgments), MF-022 (what changed) | Built (MF-017): banner for people serving, "I’ve read this" |
+| S7 | Mentor | Mentor picker; each mentee with stage, status (Learning / Shadowing soon / Serving or ready), their reflections, shadow date, past feedback; write feedback with "ready for a conversation" tick | MF-017 | Built (MF-017): mentees with stage, status, reflections and notes; feedback with "ready for a conversation" |
+| S8 | Ministry leader · lanes | Ministry filter; people in six stage lanes | MF-017 | Built (MF-017): ministry filter, six stage lanes, who is waiting or said not right now |
+| S9 | Ministry leader · ready for a conversation | People their mentor suggested; mentor's words; "Safeguarding not complete" flag; Record conversation | MF-017 | Built (MF-017): mentor-suggested people first, safeguarding flag |
+| S10 | Ministry leader · record conversation (dialog) | Notes visible to leader and mentor; "ready for a first Sunday" tick; "your judgement, not a test result" | MF-017 | Built (MF-017): notes, ready or not yet; ready refused while safeguarding is incomplete |
+| S11 | Ministry leader · shadowing coming up, mentors | Upcoming shadow Sundays; assign or change a mentor | MF-017; schedules MF-021 | Built (MF-017) for changing mentors; shadow dates come with MF-021 |
+| S12 | Ministry leader · encourage someone | Prompts ("Jordan reached the role lessons. A short note goes a long way.") and a note dialog | MF-017 | Built (MF-017) (MF-D-19) |
+| S13 | Ministry leader · Next Gen safeguarding | Per person: background check (from Planning Center), policy signed, training; "Lessons finished do not change these" | MF-017; background checks MF-021; policy forms MF-052 | Built (MF-017): background check only from Planning Center (MF-021 fills it), policy and training recorded by the leader with name and date |
+| S14 | Ministry leader · procedure updates | Who has read each update, who hasn't | MF-017, MF-022 | Built (MF-017) |
+| S15 | Ministry leader · future leaders | People who said they might like to help others start | MF-017 | Built (MF-017) (MF-D-19) |
 | S16 | Administrator · pathways | Pathway picker; six stages with steps; turn a step off; add a custom step; required safeguarding steps can't be turned off | MF-015 | Built: edit, add, remove, reorder, preview, publish, copy for another role, archive (MF-015). Required safeguarding steps that can't be removed come with MF-017 |
 | S17 | Administrator · knowledge library | Documents with ministry, status, last revised, owner; "only approved documents are used" | MF-010 | Built (PR #2, #7, #8) |
-| S18 | Administrator · publish a procedure update | Send an update to people serving on a pathway | MF-022, MF-017 | Planned |
+| S18 | Administrator · publish a procedure update | Send an update to people serving on a pathway | MF-022, MF-017 | Built (MF-017) (from the leader view); what-changed impact is MF-022 |
 | S19 | Administrator · Planning Center fit | Which Planning Center data the Playbook reads and why (investigation only) | MF-019 (verify), MF-021 (read) | Planned |
 | S20 | Shell | Church name and colours, perspective tabs, saved notice | MF-006, MF-018, MF-036 | Built: MF-DES-001 frame with the church’s accent (MF-D-22, MF-016); logo upload and palette in MF-018 |
 
@@ -39,15 +39,15 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 
 | # | Flow | Task | Status |
 |---|---|---|---|
-| F1 | Leader invites a person by name → person accepts, or declines and the leader is told kindly | MF-016, MF-017 | Partly: the volunteer’s side (accept, decline, step back, start again) is built (MF-016); the leader’s invite and the kind notice are MF-017 |
+| F1 | Leader invites a person by name → person accepts, or declines and the leader is told kindly | MF-016, MF-017 | Built (MF-017): leader invites by name with a personal word; the volunteer answers; decline shows to the leader calmly |
 | F2 | Volunteer works through stages in order; steps within a stage in any order | MF-014, MF-016 | Built in the engine (PR #9) |
 | F3 | Open a lesson → pick an answer to the situation → see feedback → write a reflection → mark done | MF-016 | Built (MF-016) |
-| F4 | Mentor reads reflections, writes feedback, may suggest a leader conversation | MF-017 | Planned |
-| F5 | Leader has the conversation → records notes → confirms ready, or not yet | MF-017 | Planned (readiness is a person's decision: built in the schema) |
-| F6 | Leader conversation and first Sunday can't be completed until the leader confirms | MF-014, MF-017 | Partly: only a leader can record a leader conversation (PR #9); the first-Sunday lock is MF-017 |
-| F7 | Next Gen: confirmation blocked until background check, policy and training are complete | MF-017 | Planned |
+| F4 | Mentor reads reflections, writes feedback, may suggest a leader conversation | MF-017 | Built (MF-017) |
+| F5 | Leader has the conversation → records notes → confirms ready, or not yet | MF-017 | Built (MF-017) |
+| F6 | Leader conversation and first Sunday can't be completed until the leader confirms | MF-014, MF-017 | Built: recording "ready" marks the leader conversation done, and the first Sunday is refused until then (MF-017) |
+| F7 | Next Gen: confirmation blocked until background check, policy and training are complete | MF-017 | Built (MF-017) |
 | F8 | Admin turns a step off or adds a custom step; it applies to that pathway | MF-015 | Built: changes reach new people; an admin can move everyone, recorded (MF-015) |
-| F9 | Admin publishes a procedure update → people serving acknowledge → leader sees who has | MF-017, MF-022 | Planned |
+| F9 | Admin publishes a procedure update → people serving acknowledge → leader sees who has | MF-017, MF-022 | Built (MF-017) |
 | F10 | A person moves through more than one ministry without repeating the foundations | MF-014 | Built (PR #9) |
 | F11 | Knowledge is drafted, reviewed by a named approver, approved, and only then used | MF-010, MF-012 | Built (PR #2, #7, #8) |
 
@@ -63,12 +63,12 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | Progress `done` | `activity_events` (append-only); state computed by `pathway_progress()` | Built |
 | `inv` (invitation accepted) | `enrollment_responses` (append-only: accepted, declined, stepped back) | Built (MF-016) |
 | `ref` (reflections), `sc` (situation answers, unscored) | `reflections` (append-only, the person’s own words); situation answers are never stored | Built (MF-016) |
-| `fb` (mentor feedback, ready suggestion), `notes` | Not yet modelled | MF-017 |
-| `confirmed` | `readiness_confirmations` (append-only, named person and date) | Built in schema; screen MF-017 |
+| `fb` (mentor feedback, ready suggestion), `notes` | `journey_notes` (invitation, feedback, encouragement; append-only; feedback readers set by the church) | Built (MF-017) |
+| `confirmed` | `readiness_confirmations` (append-only, named person and date) | Built (MF-017) |
 | `safe` (background, policy, training) | Not yet modelled; background status read from Planning Center, never stored as our own check | MF-017, MF-021 |
-| `acks`, `updates` | Not yet modelled | MF-017, MF-022 |
+| `acks`, `updates` | `procedure_updates`, `update_acknowledgments` | Built (MF-017); impact analysis MF-022 |
 | `shadow` date | Planning Center Services schedules | MF-021 |
-| `leadInterest` | Not yet modelled | MF-017 (MF-D-19) |
+| `leadInterest` | The pathway's "interested in leading" step, done | Built (MF-017) |
 | `cfg.off`, `cfg.custom` | Edits to a draft version, published as a new version; moves in `enrollment_moves` | Built (MF-015) |
 | `DOCS` | `knowledge_records`, `current_knowledge` view | Built |
 
@@ -80,9 +80,9 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | "You decide, after you talk." Readiness is the leader's judgement | `readiness_confirmations` names the person and date; append-only | Built in schema; screen MF-017 |
 | "Only approved documents are used in lessons and answers." | `current_knowledge` view; named approvers | Built |
 | "Every change keeps a revision history." | Immutable approved revisions; new revision supersedes | Built |
-| "Required for this pathway (not configurable). Set by elder-approved policy." | Not yet enforced | MF-015, MF-017 |
-| "Lessons finished do not change these." (safeguarding separate from learning) | Not yet enforced | MF-017 |
-| "Status comes from Planning Center background checks." Never stored or re-run here | Not yet built | MF-021 (MF-D-19) |
+| "Required for this pathway (not configurable). Set by elder-approved policy." | Safeguarding is required by the ministry, outside the pathway, so no pathway edit can remove it | Built (MF-017) |
+| "Lessons finished do not change these." (safeguarding separate from learning) | `guard_readiness()`: ready refused until all three items are complete; lessons never touch them | Built (MF-017) |
+| "Status comes from Planning Center background checks." Never stored or re-run here | `safeguarding_records`: background checks only with source Planning Center, never by a person | Built in the database (MF-017); filled by the sync in MF-021 |
 | "Six stages, at your pace." "You can step back any time." | Stages and order built; stepping back is an answer, kept, and starting again keeps what was done | Built (MF-016) |
 | "Turning a step off removes it for everyone on that pathway." | People stay on the version they started; admins may move everyone, recorded in `enrollment_moves` | Built (MF-015) |
 | One church's data never seen by another | Row-level security, tested on every deploy | Built |

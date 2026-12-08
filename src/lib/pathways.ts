@@ -31,40 +31,6 @@ export async function pathwaysAdmin(session: Session, churchId: string) {
   });
 }
 
-export async function leaderView(session: Session, churchId: string) {
-  return withUser(session, async (q) => {
-    const enrollments = await q<Enrollment>(
-      `select e.id, replace(pp.display_name, ' (fictional)', '') as person, p.name as pathway, v.version,
-              replace(m.display_name, ' (fictional)', '') as mentor, e.started_at::date::text as started,
-              (select stage_name from pathway_progress(e.id) g where g.state <> 'done' order by g.stage_pos, g.pos limit 1) as stage,
-              (select title from pathway_progress(e.id) g where g.state = 'available' order by g.stage_pos, g.pos limit 1) as next
-         from enrollments e join pathway_versions v on v.id = e.pathway_version_id join pathways p on p.id = v.pathway_id
-         join people pp on pp.id = e.person_id left join people m on m.id = e.mentor_person_id
-        where e.church_id = $1 and not p.is_foundation
-        order by p.name, pp.display_name`, [churchId]);
-    const published = await q<{ id: string; label: string }>(
-      `select v.id, p.name || ' · version ' || v.version as label from pathway_versions v join pathways p on p.id = v.pathway_id
-        where v.church_id = $1 and v.status = 'published' and not p.is_foundation
-          and has_ministry_role($1, pathway_version_ministry(v.id), array['church_admin','staff','ministry_leader'])
-          and v.version = (select max(v2.version) from pathway_versions v2 where v2.pathway_id = v.pathway_id and v2.status = 'published')
-        order by p.name`, [churchId]);
-    const people = await q<{ id: string; name: string }>(
-      `select id, replace(display_name, ' (fictional)', '') as name from people where church_id = $1 and archived_at is null order by display_name`, [churchId]);
-    return { enrollments, published, people };
-  });
-}
-
-export async function myJourney(session: Session, churchId: string) {
-  return withUser(session, async (q) => {
-    const mine = await q<{ id: string; pathway: string }>(
-      `select e.id, p.name as pathway from enrollments e join pathway_versions v on v.id = e.pathway_version_id join pathways p on p.id = v.pathway_id
-        where e.church_id = $1 and e.person_id = my_person_id($1) and not p.is_foundation order by e.started_at`, [churchId]);
-    const journeys = [];
-    for (const e of mine) journeys.push({ ...e, steps: await q<Step>(`select * from pathway_progress($1)`, [e.id]) });
-    return journeys;
-  });
-}
-
 // ── Pathway studio (MF-015) ─────────────────────────────────────────────────
 export type Activity = { key: string; kind: string; title: string; record?: string; requires?: string[]; [k: string]: unknown };
 export type Definition = { foundations?: string[]; stages: { key: string; name: string; description?: string; activities: Activity[] }[] };

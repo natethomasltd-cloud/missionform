@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Journey } from '@/lib/journey';
+import type { Note } from '@/lib/mentoring';
 import { whereIAm } from '@/lib/journey';
 import { respond } from '@/app/journey/actions';
 
@@ -10,7 +11,8 @@ const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v}
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 export const stepHref = (slug: string, j: string, key: string) => `/journey/${j}?church=${slug}&step=${key}`;
 
-export function Invitation({ churchSlug, churchName, me, j }: { churchSlug: string; churchName: string; me: string; j: Journey }) {
+export function Invitation({ churchSlug, churchName, me, j, notes = [] }: { churchSlug: string; churchName: string; me: string; j: Journey; notes?: Note[] }) {
+  const personal = notes.find((n) => n.kind === 'invitation');
   const team = j.ministry ?? j.pathway;
   return (
     <section className="journey card" style={{ overflow: 'hidden' }} aria-labelledby={`inv-${j.id}`}>
@@ -19,6 +21,7 @@ export function Invitation({ churchSlug, churchName, me, j }: { churchSlug: stri
         <h2 id={`inv-${j.id}`}>{me}, we would love to have you on the {team} team.</h2>
       </div>
       <div style={{ padding: 'var(--mf-space-5)', display: 'grid', gap: 'var(--mf-space-4)' }}>
+        {personal && <blockquote style={{ margin: 0, padding: 'var(--mf-space-3) var(--mf-space-4)', borderLeft: '3px solid var(--mf-accent)', background: 'var(--mf-raised)' }}><p>“{personal.body}”</p><p className="small muted" style={{ marginTop: 6 }}>{personal.by}</p></blockquote>}
         {j.leader && <p>{j.leader} invited you to serve as {j.role ? `a ${j.role.toLowerCase()}` : 'part of the team'}{j.mentor ? `, with ${j.mentor} walking alongside you as your mentor` : ''}.</p>}
         <p className="muted">Six stages, at your pace, mostly on your phone. A mentor walks the last part with you. You can step back any time.</p>
         <form action={respond} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
@@ -43,7 +46,8 @@ export function Declined({ churchSlug, j }: { churchSlug: string; j: Journey }) 
 }
 
 // preview: the pathway studio shows this same screen for a version nobody is on yet; nothing in it can be pressed.
-export function JourneyHome({ churchSlug, churchName, me, j, preview = false }: { churchSlug: string; churchName: string; me: string; j: Journey; preview?: boolean }) {
+export function JourneyHome({ churchSlug, churchName, me, j, preview = false, notes = [] }: { churchSlug: string; churchName: string; me: string; j: Journey; preview?: boolean; notes?: Note[] }) {
+  const words = notes.filter((n) => n.kind !== 'invitation').slice(0, 3);
   const w = whereIAm(j.steps);
   const headline = w.done === w.total ? `${me}, you’ve done every step. Thank you for serving.`
     : w.untilFirst ? `${me}, you’re ${plural(w.untilFirst, 'step', 'steps')} from your first Sunday.`
@@ -95,6 +99,13 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false }: 
           {preview ? <span className="btn pri go" aria-disabled="true">Continue →</span> : <Link className="btn pri go" href={stepHref(churchSlug, j.id, w.next.activity_key)}>Continue →</Link>}
         </div>
       )}
+      {words.length > 0 && (
+        <div className="jnext" style={{ marginTop: 0 }}>
+          <p className="eyebrow">From the people walking with you</p>
+          {words.map((n) => <p key={n.id} className="small"><span className="tiny muted">{n.by} · {n.on}</span><br />{n.body}</p>)}
+        </div>
+      )}
+      {j.ready && <p className="notice" style={{ margin: '0 var(--mf-space-5) var(--mf-space-4)', background: 'var(--mf-success-bg)', color: 'var(--mf-success)' }}>{j.leader ?? 'Your leader'} confirmed you’re ready for your first Sunday.</p>}
       {!preview && <form action={respond} style={{ padding: '0 var(--mf-space-5) var(--mf-space-5)' }}>
         {hidden('church', churchSlug)}{hidden('enrollment', j.id)}
         <button className="btn sm" name="response" value="stepped_back" type="submit" style={{ border: 0, background: 'none', color: 'var(--mf-muted)', textDecoration: 'underline' }}>Need to step back for a while?</button>

@@ -102,6 +102,15 @@ insert into enrollment_responses (church_id, enrollment_id, response, responded_
 insert into reflections (church_id, enrollment_id, activity_key, body, written_by) values
   ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', 'welcome', 'My first Sunday someone remembered my name the next week.', '20000000-0000-4000-8000-000000000004'),
   ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'listen', 'I want to learn the harmony parts.', '20000000-0000-4000-8000-000000000007');
+-- Cedar Hill rows for the mentor and leader views (MF-017), so isolation tests have something to fail on.
+insert into journey_notes (church_id, enrollment_id, kind, body, suggests_conversation, written_by) values
+  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'feedback', 'Strong on melody; keep working the harmony parts.', false, '20000000-0000-4000-8000-000000000005');
+insert into safeguarding_records (church_id, person_id, item, status, source, recorded_by) values
+  ('10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007', 'policy_signed', 'complete', 'leader', '20000000-0000-4000-8000-000000000005');
+insert into procedure_updates (id, church_id, ministry_id, title, published_by) values
+  ('80000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', '12000000-0000-4000-8000-000000000003', 'Sound check now starts at 8:15', '20000000-0000-4000-8000-000000000005');
+insert into update_acknowledgments (church_id, update_id, person_id) values
+  ('10000000-0000-4000-8000-000000000002', '80000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007');
 insert into readiness_confirmations (church_id, enrollment_id, confirmed_by, decision, note) values
   ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000005', 'not_yet', 'One more rehearsal first'),
   ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 'not_yet', 'Shadow one more Sunday');
