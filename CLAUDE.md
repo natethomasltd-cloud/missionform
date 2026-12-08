@@ -7,6 +7,7 @@ MissionForm is a multi-church platform: **Ministry Knowledge** (a church's appro
 - `docs/DIRECTIVE.md` — what the founder authorized and the constraints on it.
 - `docs/DECISIONS.md` — decision log. A decision changes only through a new entry that supersedes it.
 - `docs/PATTERNS.md` — engineering patterns this codebase has proven. Update it in the same pull request when a pattern is proven, changed or retired. Record; don't extract into shared libraries.
+- `docs/DESIGN_STANDARD.md` — **MF-DES-001**, the founder's design standard for every MissionForm screen. Read it before any interface work, use the `--mf-*` tokens in `src/app/tokens.css`, and run its visual acceptance check. Material deviations need founder approval.
 - `reference/riverbend/index.html` — the approved prototype. It is the experience reference: don't change it, and don't change the experience it shows without founder approval. Its checksum is in `reference/riverbend/SHA256`.
 
 ## Rules that don't bend
