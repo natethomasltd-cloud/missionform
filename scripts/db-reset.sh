@@ -9,4 +9,5 @@ psql "$URL/postgres" -qc "drop database if exists $DB with (force);" -c "create 
 psql "$URL/$DB" -q -v ON_ERROR_STOP=1 -f supabase/local/000_supabase_shim.sql
 for f in supabase/migrations/*.sql; do psql "$URL/$DB" -q -v ON_ERROR_STOP=1 -f "$f"; done
 psql "$URL/$DB" -q -v ON_ERROR_STOP=1 -f supabase/seed.sql
+for f in supabase/fixtures/*.sql; do psql "$URL/$DB" -q -v ON_ERROR_STOP=1 -f "$f"; done
 echo "reset $DB"

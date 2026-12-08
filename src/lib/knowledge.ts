@@ -49,10 +49,15 @@ export async function library(session: Session, churchId: string) {
 
 export async function record(session: Session, churchId: string, recordId: string) {
   return withUser(session, async (q) => {
-    const [rec] = await q<LibraryRow & { ministry_id: string | null; review_every: string | null; can_edit: boolean }>(
+    const [rec] = await q<LibraryRow & { ministry_id: string | null; review_every: string | null; can_edit: boolean; can_approve: boolean; approvers: string[] }>(
       `select k.id, k.title, k.category, k.ministry_id, mi.name as ministry, replace(p.display_name, ' (fictional)', '') as owner,
               k.archived_at is not null as archived, k.next_review_on::text, k.review_every::text,
-              has_ministry_role(k.church_id, k.ministry_id, array['church_admin','staff','ministry_leader']) as can_edit
+              has_ministry_role(k.church_id, k.ministry_id, array['church_admin','staff','ministry_leader']) as can_edit,
+              is_named_approver(k.church_id, k.category, k.ministry_id) as can_approve,
+              (select coalesce(array_agg(replace(p2.display_name, ' (fictional)', '') order by p2.display_name), '{}')
+                 from knowledge_approvers a join people p2 on p2.id = a.person_id
+                where a.church_id = k.church_id and a.category = k.category and a.revoked_at is null
+                  and (a.ministry_id is null or a.ministry_id = k.ministry_id)) as approvers
          from knowledge_records k
          left join ministries mi on mi.id = k.ministry_id
          left join people p on p.id = k.owner_person_id
@@ -68,5 +73,23 @@ export async function record(session: Session, churchId: string, recordId: strin
     const [live] = await q<{ revision_id: string }>(`select revision_id from current_knowledge where record_id = $1`, [recordId]);
     const [me] = await q<{ id: string }>(`select my_person_id($1) as id`, [churchId]);
     return { rec, revisions, liveRevisionId: live?.revision_id ?? null, myPersonId: me?.id ?? null };
+  });
+}
+
+export type ApproverRow = { id: string; category: string; person: string; ministry: string | null };
+
+// Who approves what in this church (F-07), plus what an admin needs to name someone.
+export async function approvers(session: Session, churchId: string) {
+  return withUser(session, async (q) => {
+    const rows = await q<ApproverRow>(
+      `select a.id, a.category, replace(p.display_name, ' (fictional)', '') as person, mi.name as ministry
+         from knowledge_approvers a join people p on p.id = a.person_id left join ministries mi on mi.id = a.ministry_id
+        where a.church_id = $1 and a.revoked_at is null
+        order by array_position(array['belief','safeguarding','emergency','operational','culture','reference'], a.category), mi.name nulls first, p.display_name`, [churchId]);
+    const [{ is_admin }] = await q<{ is_admin: boolean }>(`select has_role($1, array['church_admin']) as is_admin`, [churchId]);
+    const people = is_admin ? await q<{ id: string; name: string }>(
+      `select id, replace(display_name, ' (fictional)', '') as name from people where church_id = $1 and archived_at is null and user_id is not null order by display_name`, [churchId]) : [];
+    const ministries = is_admin ? await q<{ id: string; name: string }>(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]) : [];
+    return { rows, isAdmin: is_admin, people, ministries };
   });
 }

@@ -8,7 +8,7 @@ import { as, end, CHURCH, ID, PERSON } from './helpers.js';
 after(end);
 
 // Tables with church_id. Anything else in public must be listed in GLOBAL with a reason.
-const TENANT = ['campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'audit_log',
+const TENANT = ['knowledge_approvers', 'campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'audit_log',
   'knowledge_records', 'knowledge_revisions', 'pathways', 'pathway_versions', 'enrollments', 'activity_events',
   'readiness_confirmations', 'integration_connections', 'external_ids', 'sync_runs'];
 const GLOBAL = {

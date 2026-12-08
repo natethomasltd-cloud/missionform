@@ -41,6 +41,7 @@ What building MissionForm has proven, written down so the next product (Vigilem 
 - **Pinned versions.** Published pathway versions are frozen; enrollments point at the version the person started, so editing a pathway never rewrites anyone's history.
 - **Workflows in the database.** Knowledge revisions move `draft → in_review → approved | rejected` (or back to draft) and the trigger refuses anything else. Words change only in a draft. Approval names the signed-in person (`approved_by` must equal them). A newer approval supersedes the old one. Effective dates and review dates are columns, not reminders in someone's head.
 - **One open revision per record** (partial unique index), so two people can't race each other.
+- **Named approvers, not roles, decide.** `knowledge_approvers` (organization, kind of record, person, optional sub-scope) plus `is_named_approver()`; the workflow trigger refuses approval or send-back by anyone else, however senior. Approvers can read and decide without edit rights. This is the shape for any sign-off a customer must be able to name: SOP approval in Vigilem, policy sign-off in government work.
 - **What people read is a view.** `current_knowledge` (`security_invoker = true`, so the caller's policies still apply) picks the newest approved revision already in effect.
 - **No score column can exist.** A test fails if any column named like score, rank, rating or percent appears. Product principles can be tested.
 - Where: `0002`, `0005`. Tests: `integrity.test.js`, `knowledge.test.js`.
@@ -63,6 +64,7 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 
 - Numbered SQL files, applied in order by `scripts/db-reset.sh`; never edited once merged to `main` (`0004` and `0005` change behaviour by replacing functions and policies in a new file).
 - **A shim makes Supabase-specific SQL run on stock Postgres**, so CI needs only a Postgres service container.
+- **Fixtures as numbered files, each loaded once by name** (`supabase/fixtures/`): local resets load them all; hosted development deploys record each in the same ledger, so fixture data added after the first load still arrives.
 - **Fictional seed with fixed IDs**, including a row in every tenant table for the second tenant, so isolation tests always have something to fail on.
 - **The approved prototype is checksummed in CI.** The experience reference can't drift silently.
 - **Hosted deploys go through CI with a checksum ledger** (`scripts/deploy-db.mjs`, ported from Studio OS): `ops.migrations` records each applied file's SHA-256; an applied file that changed stops the run. Fixture data is loaded once, only where `MF_ENVIRONMENT=development`. Every deploy ends with isolation checks run on the hosted database itself, in a transaction that is always rolled back. *Rehearsed against a Supabase-shaped local database; first hosted run pending.*

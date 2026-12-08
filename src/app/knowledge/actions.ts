@@ -78,3 +78,21 @@ export async function setArchived(form: FormData) {
   await run(where(slug, record), (q) => q(`update knowledge_records set archived_at = ${archive ? 'now()' : 'null'} where id = $1`, [record]));
   redirect(`${where(slug, record)}&ok=${encodeURIComponent(archive ? 'Archived. Volunteers no longer see it.' : 'Restored.')}`);
 }
+
+// F-07: church admins name and revoke approvers. Row-level security enforces admin + second factor.
+export async function nameApprover(form: FormData) {
+  const slug = Slug.parse(form.get('church'));
+  const category = z.enum(['belief', 'culture', 'operational', 'safeguarding', 'emergency', 'reference']).parse(form.get('category'));
+  const person = Id.parse(form.get('person'));
+  const ministry = form.get('ministry') ? Id.parse(form.get('ministry')) : null;
+  await run(where(slug), (q) => q(
+    `insert into knowledge_approvers (church_id, category, person_id, ministry_id, granted_by)
+     select c.id, $2, $3, $4, my_person_id(c.id) from churches c where c.slug = $1`, [slug, category, person, ministry]));
+  redirect(`${where(slug)}&ok=${encodeURIComponent('Approver named.')}#approvers`);
+}
+
+export async function revokeApprover(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const id = Id.parse(form.get('approver'));
+  await run(where(slug), (q) => q(`update knowledge_approvers set revoked_at = now() where id = $1`, [id]));
+  redirect(`${where(slug)}&ok=${encodeURIComponent('Approver removed.')}#approvers`);
+}

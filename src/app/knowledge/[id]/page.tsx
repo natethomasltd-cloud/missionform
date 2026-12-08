@@ -80,13 +80,15 @@ export default async function KnowledgePage({ params, searchParams }: {
           </div>
         </section>
 
-        {rec.can_edit && open && (
+        {(rec.can_edit || rec.can_approve) && open && (
           <section className="card pad" aria-labelledby="open" style={{ borderColor: open.status === 'in_review' ? 'var(--warn)' : undefined }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h3 id="open">Revision {open.revision}</h3>
               <span className={`tag ${STATUS[open.status][1]}`}>{STATUS[open.status][0]}</span>
             </div>
-            {open.status === 'draft' ? (
+            {open.status === 'draft' && !rec.can_edit ? (
+              <p className="small muted" style={{ marginTop: 12 }}>A new draft is being written. You’ll be able to review it once it’s sent for review.</p>
+            ) : open.status === 'draft' ? (
               <form action={saveDraft} style={{ display: 'grid', gap: 14, marginTop: 12 }}>
                 {ids(open)}
                 <div><label htmlFor="text">The words</label>
@@ -103,16 +105,27 @@ export default async function KnowledgePage({ params, searchParams }: {
               <>
                 <div style={{ marginTop: 12 }}><Words text={open.body.text} /></div>
                 <div style={{ marginTop: 12 }}><Trail r={open} /></div>
-                <form action={decide} style={{ display: 'grid', gap: 12, marginTop: 16, borderTop: '1px solid var(--line)', paddingTop: 16 }}>
-                  {ids(open)}
-                  <div><label htmlFor="note">Note to the author (needed if you send it back)</label><textarea id="note" name="note" style={{ minHeight: 72 }} /></div>
-                  <div className="row">
-                    <button className="btn pri" name="decision" value="approved" type="submit">Approve</button>
-                    <button className="btn" name="decision" value="rejected" type="submit">Send back</button>
-                    <button className="btn" name="decision" value="draft" type="submit">Withdraw to draft</button>
+                {rec.can_approve ? (
+                  <form action={decide} style={{ display: 'grid', gap: 12, marginTop: 16, borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+                    {ids(open)}
+                    <div><label htmlFor="note">Note to the author (needed if you send it back)</label><textarea id="note" name="note" style={{ minHeight: 72 }} /></div>
+                    <div className="row">
+                      <button className="btn pri" name="decision" value="approved" type="submit">Approve</button>
+                      <button className="btn" name="decision" value="rejected" type="submit">Send back</button>
+                      {rec.can_edit && <button className="btn" name="decision" value="draft" type="submit">Withdraw to draft</button>}
+                    </div>
+                    <p className="tiny muted">You’re a named approver for {CATEGORY_WORDS[rec.category].toLowerCase()} documents. Approving puts your name on it; approved words can’t be edited afterwards.</p>
+                  </form>
+                ) : (
+                  <div style={{ display: 'grid', gap: 12, marginTop: 16, borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+                    <p className="small">
+                      {rec.approvers.length
+                        ? <>Waiting for {rec.approvers.length === 1 ? 'the' : 'a'} named approver for {CATEGORY_WORDS[rec.category].toLowerCase()} documents: <b>{rec.approvers.join(', ')}</b>.</>
+                        : <>Nobody is named yet to approve {CATEGORY_WORDS[rec.category].toLowerCase()} documents{rec.ministry ? ` in ${rec.ministry}` : ''}. Your church admin names approvers in the Administrator view.</>}
+                    </p>
+                    {rec.can_edit && <form action={decide}>{ids(open)}<button className="btn" name="decision" value="draft" type="submit">Withdraw to draft</button></form>}
                   </div>
-                  <p className="tiny muted">Approving puts your name on it. Approved words can’t be edited afterwards; changes become a new revision.</p>
-                </form>
+                )}
               </>
             )}
           </section>
