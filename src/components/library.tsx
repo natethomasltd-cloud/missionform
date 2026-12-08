@@ -13,6 +13,7 @@ function Status({ row }: { row: LibraryRow }) {
   return (
     <span className="row" style={{ gap: 6 }}>
       {row.live_revision ? <span className="tag t-good">Approved</span> : <span className="tag t-n">Not yet approved</span>}
+      {row.starter && !row.live_revision && <span className="tag t-warn">Starter</span>}
       {row.open_status === 'in_review' && <span className="tag t-warn">Waiting for review</span>}
       {row.open_status === 'draft' && <span className="tag t-teal">Draft in progress</span>}
       {row.next_review_on && row.next_review_on <= today() && <span className="tag t-bad">Review due</span>}

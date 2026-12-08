@@ -1,0 +1,206 @@
+{
+  "family": "first_impressions",
+  "title": "First Impressions",
+  "description": "Greeters, ushers and guest services.",
+  "requires": [
+    "church_wide"
+  ],
+  "documents": [
+    {
+      "key": "fi_greet",
+      "scope": "ministry",
+      "category": "culture",
+      "title": "Greeting a first-time guest",
+      "body": {
+        "kind": "lesson",
+        "why": "A first-time guest decides within minutes whether they belong. The greeter is often the first face they see.",
+        "heart": "Romans 15:7: we welcome others the way Christ welcomed us. Greeting is ministry, not traffic control.",
+        "how": [
+          "Notice first: step toward people who pause or look for signs.",
+          "Name, then direction: give your first name, ask theirs, offer to walk them where they are going.",
+          "Hand off, do not drop off: introduce them to the next person by name."
+        ],
+        "practice": "A family arrives at 10:58 with two kids. You walk them to Kids check-in, introduce them to the check-in leader by name, then point the parents to the auditorium.",
+        "scenario": {
+          "question": "A family with two young kids arrives at 10:58, unsure where to go. What do you do first?",
+          "options": [
+            {
+              "text": "Walk them to Kids check-in and introduce them to the check-in leader by name.",
+              "best": true,
+              "note": "That is how we do it here. Walking with them takes 60 seconds and changes their morning."
+            },
+            {
+              "text": "Point down the hall to Kids check-in.",
+              "best": false,
+              "note": "Directions are fine, but walking with them is our practice. They are new and running late."
+            },
+            {
+              "text": "Tell them service is starting and they should hurry.",
+              "best": false,
+              "note": "Never rush a guest. A calm welcome matters more than the start time."
+            }
+          ]
+        },
+        "reflect": "What would make a first-time guest feel genuinely welcome, not processed?"
+      }
+    },
+    {
+      "key": "fi_doors",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Doors, timing and who to ask",
+      "body": {
+        "kind": "lesson",
+        "why": "Consistent doors and timing mean guests never walk into a locked or empty entrance.",
+        "heart": "Being ready early is a way of saying “we were expecting you.”",
+        "how": [
+          "Doors team in place 30 minutes before service.",
+          "Main doors open, side doors staffed until 10 minutes after start.",
+          "Questions you cannot answer go to the First Impressions host at the info desk."
+        ],
+        "practice": "At 10:30 you are at the east doors with a host lanyard on, coffee in the lobby ready.",
+        "scenario": {
+          "question": "A guest asks where to park for accessible seating. You are not sure. What do you do?",
+          "options": [
+            {
+              "text": "Walk them to the info desk host, who has the accessibility map.",
+              "best": true,
+              "note": "Right. When you are unsure, hand off to the host."
+            },
+            {
+              "text": "Guess the closest lot.",
+              "best": false,
+              "note": "Never guess. A wrong answer is worse than a hand-off."
+            },
+            {
+              "text": "Tell them to ask at the info desk.",
+              "best": false,
+              "note": "Close, but walk them there."
+            }
+          ]
+        },
+        "reflect": "Where do you feel least sure on a Sunday morning? Ask your mentor about it."
+      }
+    }
+  ],
+  "stages": [
+    {
+      "key": "belong",
+      "name": "Belong",
+      "description": "A personal welcome. Who we are, what we believe, why we exist.",
+      "activities": [
+        {
+          "key": "welcome",
+          "kind": "welcome",
+          "title": "A welcome from [your pastor]"
+        },
+        {
+          "key": "who",
+          "kind": "lesson",
+          "title": "Who we are",
+          "document": "who"
+        },
+        {
+          "key": "why",
+          "kind": "lesson",
+          "title": "Why we serve",
+          "document": "why"
+        }
+      ]
+    },
+    {
+      "key": "understand",
+      "name": "Understand",
+      "description": "Why we serve and how we care for people.",
+      "activities": [
+        {
+          "key": "care",
+          "kind": "lesson",
+          "title": "How we care for people",
+          "document": "care"
+        },
+        {
+          "key": "expect",
+          "kind": "lesson",
+          "title": "What to expect when you serve",
+          "document": "expect"
+        }
+      ]
+    },
+    {
+      "key": "equip",
+      "name": "Equip",
+      "description": "What your role needs: practical how-to and real situations.",
+      "activities": [
+        {
+          "key": "fi_greet",
+          "kind": "lesson",
+          "title": "Greeting a first-time guest",
+          "document": "fi_greet"
+        },
+        {
+          "key": "fi_doors",
+          "kind": "lesson",
+          "title": "Doors, timing and who to ask",
+          "document": "fi_doors"
+        }
+      ]
+    },
+    {
+      "key": "experience",
+      "name": "Experience",
+      "description": "Serve alongside a mentor, then reflect together.",
+      "activities": [
+        {
+          "key": "mentor",
+          "kind": "mentor",
+          "title": "Meet your mentor"
+        },
+        {
+          "key": "shadow",
+          "kind": "shadow",
+          "title": "Shadow a Sunday"
+        },
+        {
+          "key": "reflect",
+          "kind": "reflect",
+          "title": "Reflect together"
+        }
+      ]
+    },
+    {
+      "key": "serve",
+      "name": "Serve",
+      "description": "A conversation with your leader, then your first Sunday.",
+      "activities": [
+        {
+          "key": "convo",
+          "kind": "convo",
+          "title": "Conversation with your leader"
+        },
+        {
+          "key": "first",
+          "kind": "first",
+          "title": "Your first Sunday"
+        }
+      ]
+    },
+    {
+      "key": "grow",
+      "name": "Grow",
+      "description": "Encouragement, refreshers and, in time, leading others.",
+      "activities": [
+        {
+          "key": "refresh",
+          "kind": "refresh",
+          "title": "Refresher and encouragement"
+        },
+        {
+          "key": "lead",
+          "kind": "lead",
+          "title": "Interested in leading?"
+        }
+      ]
+    }
+  ]
+}

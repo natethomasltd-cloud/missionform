@@ -64,11 +64,6 @@ insert into knowledge_revisions (church_id, record_id, revision, body, origin, s
   ('10000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', 1,
    '{"summary":"Draft for review."}', 'starter', 'draft', null, null, null);
 
-insert into templates (id, church_id, family, name) values
-  ('40000000-0000-4000-8000-000000000001', null, 'first_impressions', 'First Impressions (MissionForm master)');
-insert into template_versions (template_id, version, definition, content_status, published_at) values
-  ('40000000-0000-4000-8000-000000000001', 1,
-   '{"stages":["Belong","Understand","Equip","Experience","Serve","Grow"],"lessons":[]}', 'starter', now());
 
 insert into pathways (id, church_id, serving_role_id, name) values
   ('50000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '14000000-0000-4000-8000-000000000001', 'Greeter');
