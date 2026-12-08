@@ -7,6 +7,8 @@ import { ChurchShell, MissionFormBar, perspectivesFor } from '@/components/shell
 import { KnowledgeLibrary } from '@/components/library';
 import { approvers, library, starterTemplates } from '@/lib/knowledge';
 import { TemplatesCard } from '@/components/templates';
+import { JourneyList, PathwaysAdminCard, PeopleOnPathwaysCard } from '@/components/pathways';
+import { leaderView, myJourney, pathwaysAdmin } from '@/lib/pathways';
 import { ApproversCard } from '@/components/approvers';
 
 const ROLE_WORDS: Record<string, string> = {
@@ -41,6 +43,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const lib = view === 'admin' || view === 'leader' ? await library(session, church.id) : null;
   const appr = view === 'admin' ? await approvers(session, church.id) : null;
   const tpl = view === 'admin' ? await starterTemplates(session, church.id) : null;
+  const pw = view === 'admin' ? await pathwaysAdmin(session, church.id) : null;
+  const lead = view === 'leader' ? await leaderView(session, church.id) : null;
+  const journey = view === 'volunteer' ? await myJourney(session, church.id) : null;
   const first = me?.display_name.replace(' (fictional)', '').split(' ')[0] ?? 'friend';
 
   return (
@@ -95,10 +100,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </>
         ) : (
           <>
-            <section className="card pad">
+            <section className={journey ? '' : 'card pad'}>
               <h2 className="h">{COMING[view][0]}</h2>
-              <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>
+              {!journey && !lead && <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>}
             </section>
+            {journey && <JourneyList churchSlug={church.slug} journeys={journey} />}
+            {lead && <PeopleOnPathwaysCard churchSlug={church.slug} {...lead} />}
+            {pw && <PathwaysAdminCard churchSlug={church.slug} {...pw} />}
             {(view === 'admin' || view === 'leader') && lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}
             {tpl && <TemplatesCard churchSlug={church.slug} {...tpl} />}
             {appr && <ApproversCard churchSlug={church.slug} {...appr} />}
