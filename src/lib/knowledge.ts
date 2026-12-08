@@ -130,7 +130,7 @@ export async function starterTemplates(session: Session, churchId: string) {
          left join template_adoptions a on a.template_version_id = v.id and a.church_id = $1
          left join ministries mi on mi.id = a.ministry_id
         where t.church_id is null and v.published_at is not null
-        order by array_position(array['church_wide','first_impressions','next_gen','production'], t.family), v.version`, [churchId]);
+        order by array_position(array['church_wide','first_impressions','next_gen','worship','production','safety'], t.family), t.title, v.version`, [churchId]);
     const [{ can }] = await q<{ can: boolean }>(`select has_role($1, array['church_admin','staff']) as can`, [churchId]);
     const ministries = await q<{ id: string; name: string }>(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]);
     return { rows, canAdopt: can, ministries };
