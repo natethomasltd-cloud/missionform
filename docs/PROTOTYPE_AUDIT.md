@@ -2,7 +2,7 @@
 
 The approved prototype is `reference/riverbend/index.html` (checksum in `reference/riverbend/SHA256`). This audit lists every screen, flow, data shape and rule in it and maps each to the MissionForm task that delivers it, so nothing in the approved experience falls through.
 
-Status as of 2026-12-08 (main after MF-018):
+Status as of 2026-12-08 (main after MF-022):
 - **Built**: in `main`, tested.
 - **Partly**: the foundation is built; the prototype's screen or behaviour isn't yet.
 - **Planned**: covered by a task that hasn't started.
@@ -31,7 +31,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | S15 | Ministry leader · future leaders | People who said they might like to help others start | MF-017 | Built (MF-017) (MF-D-19) |
 | S16 | Administrator · pathways | Pathway picker; six stages with steps; turn a step off; add a custom step; required safeguarding steps can't be turned off | MF-015 | Built: edit, add, remove, reorder, preview, publish, copy for another role, archive (MF-015). Required safeguarding steps that can't be removed come with MF-017 |
 | S17 | Administrator · knowledge library | Documents with ministry, status, last revised, owner; "only approved documents are used" | MF-010 | Built (PR #2, #7, #8) |
-| S18 | Administrator · publish a procedure update | Send an update to people serving on a pathway | MF-022, MF-017 | Built (MF-017) (from the leader view); what-changed impact is MF-022 |
+| S18 | Administrator · publish a procedure update | Send an update to people serving on a pathway | MF-022, MF-017 | Built (MF-017) (from the leader view); from a changed document, with what it teaches and who is on it (MF-022) |
 | S19 | Administrator · Planning Center fit | Which Planning Center data the Playbook reads and why (investigation only) | MF-019 (verify), MF-021 (read) | Planned |
 | S20 | Shell | Church name and colours, perspective tabs, saved notice | MF-006, MF-018, MF-036 | Built: MF-DES-001 frame with the church’s accent (MF-D-22, MF-016); logo upload and palette from the logo (MF-018) |
 
@@ -66,7 +66,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | `fb` (mentor feedback, ready suggestion), `notes` | `journey_notes` (invitation, feedback, encouragement; append-only; feedback readers set by the church) | Built (MF-017) |
 | `confirmed` | `readiness_confirmations` (append-only, named person and date) | Built (MF-017) |
 | `safe` (background, policy, training) | Not yet modelled; background status read from Planning Center, never stored as our own check | MF-017, MF-021 |
-| `acks`, `updates` | `procedure_updates`, `update_acknowledgments` | Built (MF-017); impact analysis MF-022 |
+| `acks`, `updates` | `procedure_updates` (optionally naming the changed document), `update_acknowledgments` | Built (MF-017, MF-022) |
 | `shadow` date | `shadow_plans` (volunteer asks, mentor confirms; append-only); later checked against Planning Center Services schedules | Built (MF-017); MF-021 |
 | `leadInterest` | The pathway's "interested in leading" step, done | Built (MF-017) |
 | `cfg.off`, `cfg.custom` | Edits to a draft version, published as a new version; moves in `enrollment_moves` | Built (MF-015) |

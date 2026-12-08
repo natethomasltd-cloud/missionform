@@ -80,7 +80,8 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false, no
                       ? <div key={s.activity_key} className="jstep" aria-disabled="true"><span className={s.state === 'locked' ? 'muted' : ''}>{s.title}</span><span className={`tag ${s.state === 'locked' ? 't-n' : 't-teal'}`}>{s.state === 'locked' ? 'Later' : 'Open'}</span></div>
                       : <Link key={s.activity_key} className="jstep" href={stepHref(churchSlug, j.id, s.activity_key)}>
                           <span>{s.title}</span>
-                          {s.state === 'done' ? <span className="tag t-good">Done</span>
+                          {s.state === 'done' && s.updated ? <span className="tag t-warn">Updated</span>
+                            : s.state === 'done' ? <span className="tag t-good">Done</span>
                             : s.kind === 'shadow' && j.shadow?.status === 'confirmed' ? <span className="tag t-good">{sundayWords(j.shadow.sunday).replace(/^\w+, /, '')}</span>
                             : s.kind === 'shadow' ? <span className="tag t-teal">Pick a Sunday</span>
                             : s.recorder === 'mentor' ? <span className="tag t-teal">With {j.mentor ?? 'your mentor'}</span>
@@ -100,6 +101,12 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false, no
           <h3>{w.next.title}</h3>
           <p className="small muted">{w.next.recorder === 'self' ? (w.next.kind === 'lesson' ? 'At your pace. Most lessons take about ten minutes.' : 'At your pace.') : `You’ll do this with ${w.next.recorder === 'mentor' ? j.mentor ?? 'your mentor' : j.leader ?? 'your leader'}.`}</p>
           {preview ? <span className="btn pri go" aria-disabled="true">Continue →</span> : <Link className="btn pri go" href={stepHref(churchSlug, j.id, w.next.activity_key)}>Continue →</Link>}
+        </div>
+      )}
+      {!preview && j.steps.some((s) => s.updated) && (
+        <div className="jnext" style={{ marginTop: 0, borderColor: 'var(--mf-caution)' }}>
+          <p className="eyebrow" style={{ color: 'var(--mf-caution)' }}>Updated since you did it</p>
+          {j.steps.filter((s) => s.updated).map((s) => <Link key={s.activity_key} className="jstep" href={stepHref(churchSlug, j.id, s.activity_key)}><span>{s.title}</span><span className="tag t-warn">Read again</span></Link>)}
         </div>
       )}
       {words.length > 0 && (

@@ -58,6 +58,7 @@ export default async function StepPage({ params, searchParams }: {
           <p className="eyebrow" style={{ color: 'var(--mf-accent-text)' }}>{step.stage_name}{documentTitle && l ? ` · ${documentTitle}` : ''}</p>
           <h2 className="h">{step.title}</h2>
           {step.state === 'done' && <span className="tag t-good" style={{ justifySelf: 'start' }}>Done</span>}
+          {step.updated && <p className="notice warn">Updated since you did it. The words below are the current ones your church approved.</p>}
         </header>
         {sp.err && <p className="notice danger" role="alert">{sp.err}</p>}
         {sp.ok && <p className="notice" role="status" style={{ background: 'var(--mf-success-bg)', color: 'var(--mf-success)' }}>{sp.ok}</p>}
@@ -76,7 +77,7 @@ export default async function StepPage({ params, searchParams }: {
         ) : (
           <div className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
             {words && <p>{words}</p>}
-            <p>{ABOUT[step.kind] ?? 'A step your church added to this pathway.'}</p>
+            {(ABOUT[step.kind] || !words) && <p>{ABOUT[step.kind] ?? 'A step your church added to this pathway.'}</p>}
           </div>
         )}
 

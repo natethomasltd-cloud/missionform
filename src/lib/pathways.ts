@@ -3,7 +3,7 @@ import { withUser } from './db';
 import type { Session } from './session';
 
 export type Step = { source: 'foundation' | 'pathway'; source_enrollment: string; stage_key: string; stage_name: string; activity_key: string;
-  kind: string; title: string; record_id: string | null; recorder: 'self' | 'mentor' | 'leader'; state: 'done' | 'available' | 'locked'; done_at: string | null };
+  kind: string; title: string; record_id: string | null; recorder: 'self' | 'mentor' | 'leader'; state: 'done' | 'available' | 'locked'; done_at: string | null; updated?: boolean };
 export type PathwayVersion = { id: string; pathway_id: string; pathway: string; role: string | null; ministry: string | null; is_foundation: boolean; version: number; status: string;
   stages: { name: string; steps: number }[]; enrolled: number };
 export type Enrollment = { id: string; person: string; pathway: string; version: number; mentor: string | null; stage: string | null; next: string | null; started: string };

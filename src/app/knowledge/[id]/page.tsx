@@ -8,6 +8,7 @@ import { record, CATEGORY_WORDS, isLesson, type Body, type Revision } from '@/li
 import { LessonFields, LessonView } from '@/components/lesson';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { decide, newRevision, saveDraft, setArchived } from '../actions';
+import { publishUpdate } from '@/app/leading/actions';
 
 const STATUS: Record<string, [string, string]> = {
   draft: ['Draft', 't-teal'], in_review: ['Waiting for review', 't-warn'], approved: ['Approved', 't-good'],
@@ -47,7 +48,11 @@ export default async function KnowledgePage({ params, searchParams }: {
   if (!church) redirect('/');
   const data = await record(session, church.id, id);
   if (!data) notFound(); // not found and not allowed look the same, on purpose
-  const { rec, revisions, liveRevisionId } = data;
+  const { rec, revisions, liveRevisionId, impact, ministries } = data;
+  const published = impact.filter((i) => i.status === 'published');
+  const peopleNow = published.reduce((n, i) => n + i.people_on_it, 0);
+  const affected = [...new Map(published.filter((i) => i.ministry_id).map((i) => [i.ministry_id!, i.ministry!])).entries()];
+  const notifyTo = published.some((i) => i.is_foundation) ? ministries.map((m) => [m.id, m.name] as const) : affected;
   const origin = (r?: Revision) => r?.origin === 'starter' ? ' · starter' : '';
   const { me } = await churchHome(session, church.id);
   const perspectives = perspectivesFor(me?.roles ?? []);
@@ -88,6 +93,36 @@ export default async function KnowledgePage({ params, searchParams }: {
           </div>
         </section>
 
+        {(rec.can_edit || rec.can_approve) && (
+          <section className="card pad" aria-labelledby="used" style={{ display: 'grid', gap: 'var(--mf-space-3)', borderColor: open && published.length ? 'var(--mf-caution)' : undefined }}>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <h3 id="used">Where this is taught</h3>
+              {published.length > 0 && <span className="tag t-warn">{peopleNow} {peopleNow === 1 ? 'person is' : 'people are'} on these pathways now</span>}
+            </div>
+            {impact.length ? (
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                {impact.map((i) => (
+                  <li key={`${i.version_id}-${i.step_key}`} className="row" style={{ justifyContent: 'space-between', padding: 'var(--mf-space-2) 0', borderTop: '1px solid var(--mf-line)' }}>
+                    <span><Link href={`/pathways/${i.pathway_id}?church=${church.slug}`}><b>{i.pathway}</b></Link> <span className="small muted">· version {i.version}{i.ministry ? ` · ${i.ministry}` : i.is_foundation ? ' · church-wide' : ''} · lesson “{i.step_title}”</span></span>
+                    <span className="row" style={{ gap: 6 }}><span className={`tag ${i.status === 'published' ? 't-good' : 't-n'}`}>{i.status === 'published' ? 'Published' : 'Draft'}</span>{i.people_on_it > 0 && <span className="tag t-n">{i.people_on_it} on it</span>}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="small muted">No pathway teaches this yet.</p>}
+            {open && published.length > 0 && <p className="small">Approving the open revision changes what {peopleNow === 1 ? 'this person sees' : `these ${peopleNow} people see`} the next time they open the lesson. Anyone who already finished it will see it marked “Updated”.</p>}
+            {!open && liveRevisionId && notifyTo.length > 0 && rec.can_edit && (
+              <form action={publishUpdate} style={{ display: 'grid', gap: 'var(--mf-space-2)', borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
+                <input type="hidden" name="church" value={church.slug} /><input type="hidden" name="view" value="leader" /><input type="hidden" name="record" value={rec.id} />
+                <label htmlFor="upt" style={{ margin: 0 }}>Let the people serving know it changed</label>
+                <div className="row">
+                  <select name="for" aria-label="Ministry" style={{ width: 'auto' }}>{notifyTo.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
+                  <input id="upt" type="text" name="title" defaultValue={`Updated: ${rec.title}`} style={{ flex: '1 1 240px', width: 'auto' }} />
+                  <button className="btn sm" type="submit">Publish update</button>
+                </div>
+              </form>
+            )}
+          </section>
+        )}
         {(rec.can_edit || rec.can_approve) && open && (
           <section className="card pad" aria-labelledby="open" style={{ borderColor: open.status === 'in_review' ? 'var(--warn)' : undefined }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>

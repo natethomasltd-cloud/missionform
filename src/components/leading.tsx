@@ -248,12 +248,13 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
 }
 
 // Volunteer: a procedure update to acknowledge.
-export function UpdateBanner({ churchSlug, u }: { churchSlug: string; u: { id: string; title: string; ministry: string; on: string } }) {
+export function UpdateBanner({ churchSlug, u }: { churchSlug: string; u: { id: string; title: string; ministry: string; on: string; record_id?: string | null } }) {
   return (
     <form action={acknowledgeUpdate} className="journey card pad" style={{ display: 'grid', gap: 'var(--mf-space-2)', borderColor: 'var(--mf-caution)' }}>
       {hidden('church', churchSlug)}{hidden('view', 'volunteer')}{hidden('update', u.id)}
       <p className="eyebrow" style={{ color: 'var(--mf-caution)' }}>Procedure update · {u.ministry} · {u.on}</p>
       <b>{u.title}</b>
+      {u.record_id && <a className="small" href={`/knowledge/${u.record_id}?church=${churchSlug}`}>Read what it says now</a>}
       <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>I’ve read this</button>
     </form>
   );
