@@ -36,7 +36,9 @@ What building MissionForm has proven, written down so the next product (Vigilem 
 
 ## 4. Audit logging and information integrity — *Proven*
 
-- **Audit by trigger, not by remembering.** `write_audit()` on every tenant table records table, row, action, actor and tenant. Readable only by admins with a second factor.
+- **Audit by trigger, not by remembering.** `write_audit()` on every tenant table records table, row, action, actor and tenant; archive, restore and revoke are named as such, not filed as "update". The church row audits itself. A test fails if a table with `church_id` has no audit trigger. The log is append-only and readable only by admins with a second factor.
+- **Archive, never delete.** People, structure, knowledge, pathways and progress are archived (`archived_at`) or revoked (`revoked_at`). No signed-in role has delete rights on them, and a `before delete` trigger refuses even privileged connections. The single exit is erasing a whole tenant on termination, which must be declared first in the same transaction (`set local missionform.erasing_church = '<id>'`), removes that tenant's audit trail with it, and can't touch another tenant. Vigilem's personnel records and any custom build with records retention take the same shape.
+- **Outbox: arrives with its first consumer.** Nothing sends messages or syncs out yet, so there's no outbox table. When the first one does (notifications in MF-017, or Planning Center writes in MF-050), the convention is a tenant table of pending events written in the same transaction as the change that caused it, delivered by the server job, with an idempotency key.
 - **Append-only history.** Activity and readiness rows can't be updated or deleted (trigger). New facts are new rows.
 - **Pinned versions.** Published pathway versions are frozen; enrollments point at the version the person started, so editing a pathway never rewrites anyone's history.
 - **Workflows in the database.** Knowledge revisions move `draft → in_review → approved | rejected` (or back to draft) and the trigger refuses anything else. Words change only in a draft. Approval names the signed-in person (`approved_by` must equal them). A newer approval supersedes the old one. Effective dates and review dates are columns, not reminders in someone's head.
@@ -46,7 +48,7 @@ What building MissionForm has proven, written down so the next product (Vigilem 
 - **Progress is computed, never stored.** A journey's state (done, available, later) is a function of the pinned definition and the append-only events (`pathway_progress()`); there's no progress column to drift or to turn into a score. The same trigger that guards the event table enforces who may record what (self, mentor, leader) and refuses steps that aren't unlocked yet. Shared prerequisites (the church-wide foundations) are one enrollment reused by every role pathway, never repeated. This shape fits any staged qualification: a probie task book in Vigilem, a certification track in custom work.
 - **What people read is a view.** `current_knowledge` (`security_invoker = true`, so the caller's policies still apply) picks the newest approved revision already in effect.
 - **No score column can exist.** A test fails if any column named like score, rank, rating or percent appears. Product principles can be tested.
-- Where: `0002`, `0005`, `0009`. Tests: `integrity.test.js`, `knowledge.test.js`, `pathways.test.js`.
+- Where: `0002`, `0005`, `0009`, `0010`. Tests: `integrity.test.js`, `knowledge.test.js`, `pathways.test.js`, `history.test.js`.
 
 ## 5. Modular product entitlements — *Not started*
 
