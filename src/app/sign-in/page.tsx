@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 import { devAuthEnabled } from '@/lib/session';
-import { supabaseConfigured } from '@/lib/supabase';
+import { supabaseConfigured, supabaseKey, supabaseUrl } from '@/lib/supabase';
+import { EmailLinkSignIn } from './email-link';
 import { FICTIONAL_PEOPLE } from '@/lib/fictional';
 import { passwordSignIn, signInAs } from '../actions';
 import { MissionFormBar } from '@/components/shell';
@@ -18,6 +19,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
           <h2 className="h">{devAuthEnabled() ? 'Who are you today?' : 'Welcome back'}</h2>
         </div>
         {err && <p className="notice danger" role="alert">{err}</p>}
+        {!devAuthEnabled() && supabaseConfigured() && <EmailLinkSignIn url={supabaseUrl()} anonKey={supabaseKey()} />}
         {devAuthEnabled() ? (
           <div className="grid3">
             {FICTIONAL_PEOPLE.map((p) => (
