@@ -72,16 +72,16 @@ Continue the currently authorized development scope. Do not initiate an unnecess
 
 **Tokens.** `src/app/tokens.css` (`--mf-*`) holds the exact values from the source files of the two screens. Use those, not colours sampled from the PNGs: screenshots shift colour. Components get built when a screen needs them, not ahead of time.
 
-**Open: the current app does not match yet.** The app was ported from the Riverbend prototype (MF-006): a top tab bar, sand neutrals, and the church's own colours (Riverbend teal and gold) on buttons, headers and progress. The references use a charcoal sidebar and header, warm white, and MissionForm orange. Nothing has been restyled, because two earlier founder rules meet this one:
+**Resolved (MF-D-22, MF-016): the app now matches.** History: The app was ported from the Riverbend prototype (MF-006): a top tab bar, sand neutrals, and the church's own colours (Riverbend teal and gold) on buttons, headers and progress. The references use a charcoal sidebar and header, warm white, and MissionForm orange. Nothing has been restyled, because two earlier founder rules meet this one:
 
 1. "Preserve the Riverbend prototype experience" (Directive 001, priority 1).
 2. Church colours are configuration, applied at runtime.
 
 Proposed, awaiting the founder: MF-DES-001 governs the look; the prototype keeps governing the journey, lesson structure and words; a church shows through its name and logo, not through interface colours.
 
-**Decided 2026-12-08 (MF-D-22).** MF-DES-001 governs the frame: layout, type, spacing, charcoal navigation, warm neutral pages. A church shows through its full-colour logo and its own colours, which replace MissionForm orange everywhere a church is in view (orange would clash with many churches' branding). Palettes are suggested from the logo or chosen by the church, and always adjusted to pass AA. The prototype keeps governing the journey, lesson structure and words. The shell is restyled to this in MF-016; logo upload and palette in MF-018.
+**Decided 2026-12-08 (MF-D-22).** MF-DES-001 governs the frame: layout, type, spacing, charcoal navigation, warm neutral pages. A church shows through its full-colour logo and its own colours, which replace MissionForm orange everywhere a church is in view (orange would clash with many churches' branding). Palettes are suggested from the logo or chosen by the church, and always adjusted to pass AA. The prototype keeps governing the journey, lesson structure and words. The shell was restyled to this in MF-016 (charcoal sidebar, warm page, church accent kept AA-safe by `src/lib/brand.ts`); logo upload and palette in MF-018.
 
-**Until the shell is restyled (MF-016):** don't add new uses of `--teal` or `--gold`. Use `--mf-*` for anything new; the church accent becomes a `--mf-*` token set from the `churches` row.
+**Since MF-016:** the prototype's names (`--teal`, `--card`, `--bg`...) are aliases onto `--mf-*` and the church accent (`--mf-accent`, `--mf-on-accent`, `--mf-accent-text`). Use the `--mf-*` names in anything new.
 
 **Things in the reference pictures that are sample content, not rules**
 

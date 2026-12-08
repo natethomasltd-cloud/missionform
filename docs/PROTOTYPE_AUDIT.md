@@ -2,7 +2,7 @@
 
 The approved prototype is `reference/riverbend/index.html` (checksum in `reference/riverbend/SHA256`). This audit lists every screen, flow, data shape and rule in it and maps each to the MissionForm task that delivers it, so nothing in the approved experience falls through.
 
-Status as of 2026-12-08 (main after MF-015):
+Status as of 2026-12-08 (main after MF-016):
 - **Built**: in `main`, tested.
 - **Partly**: the foundation is built; the prototype's screen or behaviour isn't yet.
 - **Planned**: covered by a task that hasn't started.
@@ -15,10 +15,10 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | # | Screen | What it shows | Task | Status |
 |---|---|---|---|---|
 | S1 | The journey (tour) | Six stages plus invitation, each linking to the screen that shows it | Reference only; becomes onboarding help in MF-038 | Planned |
-| S2 | Volunteer · invitation | Church name, personal invite from the ministry leader, pastor's welcome video, "Six stages, at your pace", Yes / Not right now | MF-016 (volunteer side), MF-017 (leader sends it) | Planned |
-| S3 | Volunteer · home | "Hi Jordan. You're in Belong. 2 things left in this stage. No rush." Stages listed; current one open; each step Done / 8 min / Open | MF-016 | Partly: a plain journey list from the engine is live (PR #9) |
-| S4 | Volunteer · lesson | Source document, why it matters, the heart behind it, how we do it here, what it looks like (photo), a real situation with choices and feedback, reflection box, source citation | MF-016; content shape MF-012; photos MF-011 | Partly: lesson content and its shape are built and adopted from templates (PR #8); the phone lesson screen isn't |
-| S5 | Volunteer · step detail | Welcome video, meet your mentor, shadow Sunday (date, arrive early), reflection, leader conversation, first Sunday, refresher, "I might be interested in leading", custom step | MF-016; shadow dates MF-021 | Planned |
+| S2 | Volunteer · invitation | Church name, personal invite from the ministry leader, pastor's welcome video, "Six stages, at your pace", Yes / Not right now | MF-016 (volunteer side), MF-017 (leader sends it) | Built (MF-016): church, the leader and mentor by name, the six-stage promise, Yes / Not right now. Pastor’s video waits for uploads (MF-011); the leader sending it is MF-017 |
+| S3 | Volunteer · home | "Hi Jordan. You're in Belong. 2 things left in this stage. No rush." Stages listed; current one open; each step Done / 8 min / Open | MF-016 | Built (MF-016): headline in the reference’s words, progress from finished steps, stages with the current one open, one next action, step back |
+| S4 | Volunteer · lesson | Source document, why it matters, the heart behind it, how we do it here, what it looks like (photo), a real situation with choices and feedback, reflection box, source citation | MF-016; content shape MF-012; photos MF-011 | Built (MF-016): the seven parts from the church’s approved words only (unapproved lessons say so), the situation to tap through, reflection, source. Photos wait for MF-011 |
+| S5 | Volunteer · step detail | Welcome video, meet your mentor, shadow Sunday (date, arrive early), reflection, leader conversation, first Sunday, refresher, "I might be interested in leading", custom step | MF-016; shadow dates MF-021 | Built (MF-016) for every step kind, in the prototype’s words; shadow dates come with MF-021 |
 | S6 | Volunteer · procedure update | Banner for people already serving: "Side doors now staffed…", "I've read this" | MF-017 (acknowledgments), MF-022 (what changed) | Planned |
 | S7 | Mentor | Mentor picker; each mentee with stage, status (Learning / Shadowing soon / Serving or ready), their reflections, shadow date, past feedback; write feedback with "ready for a conversation" tick | MF-017 | Planned |
 | S8 | Ministry leader · lanes | Ministry filter; people in six stage lanes | MF-017 | Partly: a table of people by stage and next step is live (PR #9) |
@@ -33,15 +33,15 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | S17 | Administrator · knowledge library | Documents with ministry, status, last revised, owner; "only approved documents are used" | MF-010 | Built (PR #2, #7, #8) |
 | S18 | Administrator · publish a procedure update | Send an update to people serving on a pathway | MF-022, MF-017 | Planned |
 | S19 | Administrator · Planning Center fit | Which Planning Center data the Playbook reads and why (investigation only) | MF-019 (verify), MF-021 (read) | Planned |
-| S20 | Shell | Church name and colours, perspective tabs, saved notice | MF-006, MF-018, MF-036 | Built for the shell and church colours (PR #1); setup screens are MF-018 |
+| S20 | Shell | Church name and colours, perspective tabs, saved notice | MF-006, MF-018, MF-036 | Built: MF-DES-001 frame with the church’s accent (MF-D-22, MF-016); logo upload and palette in MF-018 |
 
 ## 2. Flows
 
 | # | Flow | Task | Status |
 |---|---|---|---|
-| F1 | Leader invites a person by name → person accepts, or declines and the leader is told kindly | MF-016, MF-017 | Planned |
+| F1 | Leader invites a person by name → person accepts, or declines and the leader is told kindly | MF-016, MF-017 | Partly: the volunteer’s side (accept, decline, step back, start again) is built (MF-016); the leader’s invite and the kind notice are MF-017 |
 | F2 | Volunteer works through stages in order; steps within a stage in any order | MF-014, MF-016 | Built in the engine (PR #9) |
-| F3 | Open a lesson → pick an answer to the situation → see feedback → write a reflection → mark done | MF-016 | Planned (engine records done) |
+| F3 | Open a lesson → pick an answer to the situation → see feedback → write a reflection → mark done | MF-016 | Built (MF-016) |
 | F4 | Mentor reads reflections, writes feedback, may suggest a leader conversation | MF-017 | Planned |
 | F5 | Leader has the conversation → records notes → confirms ready, or not yet | MF-017 | Planned (readiness is a person's decision: built in the schema) |
 | F6 | Leader conversation and first Sunday can't be completed until the leader confirms | MF-014, MF-017 | Partly: only a leader can record a leader conversation (PR #9); the first-Sunday lock is MF-017 |
@@ -61,8 +61,8 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | Step types: welcome, lesson, mentor, shadow, reflect, convo, first, refresh, lead, custom | Activity `kind` in the definition; who records it comes from `activity_recorder()` | Built for recording; screens per type are MF-016 |
 | `L` lessons (why, heart, how, practice, situation with options and feedback, reflect, source) | `knowledge_revisions.body` lesson shape; templates in `templates/*.v1.json` | Built |
 | Progress `done` | `activity_events` (append-only); state computed by `pathway_progress()` | Built |
-| `inv` (invitation accepted) | Not yet modelled | MF-016 |
-| `ref` (reflections), `sc` (situation answers, unscored) | Not yet modelled; must never become a score | MF-016 |
+| `inv` (invitation accepted) | `enrollment_responses` (append-only: accepted, declined, stepped back) | Built (MF-016) |
+| `ref` (reflections), `sc` (situation answers, unscored) | `reflections` (append-only, the person’s own words); situation answers are never stored | Built (MF-016) |
 | `fb` (mentor feedback, ready suggestion), `notes` | Not yet modelled | MF-017 |
 | `confirmed` | `readiness_confirmations` (append-only, named person and date) | Built in schema; screen MF-017 |
 | `safe` (background, policy, training) | Not yet modelled; background status read from Planning Center, never stored as our own check | MF-017, MF-021 |
@@ -83,7 +83,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | "Required for this pathway (not configurable). Set by elder-approved policy." | Not yet enforced | MF-015, MF-017 |
 | "Lessons finished do not change these." (safeguarding separate from learning) | Not yet enforced | MF-017 |
 | "Status comes from Planning Center background checks." Never stored or re-run here | Not yet built | MF-021 (MF-D-19) |
-| "Six stages, at your pace." "You can step back any time." | Stages and order built; stepping back isn't modelled | MF-016 |
+| "Six stages, at your pace." "You can step back any time." | Stages and order built; stepping back is an answer, kept, and starting again keeps what was done | Built (MF-016) |
 | "Turning a step off removes it for everyone on that pathway." | People stay on the version they started; admins may move everyone, recorded in `enrollment_moves` | Built (MF-015) |
 | One church's data never seen by another | Row-level security, tested on every deploy | Built |
 

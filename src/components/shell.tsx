@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Church } from '@/lib/church';
 import { signOut } from '@/app/actions';
+import { brand, brandStyle } from '@/lib/brand';
 
 // The prototype's shell (reference/riverbend): MissionForm bar, church name with perspective tabs, one working
 // view, and the discreet "Built with MissionForm" footer. The church's colours come from its configuration.
@@ -24,12 +25,9 @@ export function MissionFormBar({ note, signedIn = false }: { note?: string; sign
   );
 }
 
+// The church's colour (or MissionForm orange where no church is set), made AA-safe in src/lib/brand.ts.
 export function churchStyle(c: Church): CSSProperties {
-  const { primary, primaryDark, accent } = c.branding;
-  return {
-    ...(primary ? { '--church': `light-dark(${primary}, ${primaryDark ?? primary})` } : {}),
-    ...(accent ? { '--church-accent': accent } : {}),
-  } as CSSProperties;
+  return brandStyle(brand(c.branding.primary ?? c.branding.accent));
 }
 
 export type Perspective = { key: string; label: string };
@@ -48,33 +46,36 @@ export function perspectivesFor(roles: string[]): Perspective[] {
 
 
 
+// MF-DES-001 frame (MF-D-22): charcoal sidebar with the church's mark and name, perspectives as navigation, the
+// church's accent on what matters, and "Built with MissionForm" small at the bottom.
 export function ChurchShell({ church, churches, perspectives, active, devNote, children }: {
   church: Church; churches: Church[]; perspectives: Perspective[]; active: string; devNote?: string; children: ReactNode;
 }) {
   const name = church.branding.displayName ?? church.name;
   return (
-    <div data-church={church.slug} style={churchStyle(church)}>
-      <MissionFormBar note={devNote} signedIn />
-      <nav className="tabs" aria-label="Perspective">
-        <span className="church">
-          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="var(--church)" /></svg>
-          {name}
-        </span>
-        <div style={{ display: 'flex', gap: 4 }} id="tabs">
+    <div data-church={church.slug} style={churchStyle(church)} className="frame">
+      <aside className="side-nav" aria-label={name}>
+        <div className="sn-who">
+          <div className="church-mark" aria-hidden="true">{name.replace(/[^A-Za-z]/g, '').slice(0, 1)}</div>
+          <span><b>{name}</b>{devNote && <span>{devNote}</span>}</span>
+        </div>
+        <nav aria-label="Perspective">
           {perspectives.map((p) => (
             <Link key={p.key} href={`/?church=${church.slug}&view=${p.key}`} aria-current={p.key === active ? 'page' : undefined}>{p.label}</Link>
           ))}
+        </nav>
+        <div className="foot">
+          {churches.filter((c) => c.id !== church.id).map((c) => (
+            <Link key={c.id} href={`/?church=${c.slug}`}>Switch to {c.branding.displayName ?? c.name}</Link>
+          ))}
+          <form action={signOut}><button type="submit">Sign out</button></form>
+          <span className="sn-mf"><MissionFormMark size={16} />MissionForm</span>
         </div>
-        {churches.length > 1 && (
-          <div className="row" style={{ marginLeft: 'auto', paddingBottom: 10 }} aria-label="Your churches">
-            {churches.filter((c) => c.id !== church.id).map((c) => (
-              <Link key={c.id} className="btn sm" href={`/?church=${c.slug}`}>Switch to {c.branding.displayName ?? c.name}</Link>
-            ))}
-          </div>
-        )}
-      </nav>
-      <main>{children}</main>
-      <footer style={{ textAlign: 'center', padding: '0 16px 32px' }} className="tiny muted">{name} Playbook · Built with MissionForm</footer>
+      </aside>
+      <div className="frame-main">
+        <main>{children}</main>
+        <footer className="frame-foot">{name} Playbook · Built with MissionForm</footer>
+      </div>
     </div>
   );
 }

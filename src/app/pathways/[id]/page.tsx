@@ -6,7 +6,7 @@ import { getSession, devAuthEnabled } from '@/lib/session';
 import { churchHome, myChurches } from '@/lib/church';
 import { studio, type Activity } from '@/lib/pathways';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
-import { JourneyList } from '@/components/pathways';
+import { JourneyHome } from '@/components/journey';
 import { addStep, duplicatePathway, moveEveryone, moveStep, publishFromStudio, removeStep, setPathwayArchived, startDraft, updateStep } from '../actions';
 
 // What each kind of step is, in the church's words, and who marks it done (the engine decides; this only explains).
@@ -172,8 +172,9 @@ export default async function PathwayStudio({ params, searchParams }: {
               <h3>What a volunteer sees on their first day</h3>
               <Link className="small" href={self}>Close preview</Link>
             </div>
-            <p className="tiny muted">This is the volunteer screen itself, showing version {shown.version}. Their church-wide foundations come first; everything else opens as they go.</p>
-            <JourneyList churchSlug={church.slug} preview journeys={[{ id: 'preview', pathway: pathway.name, steps: preview }]} />
+            <p className="tiny muted">This is the volunteer screen itself, showing version {shown.version}, for a made-up volunteer called Alex. Their church-wide foundations come first; everything else opens as they go.</p>
+            <JourneyHome churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me="Alex" preview
+              j={{ id: 'preview', pathway: pathway.name, ministry: pathway.ministry, role: pathway.role, answer: 'accepted', mentor: null, leader: null, ready: false, steps: preview }} />
           </section>
         )}
 

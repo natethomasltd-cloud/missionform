@@ -95,6 +95,13 @@ insert into pathway_versions (id, church_id, pathway_id, version, definition, st
 insert into enrollment_moves (church_id, enrollment_id, from_version_id, to_version_id, moved_by) values
   ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '51000000-0000-4000-8000-000000000002',
    '51000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000005');
+-- Jordan said yes to the Greeter invitation and wrote a reflection; a Cedar Hill volunteer did the same (MF-016).
+insert into enrollment_responses (church_id, enrollment_id, response, responded_by) values
+  ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', 'accepted', '20000000-0000-4000-8000-000000000004'),
+  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'accepted', '20000000-0000-4000-8000-000000000007');
+insert into reflections (church_id, enrollment_id, activity_key, body, written_by) values
+  ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', 'welcome', 'My first Sunday someone remembered my name the next week.', '20000000-0000-4000-8000-000000000004'),
+  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'listen', 'I want to learn the harmony parts.', '20000000-0000-4000-8000-000000000007');
 insert into readiness_confirmations (church_id, enrollment_id, confirmed_by, decision, note) values
   ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000005', 'not_yet', 'One more rehearsal first'),
   ('10000000-0000-4000-8000-000000000001', '60000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002', 'not_yet', 'Shadow one more Sunday');
