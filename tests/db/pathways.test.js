@@ -79,6 +79,7 @@ test('a volunteer can’t record a demonstration; their mentor or a leader can',
   const fdef = (await q(`select v.definition, v.id from pathway_versions v where v.id = ($1::jsonb ->> 0)::uuid`, [JSON.stringify(def.foundations)]))[0];
   const fe = (await q(`insert into enrollments (church_id, person_id, pathway_version_id) values ($1, $2, $3) returning id`, [CHURCH.riverbend, SAM, fdef.id]))[0].id;
   for (const st of fdef.definition.stages) for (const a of st.activities) await q(`insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values ($1, $2, $3, 'completed', $4)`, [CHURCH.riverbend, fe, a.key, SAM]);
+  await q(`insert into enrollment_responses (church_id, enrollment_id, response, responded_by) values ($1, $2, 'accepted', $3)`, [CHURCH.riverbend, e, SAM]);
   const order = def.stages.flatMap((s) => s.activities);
   const mentorStep = order.find((a) => a.kind === 'mentor');
   for (const a of order.slice(0, order.indexOf(mentorStep))) await q(`insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values ($1, $2, $3, 'completed', $4)`, [CHURCH.riverbend, e, a.key, SAM]);

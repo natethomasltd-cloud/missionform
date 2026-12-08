@@ -7,8 +7,10 @@ import { ChurchShell, MissionFormBar, perspectivesFor } from '@/components/shell
 import { KnowledgeLibrary } from '@/components/library';
 import { approvers, library, starterTemplates } from '@/lib/knowledge';
 import { TemplatesCard } from '@/components/templates';
-import { JourneyList, PathwaysAdminCard, PeopleOnPathwaysCard } from '@/components/pathways';
-import { leaderView, myJourney, pathwaysAdmin } from '@/lib/pathways';
+import { PathwaysAdminCard, PeopleOnPathwaysCard } from '@/components/pathways';
+import { leaderView, pathwaysAdmin } from '@/lib/pathways';
+import { myJourneys } from '@/lib/journey';
+import { Declined, Invitation, JourneyHome } from '@/components/journey';
 import { ApproversCard } from '@/components/approvers';
 
 const ROLE_WORDS: Record<string, string> = {
@@ -45,7 +47,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const tpl = view === 'admin' ? await starterTemplates(session, church.id) : null;
   const pw = view === 'admin' ? await pathwaysAdmin(session, church.id) : null;
   const lead = view === 'leader' ? await leaderView(session, church.id) : null;
-  const journey = view === 'volunteer' ? await myJourney(session, church.id) : null;
+  const mine = view === 'volunteer' ? await myJourneys(session, church.id) : null;
   const first = me?.display_name.replace(' (fictional)', '').split(' ')[0] ?? 'friend';
 
   return (
@@ -100,11 +102,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </>
         ) : (
           <>
-            <section className={journey ? '' : 'card pad'}>
-              <h2 className="h">{COMING[view][0]}</h2>
-              {!journey && !lead && <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>}
-            </section>
-            {journey && <JourneyList churchSlug={church.slug} journeys={journey} />}
+            {mine ? (
+              mine.journeys.length ? mine.journeys.map((j) => j.answer === null
+                ? <Invitation key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} />
+                : j.answer === 'accepted' ? <JourneyHome key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} />
+                : <Declined key={j.id} churchSlug={church.slug} j={j} />)
+              : <section className="journey card pad" style={{ display: 'grid', gap: 'var(--mf-space-2)' }}><h3>Welcome, {mine.me}.</h3><p className="muted">When a ministry leader invites you to serve, your journey starts here: a few short lessons, a mentor, and your first Sunday.</p></section>
+            ) : (
+              <section className={lead ? '' : 'card pad'}>
+                <h2 className="h">{COMING[view][0]}</h2>
+                {!lead && <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>}
+              </section>
+            )}
             {lead && <PeopleOnPathwaysCard churchSlug={church.slug} {...lead} />}
             {pw && <PathwaysAdminCard churchSlug={church.slug} {...pw} />}
             {(view === 'admin' || view === 'leader') && lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}

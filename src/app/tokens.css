@@ -8,6 +8,9 @@
   --mf-line:light-dark(#DFDEDB,#34383E);--mf-line-strong:#868686;
   /* Orange: fills carry --mf-on-orange text; orange words use --mf-orange-text */
   --mf-orange:#FF5C28;--mf-on-orange:#17191C;--mf-orange-text:light-dark(#B93A10,#FF7A4D);--mf-focus:var(--mf-orange-text);
+  /* The accent (MF-D-22): MissionForm orange by default; a church's own colour wherever a church is in view.
+     Set per church at runtime from src/lib/brand.ts, which keeps every value AA-readable. */
+  --mf-accent:var(--mf-orange);--mf-on-accent:var(--mf-on-orange);--mf-accent-text:var(--mf-orange-text);
   /* Charcoal navigation and headers: the same in light and dark */
   --mf-nav:#17191C;--mf-nav-line:#34383E;--mf-nav-active:#2A2D32;--mf-nav-ink:#F5F4F0;--mf-nav-link:#CDCDCA;--mf-nav-muted:#A1A19F;
   /* Status: always words plus colour */

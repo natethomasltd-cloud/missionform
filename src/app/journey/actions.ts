@@ -1,0 +1,67 @@
+'use server';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { withUser } from '@/lib/db';
+import { requireSession } from '@/lib/session';
+
+// The volunteer's own actions (MF-016). Each says what the person did; the database decides whether it's theirs to do.
+const Id = z.string().uuid();
+const Slug = z.string().regex(/^[a-z0-9-]{3,40}$/);
+const Key = z.string().regex(/^[a-z0-9_]{1,60}$/);
+const home = (slug: string) => `/?church=${slug}&view=volunteer`;
+const stepPath = (slug: string, e: string, k: string) => `/journey/${e}?church=${slug}&step=${k}`;
+const go = (path: string, key: 'ok' | 'err', msg: string): never => redirect(`${path}&${key}=${encodeURIComponent(msg)}`);
+
+function plain(e: unknown): string {
+  const code = (e as { code?: string })?.code; const m = e instanceof Error ? e.message : String(e);
+  if (m.includes('say yes')) return 'Say yes to the invitation first, then you can start.';
+  if (m.includes('isn\'t available yet')) return 'That step opens once you’ve finished what comes before it.';
+  if (m.includes('already done')) return 'That step is already done.';
+  if (m.includes('only their mentor') || m.includes('only a leader')) return 'This one is marked done with your mentor or leader, not on your own.';
+  if (code === '42501') return 'That isn’t yours to change.';
+  return 'That didn’t save. Try again in a moment.';
+}
+
+export async function respond(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const e = Id.parse(form.get('enrollment'));
+  const response = z.enum(['accepted', 'declined', 'stepped_back']).parse(form.get('response'));
+  const session = await requireSession();
+  try {
+    await withUser(session, (q) => q(
+      `insert into enrollment_responses (church_id, enrollment_id, response, responded_by)
+       select church_id, id, $2, my_person_id(church_id) from enrollments where id = $1`, [e, response]));
+  } catch (err) { go(home(slug), 'err', plain(err)); }
+  go(home(slug), 'ok', response === 'accepted' ? 'You’re in. Start whenever you’re ready; there’s no rush.'
+    : response === 'declined' ? 'Thanks for letting us know. Your leader will hear it kindly, and can ask again another time.'
+    : 'You’ve stepped back. Everything you’ve done is kept if you come back.');
+}
+
+// Mark a step done, keeping a reflection with it if one was written.
+export async function completeStep(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const e = Id.parse(form.get('enrollment'));
+  const source = Id.parse(form.get('source')); const key = Key.parse(form.get('step'));
+  const words = String(form.get('reflection') ?? '').trim().slice(0, 4000);
+  const session = await requireSession();
+  try {
+    await withUser(session, async (q) => {
+      if (words) await q(`insert into reflections (church_id, enrollment_id, activity_key, body, written_by)
+                          select church_id, id, $2, $3, my_person_id(church_id) from enrollments where id = $1`, [source, key, words]);
+      await q(`insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by)
+               select church_id, id, $2, 'completed', my_person_id(church_id) from enrollments where id = $1`, [source, key]);
+    });
+  } catch (err) { go(stepPath(slug, e, key), 'err', plain(err)); }
+  go(home(slug), 'ok', 'Done. Nice work.');
+}
+
+export async function saveReflection(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const e = Id.parse(form.get('enrollment'));
+  const source = Id.parse(form.get('source')); const key = Key.parse(form.get('step'));
+  const words = String(form.get('reflection') ?? '').trim().slice(0, 4000);
+  if (!words) go(stepPath(slug, e, key), 'err', 'Write a few words first.');
+  const session = await requireSession();
+  try {
+    await withUser(session, (q) => q(`insert into reflections (church_id, enrollment_id, activity_key, body, written_by)
+      select church_id, id, $2, $3, my_person_id(church_id) from enrollments where id = $1`, [source, key, words]));
+  } catch (err) { go(stepPath(slug, e, key), 'err', plain(err)); }
+  go(stepPath(slug, e, key), 'ok', 'Saved. Your mentor can read it.');
+}

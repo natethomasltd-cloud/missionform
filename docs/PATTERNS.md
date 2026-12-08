@@ -93,8 +93,9 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 
 ## 10. Reusable UI components — *Proven for MissionForm; not shared*
 
-- **The approved prototype's stylesheet is the component system,** ported verbatim (`src/app/riverbend.css`): bar, perspective tabs, card, button, tag, list, table, phone frame. Restyling it needs founder approval.
-- **Tenant colour as CSS variables re-derived on the tenant wrapper,** so derived colours (`--teal-bg`, `--gold`) follow the tenant instead of the page root. A computed-style check in the browser caught the bug the first version had.
+- **Product frame, tenant identity.** The product owns layout, type, neutrals and navigation (`--mf-*` tokens); the tenant's colour takes the accent role only, and the product colour shows where no tenant is in view (MF-D-22). The prototype's component classes stay, aliased onto the tokens, so nothing was rebuilt to restyle it.
+- **Tenant colours are made safe, not trusted.** `src/lib/brand.ts` picks charcoal or white for text on the accent (one always reaches 4.5:1) and darkens or lightens accent-coloured words until they pass AA on the page, in light and dark. Any product that lets customers pick colours (Vigilem department branding, custom builds) needs the same guard.
+- **Tenant colour as CSS variables set on the tenant wrapper,** so derived colours follow the tenant instead of the page root. A computed-style check in the browser caught the bug the first version had.
 - **Plain-language errors.** Database refusals are translated once (`plain()` in `knowledge/actions.ts`) into sentences a volunteer can act on; codes never reach the screen.
 - Each product line keeps its own design system (fire service vs church), so these components are a reference for structure, not a package to import.
 

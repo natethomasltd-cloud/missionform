@@ -1,0 +1,104 @@
+import Link from 'next/link';
+import type { Journey } from '@/lib/journey';
+import { whereIAm } from '@/lib/journey';
+import { respond } from '@/app/journey/actions';
+
+// The volunteer's phone journey (MF-016), from the prototype (reference/riverbend: sInvite, sHome) in the
+// MF-DES-001 frame (reference/design/volunteer-onboarding-mobile.png). Warm words, clear progress, one next action.
+
+const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+export const stepHref = (slug: string, j: string, key: string) => `/journey/${j}?church=${slug}&step=${key}`;
+
+export function Invitation({ churchSlug, churchName, me, j }: { churchSlug: string; churchName: string; me: string; j: Journey }) {
+  const team = j.ministry ?? j.pathway;
+  return (
+    <section className="journey card" style={{ overflow: 'hidden' }} aria-labelledby={`inv-${j.id}`}>
+      <div className="jhead">
+        <p className="where">{churchName}</p>
+        <h2 id={`inv-${j.id}`}>{me}, we would love to have you on the {team} team.</h2>
+      </div>
+      <div style={{ padding: 'var(--mf-space-5)', display: 'grid', gap: 'var(--mf-space-4)' }}>
+        {j.leader && <p>{j.leader} invited you to serve as {j.role ? `a ${j.role.toLowerCase()}` : 'part of the team'}{j.mentor ? `, with ${j.mentor} walking alongside you as your mentor` : ''}.</p>}
+        <p className="muted">Six stages, at your pace, mostly on your phone. A mentor walks the last part with you. You can step back any time.</p>
+        <form action={respond} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+          {hidden('church', churchSlug)}{hidden('enrollment', j.id)}
+          <button className="btn pri go" name="response" value="accepted" type="submit">Yes, I’m in</button>
+          <button className="btn" name="response" value="declined" type="submit">Not right now</button>
+        </form>
+      </div>
+    </section>
+  );
+}
+
+export function Declined({ churchSlug, j }: { churchSlug: string; j: Journey }) {
+  return (
+    <section className="journey card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+      <h3>{j.answer === 'declined' ? `You said not right now to ${j.ministry ?? j.pathway}.` : `You’ve stepped back from ${j.ministry ?? j.pathway}.`}</h3>
+      <p className="muted">That’s okay. {j.answer === 'stepped_back' ? 'Everything you’d done is kept. ' : ''}If you change your mind, you can pick it back up here.</p>
+      <form action={respond}>{hidden('church', churchSlug)}{hidden('enrollment', j.id)}
+        <button className="btn" name="response" value="accepted" type="submit">I’d like to start after all</button></form>
+    </section>
+  );
+}
+
+// preview: the pathway studio shows this same screen for a version nobody is on yet; nothing in it can be pressed.
+export function JourneyHome({ churchSlug, churchName, me, j, preview = false }: { churchSlug: string; churchName: string; me: string; j: Journey; preview?: boolean }) {
+  const w = whereIAm(j.steps);
+  const headline = w.done === w.total ? `${me}, you’ve done every step. Thank you for serving.`
+    : w.untilFirst ? `${me}, you’re ${plural(w.untilFirst, 'step', 'steps')} from your first Sunday.`
+    : `${me}, you’re on your way.`;
+  return (
+    <section className="journey" aria-labelledby={`j-${j.id}`}>
+      <div className="jhead">
+        <p className="where">{churchName}{j.ministry ? ` · ${j.ministry}` : ''}</p>
+        <h2 id={`j-${j.id}`}>{headline}</h2>
+        <div className="jbar" role="img" aria-label={`${w.done} of ${w.total} steps done`}><i style={{ width: `${w.percent}%` }} /></div>
+        <p className="meta">{j.role ?? j.pathway} path · {w.done} of {w.total} steps done</p>
+      </div>
+      <ol className="jlist">
+        {w.stages.map((st, i) => {
+          const done = st.steps.every((s) => s.state === 'done');
+          const now = i === w.current;
+          const left = st.steps.filter((s) => s.state !== 'done').length;
+          const nextHere = st.steps.find((s) => s.state === 'available');
+          return (
+            <li key={st.key} className={!done && !now ? 'later' : ''}>
+              <span className={`jdot${done ? ' done' : now ? ' now' : ''}`} aria-hidden="true">{done ? '✓' : ''}</span>
+              <div>
+                <b>{st.name}</b>
+                <p>{done ? 'Done' : now ? `${plural(left, 'thing', 'things')} left in this stage. No rush.${nextHere ? ` Next: ${nextHere.title}` : ''}` : `${plural(st.steps.length, 'step', 'steps')}`}</p>
+                <span className="sr-only">{done ? 'Stage done' : now ? 'Current stage' : 'Later stage'}</span>
+                {now && (
+                  <div className="jsteps">
+                    {st.steps.map((s) => s.state === 'locked' || preview
+                      ? <div key={s.activity_key} className="jstep" aria-disabled="true"><span className={s.state === 'locked' ? 'muted' : ''}>{s.title}</span><span className={`tag ${s.state === 'locked' ? 't-n' : 't-teal'}`}>{s.state === 'locked' ? 'Later' : 'Open'}</span></div>
+                      : <Link key={s.activity_key} className="jstep" href={stepHref(churchSlug, j.id, s.activity_key)}>
+                          <span>{s.title}</span>
+                          {s.state === 'done' ? <span className="tag t-good">Done</span>
+                            : s.recorder === 'mentor' ? <span className="tag t-teal">With {j.mentor ?? 'your mentor'}</span>
+                            : s.recorder === 'leader' ? <span className="tag t-teal">With {j.leader ?? 'your leader'}</span>
+                            : <span className="tag t-teal">Open</span>}
+                        </Link>)}
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      {w.next && (
+        <div className="jnext">
+          <p className="eyebrow">{w.next.kind === 'lesson' ? 'Next lesson' : 'Next step'}</p>
+          <h3>{w.next.title}</h3>
+          <p className="small muted">{w.next.recorder === 'self' ? (w.next.kind === 'lesson' ? 'At your pace. Most lessons take about ten minutes.' : 'At your pace.') : `You’ll do this with ${w.next.recorder === 'mentor' ? j.mentor ?? 'your mentor' : j.leader ?? 'your leader'}.`}</p>
+          {preview ? <span className="btn pri go" aria-disabled="true">Continue →</span> : <Link className="btn pri go" href={stepHref(churchSlug, j.id, w.next.activity_key)}>Continue →</Link>}
+        </div>
+      )}
+      {!preview && <form action={respond} style={{ padding: '0 var(--mf-space-5) var(--mf-space-5)' }}>
+        {hidden('church', churchSlug)}{hidden('enrollment', j.id)}
+        <button className="btn sm" name="response" value="stepped_back" type="submit" style={{ border: 0, background: 'none', color: 'var(--mf-muted)', textDecoration: 'underline' }}>Need to step back for a while?</button>
+      </form>}
+    </section>
+  );
+}
