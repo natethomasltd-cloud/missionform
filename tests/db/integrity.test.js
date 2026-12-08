@@ -71,14 +71,16 @@ test('a published pathway version is frozen; changes go in a new version', () =>
   assert.equal(pinned[0].pathway_version_id, ID.greeterV1);
 }));
 
-test('a volunteer records their own progress, never someone else’s, and cannot rewrite it', () => as('jordan', async (q) => {
-  const mine = await q.try(`insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values ($1, $2, 'welcome', 'completed', $3) returning id`,
+test('a volunteer can’t record something twice, in someone else’s name, or rewrite it', () => as('jordan', async (q) => {
+  const again = await q.try(`insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values ($1, $2, 'welcome', 'completed', $3)`,
     [CHURCH.riverbend, ID.jordanEnrollment, PERSON.jordan]);
-  assert.equal(mine.ok, true, mine.error);
+  assert.equal(again.ok, false);
+  assert.match(again.error, /already done/);
   const forged = await q.try(`insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values ($1, $2, 'welcome', 'demonstrated', $3)`,
     [CHURCH.riverbend, ID.jordanEnrollment, PERSON.maria]);
   assert.equal(forged.ok, false);
-  const rewrite = await q.try(`update activity_events set kind = 'demonstrated' where id = $1`, [mine.rows[0].id]);
+  const [seeded] = await q(`select id from activity_events where enrollment_id = $1`, [ID.jordanEnrollment]);
+  const rewrite = await q.try(`update activity_events set kind = 'demonstrated' where id = $1`, [seeded.id]);
   assert.ok(!rewrite.ok || rewrite.count === 0);
 }));
 
