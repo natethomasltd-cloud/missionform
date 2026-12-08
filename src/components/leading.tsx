@@ -1,5 +1,6 @@
 import type { Person } from '@/lib/mentoring';
-import { acknowledgeUpdate, changeMentor, invite, markSafeguarding, publishUpdate, recordConversation, setNoteReaders, writeEncouragement, writeFeedback } from '@/app/leading/actions';
+import { sundayWords } from '@/lib/sundays';
+import { acknowledgeUpdate, answerShadow, changeMentor, invite, markSafeguarding, publishUpdate, recordConversation, setNoteReaders, writeEncouragement, writeFeedback } from '@/app/leading/actions';
 
 // Mentor and ministry leader views (MF-017), from the prototype (reference/riverbend: vMentor, vLeader) in the
 // MF-DES-001 frame. Leaders see what needs a decision first. Feedback is words, never a score.
@@ -20,6 +21,16 @@ export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentee
   return (
     <div style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
       <p className="muted">Where each person is, what they wrote in their reflections, and your notes. Feedback is words, never a score.</p>
+      {mentees.filter((p) => p.shadow?.status === 'requested').map((p) => (
+        <form key={`sh-${p.enrollment}`} action={answerShadow} className="card pad row" style={{ justifyContent: 'space-between', borderColor: 'var(--mf-accent)' }}>
+          {hidden('church', churchSlug)}{hidden('view', 'mentor')}{hidden('enrollment', p.enrollment)}
+          <span><b>{p.first} would like to shadow on {sundayWords(p.shadow!.sunday)}.</b></span>
+          <span className="row" style={{ gap: 8 }}>
+            <button className="btn pri sm" name="answer" value="confirmed" type="submit">That works</button>
+            <button className="btn sm" name="answer" value="declined" type="submit">Pick another</button>
+          </span>
+        </form>
+      ))}
       {mentees.map((p) => {
         const [word, tag] = status(p);
         return (
@@ -29,6 +40,7 @@ export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentee
               <div><b>{p.name}</b><div className="small muted">{p.role}{p.ministry ? `, ${p.ministry}` : ''} · {p.stage}{p.next ? ` · next: ${p.next}` : ''}</div></div>
               <span className={`tag ${tag}`}>{word}</span>
             </div>
+            {p.shadow?.status === 'confirmed' && <p className="small"><span className="tag t-good">Shadow</span> {sundayWords(p.shadow.sunday)} with you</p>}
             {p.reflections.slice(0, 2).map((r, i) => <p key={i} className="small" style={{ borderLeft: '3px solid var(--mf-line)', paddingLeft: 'var(--mf-space-3)' }}>{p.first} reflected on <i>{r.step}</i>: “{r.body}” <span className="tiny muted">· {r.on}</span></p>)}
             {p.notes.filter((n) => n.kind === 'feedback').map((n) => (
               <p key={n.id} className="small"><span className="tiny muted">{n.by} · {n.on}{n.suggests ? ' · suggested a leader conversation' : ''}</span><br />{n.body}</p>
@@ -148,6 +160,15 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
           </div>
         </section>
       )}
+
+      <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="shadow">
+        <h3 id="shadow">Shadowing coming up</h3>
+        {serving.filter((p) => p.shadow).sort((a, b) => a.shadow!.sunday.localeCompare(b.shadow!.sunday)).map((p) => (
+          <div key={p.enrollment} className="person"><Avatar name={p.name} /><div><b>{p.name}</b><div className="small muted">{sundayWords(p.shadow!.sunday)}{p.mentor ? ` · with ${p.mentor.split(' ')[0]}` : ''}</div></div>
+            <span className={`tag ${p.shadow!.status === 'confirmed' ? 't-good' : p.shadow!.status === 'requested' ? 't-warn' : 't-n'}`}>{p.shadow!.status === 'confirmed' ? 'Confirmed' : p.shadow!.status === 'requested' ? 'Waiting on mentor' : 'Picking another'}</span></div>
+        ))}
+        {!serving.some((p) => p.shadow) && <p className="empty">None scheduled.</p>}
+      </section>
 
       <div className="grid2">
         <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="enc">

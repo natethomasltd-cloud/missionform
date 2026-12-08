@@ -65,3 +65,14 @@ export async function saveReflection(form: FormData) {
   } catch (err) { go(stepPath(slug, e, key), 'err', plain(err)); }
   go(stepPath(slug, e, key), 'ok', 'Saved. Your mentor can read it.');
 }
+
+export async function requestShadow(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const e = Id.parse(form.get('enrollment')); const key = Key.parse(form.get('step'));
+  const sunday = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(form.get('sunday'));
+  const session = await requireSession();
+  try {
+    await withUser(session, (q) => q(`insert into shadow_plans (church_id, enrollment_id, sunday, status, by_person)
+      select church_id, id, $2::date, 'requested', my_person_id(church_id) from enrollments where id = $1`, [e, sunday]));
+  } catch (err) { go(stepPath(slug, e, key), 'err', plain(err)); }
+  go(stepPath(slug, e, key), 'ok', 'Sent to your mentor. You’ll see it here once they confirm.');
+}

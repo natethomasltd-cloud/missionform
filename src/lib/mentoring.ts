@@ -20,15 +20,17 @@ export type Person = {
   ready: string | null; readyNote: string | null; readyBy: string | null;
   needsSafeguarding: boolean; safeguarding: Safeguard[]; reflections: { step: string; body: string; on: string }[]; notes: Note[];
   interestedInLeading: boolean; reachedRoleLessons: boolean;
+  shadow: { sunday: string; status: string } | null;
 };
 
 async function people(q: <T>(sql: string, p?: unknown[]) => Promise<T[]>, churchId: string, where: string, params: unknown[]): Promise<Person[]> {
   const rows = await q<{ enrollment: string; person_id: string; name: string; role: string | null; ministry: string | null; ministry_id: string | null;
-    mentor: string | null; mentor_id: string | null; answer: string | null; answered_on: string | null; ready: string | null; ready_note: string | null; ready_by: string | null; needs: boolean }>(
+    mentor: string | null; mentor_id: string | null; answer: string | null; answered_on: string | null; ready: string | null; ready_note: string | null; ready_by: string | null; needs: boolean; shadow: { sunday: string; status: string } | null }>(
     `select e.id as enrollment, e.person_id, pp.display_name as name, r.name as role, mi.name as ministry, mi.id as ministry_id,
             m.display_name as mentor, e.mentor_person_id as mentor_id, enrollment_answer(e.id) as answer,
             (select er.at::text from enrollment_responses er where er.enrollment_id = e.id order by er.at desc limit 1) as answered_on,
-            rc.decision as ready, rc.note as ready_note, rb.display_name as ready_by, enrollment_needs_safeguarding(e.id) as needs
+            rc.decision as ready, rc.note as ready_note, rb.display_name as ready_by, enrollment_needs_safeguarding(e.id) as needs,
+            (select jsonb_build_object('sunday', sp.sunday::text, 'status', sp.status) from shadow_plans sp where sp.enrollment_id = e.id order by sp.at desc, sp.id desc limit 1) as shadow
        from enrollments e join pathway_versions v on v.id = e.pathway_version_id join pathways p on p.id = v.pathway_id
        join people pp on pp.id = e.person_id left join people m on m.id = e.mentor_person_id
        left join serving_roles r on r.id = p.serving_role_id left join teams t on t.id = r.team_id left join ministries mi on mi.id = t.ministry_id
@@ -59,6 +61,7 @@ async function people(q: <T>(sql: string, p?: unknown[]) => Promise<T[]>, church
       reflections: reflections.map((x) => ({ step: stepTitle(x.step), body: x.body, on: day(x.at) })),
       notes: notes.map((n) => ({ id: n.id, kind: n.kind, body: n.body, suggests: n.suggests_conversation, by: firstName(n.by), on: day(n.at) })),
       interestedInLeading: steps.some((s) => s.kind === 'lead' && s.state === 'done'),
+      shadow: r.shadow,
       reachedRoleLessons: steps.some((s) => s.source === 'pathway' && s.state !== 'locked') && steps.filter((s) => s.source === 'foundation').every((s) => s.state === 'done'),
     });
   }

@@ -91,3 +91,10 @@ export async function setNoteReaders(form: FormData) {
   const readers = ['volunteer', 'mentor', 'ministry_leader', 'staff', 'church_admin'].filter((r) => form.get(r) === 'on');
   await act(form, (q) => q(`update churches set note_readers = $2 where slug = $1`, [slug, readers]), 'Saved. Mentor feedback now reaches the people you chose.', '#notes');
 }
+
+export async function answerShadow(form: FormData) {
+  const e = Id.parse(form.get('enrollment')); const answer = z.enum(['confirmed', 'declined']).parse(form.get('answer'));
+  await act(form, (q) => q(`insert into shadow_plans (church_id, enrollment_id, sunday, status, by_person)
+    select church_id, id, requested_sunday(id), $2, my_person_id(church_id) from enrollments where id = $1`, [e, answer]),
+    answer === 'confirmed' ? 'Confirmed. It’s on their journey.' : 'Asked for another Sunday. They’ll see that on their journey.');
+}

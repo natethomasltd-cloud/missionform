@@ -24,7 +24,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | S8 | Ministry leader · lanes | Ministry filter; people in six stage lanes | MF-017 | Built (MF-017): ministry filter, six stage lanes, who is waiting or said not right now |
 | S9 | Ministry leader · ready for a conversation | People their mentor suggested; mentor's words; "Safeguarding not complete" flag; Record conversation | MF-017 | Built (MF-017): mentor-suggested people first, safeguarding flag |
 | S10 | Ministry leader · record conversation (dialog) | Notes visible to leader and mentor; "ready for a first Sunday" tick; "your judgement, not a test result" | MF-017 | Built (MF-017): notes, ready or not yet; ready refused while safeguarding is incomplete |
-| S11 | Ministry leader · shadowing coming up, mentors | Upcoming shadow Sundays; assign or change a mentor | MF-017; schedules MF-021 | Built (MF-017) for changing mentors; shadow dates come with MF-021 |
+| S11 | Ministry leader · shadowing coming up, mentors | Upcoming shadow Sundays; assign or change a mentor | MF-017; schedules MF-021 | Built (MF-017): changing mentors; shadow Sundays picked by the volunteer and confirmed by the mentor (MF-D-25); reading Planning Center schedules comes with MF-021 |
 | S12 | Ministry leader · encourage someone | Prompts ("Jordan reached the role lessons. A short note goes a long way.") and a note dialog | MF-017 | Built (MF-017) (MF-D-19) |
 | S13 | Ministry leader · Next Gen safeguarding | Per person: background check (from Planning Center), policy signed, training; "Lessons finished do not change these" | MF-017; background checks MF-021; policy forms MF-052 | Built (MF-017): background check only from Planning Center (MF-021 fills it), policy and training recorded by the leader with name and date |
 | S14 | Ministry leader · procedure updates | Who has read each update, who hasn't | MF-017, MF-022 | Built (MF-017) |
@@ -67,7 +67,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | `confirmed` | `readiness_confirmations` (append-only, named person and date) | Built (MF-017) |
 | `safe` (background, policy, training) | Not yet modelled; background status read from Planning Center, never stored as our own check | MF-017, MF-021 |
 | `acks`, `updates` | `procedure_updates`, `update_acknowledgments` | Built (MF-017); impact analysis MF-022 |
-| `shadow` date | Planning Center Services schedules | MF-021 |
+| `shadow` date | `shadow_plans` (volunteer asks, mentor confirms; append-only); later checked against Planning Center Services schedules | Built (MF-017); MF-021 |
 | `leadInterest` | The pathway's "interested in leading" step, done | Built (MF-017) |
 | `cfg.off`, `cfg.custom` | Edits to a draft version, published as a new version; moves in `enrollment_moves` | Built (MF-015) |
 | `DOCS` | `knowledge_records`, `current_knowledge` view | Built |

@@ -10,6 +10,7 @@ import type { Step } from './pathways';
 export type Journey = {
   id: string; pathway: string; ministry: string | null; role: string | null; answer: string | null;
   mentor: string | null; leader: string | null; ready: boolean; steps: Step[];
+  shadow: { sunday: string; status: string } | null;   // latest shadow-Sunday request or answer
 };
 const first = (n: string | null) => (n ? n.replace(' (fictional)', '').split(' ')[0] : null);
 
@@ -22,7 +23,8 @@ export async function myJourneys(session: Session, churchId: string): Promise<{ 
               (select pl.display_name from church_memberships cm join people pl on pl.id = cm.person_id
                 where cm.church_id = e.church_id and cm.role = 'ministry_leader' and cm.ministry_id = t.ministry_id and cm.revoked_at is null
                 order by cm.id limit 1) as leader,
-              coalesce((select rc.decision = 'ready' from readiness_confirmations rc where rc.enrollment_id = e.id order by rc.at desc limit 1), false) as ready
+              coalesce((select rc.decision = 'ready' from readiness_confirmations rc where rc.enrollment_id = e.id order by rc.at desc limit 1), false) as ready,
+              (select jsonb_build_object('sunday', sp.sunday::text, 'status', sp.status) from shadow_plans sp where sp.enrollment_id = e.id order by sp.at desc, sp.id desc limit 1) as shadow
          from enrollments e join pathway_versions v on v.id = e.pathway_version_id join pathways p on p.id = v.pathway_id
          left join serving_roles r on r.id = p.serving_role_id left join teams t on t.id = r.team_id left join ministries mi on mi.id = t.ministry_id
          left join people m on m.id = e.mentor_person_id
