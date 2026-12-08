@@ -1,0 +1,28 @@
+/* MF-DES-001 semantic tokens: the exact values behind the two canonical screens in reference/design/.
+   New screens use these, never raw hex. Light is canonical; dark comes from the brand system and has no
+   founder-approved reference screen yet. Changing a value needs founder approval (docs/DESIGN_STANDARD.md). */
+:root{
+  /* Surfaces and text */
+  --mf-surface:light-dark(#F5F4F0,#17191C);--mf-raised:light-dark(#FFFFFF,#202226);--mf-sunken:light-dark(#EBEAE6,#101113);
+  --mf-ink:light-dark(#17191C,#F5F4F0);--mf-muted:light-dark(#5C5D5E,#A1A19F);
+  --mf-line:light-dark(#DFDEDB,#34383E);--mf-line-strong:#868686;
+  /* Orange: fills carry --mf-on-orange text; orange words use --mf-orange-text */
+  --mf-orange:#FF5C28;--mf-on-orange:#17191C;--mf-orange-text:light-dark(#B93A10,#FF7A4D);--mf-focus:var(--mf-orange-text);
+  /* Charcoal navigation and headers: the same in light and dark */
+  --mf-nav:#17191C;--mf-nav-line:#34383E;--mf-nav-active:#2A2D32;--mf-nav-ink:#F5F4F0;--mf-nav-link:#CDCDCA;--mf-nav-muted:#A1A19F;
+  /* Status: always words plus colour */
+  --mf-success:light-dark(#1F7A4D,#4CC38A);--mf-success-bg:light-dark(#E4F1EA,#1B3328);
+  --mf-caution:light-dark(#8A5A00,#E8B53A);--mf-caution-bg:light-dark(#F6EEDC,#3A2F17);
+  --mf-action:light-dark(#C2253D,#F26B7A);--mf-action-bg:light-dark(#F8E4E7,#3A1F25);
+  --mf-info:light-dark(#2F5FD0,#7EA2F2);--mf-info-bg:light-dark(#E6ECFA,#1E2A45);
+  /* Type (font shorthand: weight size/line family) */
+  --mf-sans:"Manrope Variable",Manrope,Arial,sans-serif;--mf-mono:"Geist Mono",ui-monospace,monospace;
+  --mf-type-title:700 28px/34px var(--mf-sans);--mf-type-title-mobile:700 24px/30px var(--mf-sans);
+  --mf-type-metric:600 36px/40px var(--mf-sans);--mf-type-section:700 17px/1.55 var(--mf-sans);
+  --mf-type-body:400 15px/1.55 var(--mf-sans);--mf-type-small:400 13px/1.55 var(--mf-sans);
+  --mf-type-eyebrow:700 12px/16px var(--mf-sans);--mf-type-source:400 12px/1.55 var(--mf-mono);
+  /* Space, shape, depth */
+  --mf-space-1:4px;--mf-space-2:8px;--mf-space-3:12px;--mf-space-4:16px;--mf-space-5:24px;--mf-space-6:32px;--mf-space-7:48px;
+  --mf-radius-sm:4px;--mf-radius-md:6px;--mf-radius-lg:10px;--mf-sidebar:232px;
+  --mf-shadow-menu:0 8px 24px rgba(23,25,28,.12);
+}
