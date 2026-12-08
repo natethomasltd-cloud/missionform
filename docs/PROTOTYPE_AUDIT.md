@@ -2,7 +2,7 @@
 
 The approved prototype is `reference/riverbend/index.html` (checksum in `reference/riverbend/SHA256`). This audit lists every screen, flow, data shape and rule in it and maps each to the MissionForm task that delivers it, so nothing in the approved experience falls through.
 
-Status as of 2026-12-08 (main after PR #9):
+Status as of 2026-12-08 (main after MF-015):
 - **Built**: in `main`, tested.
 - **Partly**: the foundation is built; the prototype's screen or behaviour isn't yet.
 - **Planned**: covered by a task that hasn't started.
@@ -29,7 +29,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | S13 | Ministry leader · Next Gen safeguarding | Per person: background check (from Planning Center), policy signed, training; "Lessons finished do not change these" | MF-017; background checks MF-021; policy forms MF-052 | Planned (MF-D-19) |
 | S14 | Ministry leader · procedure updates | Who has read each update, who hasn't | MF-017, MF-022 | Planned |
 | S15 | Ministry leader · future leaders | People who said they might like to help others start | MF-017 | Planned (MF-D-19) |
-| S16 | Administrator · pathways | Pathway picker; six stages with steps; turn a step off; add a custom step; required safeguarding steps can't be turned off | MF-015 | Partly: build and publish from templates is live (PR #9); editing isn't |
+| S16 | Administrator · pathways | Pathway picker; six stages with steps; turn a step off; add a custom step; required safeguarding steps can't be turned off | MF-015 | Built: edit, add, remove, reorder, preview, publish, copy for another role, archive (MF-015). Required safeguarding steps that can't be removed come with MF-017 |
 | S17 | Administrator · knowledge library | Documents with ministry, status, last revised, owner; "only approved documents are used" | MF-010 | Built (PR #2, #7, #8) |
 | S18 | Administrator · publish a procedure update | Send an update to people serving on a pathway | MF-022, MF-017 | Planned |
 | S19 | Administrator · Planning Center fit | Which Planning Center data the Playbook reads and why (investigation only) | MF-019 (verify), MF-021 (read) | Planned |
@@ -46,7 +46,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | F5 | Leader has the conversation → records notes → confirms ready, or not yet | MF-017 | Planned (readiness is a person's decision: built in the schema) |
 | F6 | Leader conversation and first Sunday can't be completed until the leader confirms | MF-014, MF-017 | Partly: only a leader can record a leader conversation (PR #9); the first-Sunday lock is MF-017 |
 | F7 | Next Gen: confirmation blocked until background check, policy and training are complete | MF-017 | Planned |
-| F8 | Admin turns a step off or adds a custom step; it applies to that pathway | MF-015 | Planned; reaches new people, opt-in move for everyone (MF-D-19) |
+| F8 | Admin turns a step off or adds a custom step; it applies to that pathway | MF-015 | Built: changes reach new people; an admin can move everyone, recorded (MF-015) |
 | F9 | Admin publishes a procedure update → people serving acknowledge → leader sees who has | MF-017, MF-022 | Planned |
 | F10 | A person moves through more than one ministry without repeating the foundations | MF-014 | Built (PR #9) |
 | F11 | Knowledge is drafted, reviewed by a named approver, approved, and only then used | MF-010, MF-012 | Built (PR #2, #7, #8) |
@@ -69,7 +69,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | `acks`, `updates` | Not yet modelled | MF-017, MF-022 |
 | `shadow` date | Planning Center Services schedules | MF-021 |
 | `leadInterest` | Not yet modelled | MF-017 (MF-D-19) |
-| `cfg.off`, `cfg.custom` | Edits to a pathway definition, published as a new version | MF-015 |
+| `cfg.off`, `cfg.custom` | Edits to a draft version, published as a new version; moves in `enrollment_moves` | Built (MF-015) |
 | `DOCS` | `knowledge_records`, `current_knowledge` view | Built |
 
 ## 4. Rules the prototype states
@@ -84,7 +84,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | "Lessons finished do not change these." (safeguarding separate from learning) | Not yet enforced | MF-017 |
 | "Status comes from Planning Center background checks." Never stored or re-run here | Not yet built | MF-021 (MF-D-19) |
 | "Six stages, at your pace." "You can step back any time." | Stages and order built; stepping back isn't modelled | MF-016 |
-| "Turning a step off removes it for everyone on that pathway." | People stay on the version they started; admins may move everyone, recorded | MF-015 (MF-D-19) |
+| "Turning a step off removes it for everyone on that pathway." | People stay on the version they started; admins may move everyone, recorded in `enrollment_moves` | Built (MF-015) |
 | One church's data never seen by another | Row-level security, tested on every deploy | Built |
 
 ## 5. Gaps and differences: decided 2026-12-08 (MF-D-19)
