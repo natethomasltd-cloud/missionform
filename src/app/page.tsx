@@ -5,7 +5,8 @@ import { getSession, devAuthEnabled } from '@/lib/session';
 import { churchHome, myChurches } from '@/lib/church';
 import { ChurchShell, MissionFormBar, perspectivesFor } from '@/components/shell';
 import { KnowledgeLibrary } from '@/components/library';
-import { approvers, library } from '@/lib/knowledge';
+import { approvers, library, starterTemplates } from '@/lib/knowledge';
+import { TemplatesCard } from '@/components/templates';
 import { ApproversCard } from '@/components/approvers';
 
 const ROLE_WORDS: Record<string, string> = {
@@ -39,6 +40,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const view = perspectives.some((p) => p.key === sp.view) ? sp.view! : 'journey';
   const lib = view === 'admin' || view === 'leader' ? await library(session, church.id) : null;
   const appr = view === 'admin' ? await approvers(session, church.id) : null;
+  const tpl = view === 'admin' ? await starterTemplates(session, church.id) : null;
   const first = me?.display_name.replace(' (fictional)', '').split(' ')[0] ?? 'friend';
 
   return (
@@ -98,6 +100,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>
             </section>
             {(view === 'admin' || view === 'leader') && lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}
+            {tpl && <TemplatesCard churchSlug={church.slug} {...tpl} />}
             {appr && <ApproversCard churchSlug={church.slug} {...appr} />}
           </>
         )}

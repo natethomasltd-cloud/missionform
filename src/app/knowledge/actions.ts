@@ -49,10 +49,19 @@ export async function newRevision(form: FormData) {
 export async function saveDraft(form: FormData) {
   const slug = Slug.parse(form.get('church')); const record = Id.parse(form.get('record')); const revision = Id.parse(form.get('revision'));
   const text = String(form.get('text') ?? '').slice(0, 50_000);
+  const isLessonForm = form.get('kind') === 'lesson';
+  const field = (n: string) => String(form.get(n) ?? '').trim().slice(0, 5_000);
   const effective = form.get('effective_on') ? z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(form.get('effective_on')) : null;
   const submit = form.get('intent') === 'submit';
   await run(where(slug, record), async (q) => {
-    await q(`update knowledge_revisions set body = jsonb_build_object('text', $2::text), effective_on = $3 where id = $1`, [revision, text, effective]);
+    if (isLessonForm) {
+      // Keep the lesson's structure. The scenario isn't edited here; it carries over from the revision being revised.
+      const how = field('how').split('\n').map((l) => l.trim()).filter(Boolean);
+      await q(`update knowledge_revisions set body = body || jsonb_build_object('why', $2::text, 'heart', $3::text, 'how', $4::jsonb, 'practice', $5::text, 'reflect', $6::text), effective_on = $7 where id = $1`,
+        [revision, field('why'), field('heart'), JSON.stringify(how), field('practice'), field('reflect'), effective]);
+    } else {
+      await q(`update knowledge_revisions set body = jsonb_build_object('text', $2::text), effective_on = $3 where id = $1`, [revision, text, effective]);
+    }
     if (submit) await q(`update knowledge_revisions set status = 'in_review' where id = $1`, [revision]);
   });
   redirect(`${where(slug, record)}&ok=${encodeURIComponent(submit ? 'Sent for review.' : 'Draft saved.')}`);
@@ -95,4 +104,17 @@ export async function revokeApprover(form: FormData) {
   const slug = Slug.parse(form.get('church')); const id = Id.parse(form.get('approver'));
   await run(where(slug), (q) => q(`update knowledge_approvers set revoked_at = now() where id = $1`, [id]));
   redirect(`${where(slug)}&ok=${encodeURIComponent('Approver removed.')}#approvers`);
+}
+
+// MF-012: adopt a master starter template. adopt_template() checks the role; documents arrive in review.
+export async function adoptTemplate(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const version = Id.parse(form.get('version'));
+  const ministry = form.get('ministry') ? Id.parse(form.get('ministry')) : null;
+  let made = 0;
+  await run(where(slug), async (q) => {
+    const [r] = await q<{ made: number }>(`select adopt_template($2, (select id from churches where slug = $1), $3) as made`, [slug, version, ministry]);
+    made = r.made;
+  });
+  const msg = made ? `Adopted. ${made} ${made === 1 ? 'document is' : 'documents are'} now waiting for your named approvers.` : 'Already adopted. Nothing new to add.';
+  redirect(`${where(slug)}&ok=${encodeURIComponent(msg)}#templates`);
 }

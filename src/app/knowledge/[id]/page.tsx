@@ -4,7 +4,8 @@ import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getSession, devAuthEnabled } from '@/lib/session';
 import { churchHome, myChurches } from '@/lib/church';
-import { record, CATEGORY_WORDS, type Revision } from '@/lib/knowledge';
+import { record, CATEGORY_WORDS, isLesson, type Body, type Revision } from '@/lib/knowledge';
+import { LessonFields, LessonView } from '@/components/lesson';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { decide, newRevision, saveDraft, setArchived } from '../actions';
 
@@ -13,6 +14,10 @@ const STATUS: Record<string, [string, string]> = {
   superseded: ['Replaced by a newer revision', 't-n'], rejected: ['Sent back', 't-bad'],
 };
 const day = (ts: string | null) => (ts ? ts.slice(0, 10) : '');
+
+function Content({ body }: { body: Body }) {
+  return isLesson(body) ? <LessonView l={body} /> : <Words text={body.text ?? body.summary} />;
+}
 
 function Words({ text }: { text?: string }) {
   if (!text?.trim()) return <p className="muted">Nothing written yet.</p>;
@@ -43,6 +48,7 @@ export default async function KnowledgePage({ params, searchParams }: {
   const data = await record(session, church.id, id);
   if (!data) notFound(); // not found and not allowed look the same, on purpose
   const { rec, revisions, liveRevisionId } = data;
+  const origin = (r?: Revision) => r?.origin === 'starter' ? ' · starter' : '';
   const { me } = await churchHome(session, church.id);
   const perspectives = perspectivesFor(me?.roles ?? []);
   const active = perspectives.some((p) => p.key === 'admin') ? 'admin' : perspectives.some((p) => p.key === 'leader') ? 'leader' : 'journey';
@@ -62,6 +68,8 @@ export default async function KnowledgePage({ params, searchParams }: {
           <h2 className="h">{rec.title}</h2>
           <div className="row" style={{ marginTop: 10 }}>
             {rec.archived && <span className="tag t-n">Archived</span>}
+            {rec.starter && !live && <span className="tag t-warn">Starter content · not yet approved by your church</span>}
+            {rec.starter && live && <span className="tag t-n">Adapted from MissionForm starter content</span>}
             {rec.owner && <span className="small muted">Owner: {rec.owner}</span>}
             {rec.next_review_on && <span className="small muted">· Next review {rec.next_review_on}</span>}
           </div>
@@ -75,7 +83,7 @@ export default async function KnowledgePage({ params, searchParams }: {
             {live && <span className="tag t-good">Revision {live.revision}</span>}
           </div>
           <div style={{ marginTop: 12 }}>
-            {live ? <><Words text={live.body.text ?? live.body.summary} /><div style={{ marginTop: 12 }}><Trail r={live} /></div></>
+            {live ? <><Content body={live.body} /><div style={{ marginTop: 12 }}><Trail r={live} /></div></>
               : <p className="empty">Nothing approved yet, so volunteers don’t see this document.</p>}
           </div>
         </section>
@@ -83,7 +91,7 @@ export default async function KnowledgePage({ params, searchParams }: {
         {(rec.can_edit || rec.can_approve) && open && (
           <section className="card pad" aria-labelledby="open" style={{ borderColor: open.status === 'in_review' ? 'var(--warn)' : undefined }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <h3 id="open">Revision {open.revision}</h3>
+              <h3 id="open">Revision {open.revision}{origin(open)}</h3>
               <span className={`tag ${STATUS[open.status][1]}`}>{STATUS[open.status][0]}</span>
             </div>
             {open.status === 'draft' && !rec.can_edit ? (
@@ -91,8 +99,10 @@ export default async function KnowledgePage({ params, searchParams }: {
             ) : open.status === 'draft' ? (
               <form action={saveDraft} style={{ display: 'grid', gap: 14, marginTop: 12 }}>
                 {ids(open)}
-                <div><label htmlFor="text">The words</label>
-                  <textarea id="text" name="text" defaultValue={open.body.text ?? ''} style={{ minHeight: 260 }} placeholder="Write it the way you’d explain it to a new volunteer on their first Sunday." /></div>
+                {isLesson(open.body) ? <LessonFields l={open.body} /> : (
+                  <div><label htmlFor="text">The words</label>
+                    <textarea id="text" name="text" defaultValue={open.body.text ?? ''} style={{ minHeight: 260 }} placeholder="Write it the way you’d explain it to a new volunteer on their first Sunday." /></div>
+                )}
                 <div style={{ maxWidth: 260 }}><label htmlFor="eff">In effect from</label>
                   <input id="eff" type="date" name="effective_on" defaultValue={open.effective_on ?? ''} style={{ width: '100%', minHeight: 44, border: '1px solid var(--line2)', borderRadius: 8, padding: '8px 12px', background: 'var(--card)' }} />
                   <p className="tiny muted" style={{ marginTop: 4 }}>Leave empty to start the day it’s approved.</p></div>
@@ -103,7 +113,7 @@ export default async function KnowledgePage({ params, searchParams }: {
               </form>
             ) : (
               <>
-                <div style={{ marginTop: 12 }}><Words text={open.body.text} /></div>
+                <div style={{ marginTop: 12 }}><Content body={open.body} /></div>
                 <div style={{ marginTop: 12 }}><Trail r={open} /></div>
                 {rec.can_approve ? (
                   <form action={decide} style={{ display: 'grid', gap: 12, marginTop: 16, borderTop: '1px solid var(--line)', paddingTop: 16 }}>

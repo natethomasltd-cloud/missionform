@@ -1,0 +1,204 @@
+{
+  "family": "church_wide",
+  "title": "Church-wide foundations",
+  "description": "What every volunteer learns first, whatever they serve in: who we are, why we serve, how we care for people, what to expect.",
+  "documents": [
+    {
+      "key": "who",
+      "scope": "church",
+      "category": "belief",
+      "title": "Who we are",
+      "body": {
+        "kind": "lesson",
+        "why": "Everyone who serves here is part of one story: people finding and following Jesus together. Knowing that story is where serving starts.",
+        "heart": "We are a church for people who are far from God and people who have been walking with him a long time. Both belong here.",
+        "how": [
+          "We gather [your service times and places].",
+          "We say “come as you are” and mean it.",
+          "We would rather be clear than clever."
+        ],
+        "practice": "When someone asks you “what is this church about?”, you can answer in one sentence, in your own words.",
+        "scenario": {
+          "question": "A guest asks you in the lobby: “So what kind of church is this?” What do you say?",
+          "options": [
+            {
+              "text": "Tell them what our church believes, in your own words, and invite them to the Next Steps class.",
+              "best": true,
+              "note": "That is it. Short, honest, and a door to go further."
+            },
+            {
+              "text": "Hand them the bulletin.",
+              "best": false,
+              "note": "The bulletin helps, but they asked you. A sentence from a person lands better."
+            },
+            {
+              "text": "Explain every belief in our statement of faith.",
+              "best": false,
+              "note": "Good intent, wrong moment. Keep it short and offer the class."
+            }
+          ]
+        },
+        "reflect": "What first made you feel at home here?"
+      }
+    },
+    {
+      "key": "why",
+      "scope": "church",
+      "category": "culture",
+      "title": "Why we serve",
+      "body": {
+        "kind": "lesson",
+        "why": "Serving is how we live out what we believe: that every person matters to God.",
+        "heart": "We serve because we were served first. Nobody here is a volunteer “filling a slot.” You are part of how someone meets God.",
+        "how": [
+          "Serve from a full tank: rest is part of serving.",
+          "Serve with a team, never alone.",
+          "Ask for help early."
+        ],
+        "practice": "You will rarely see the full result of one Sunday. A kind word at the door can be the reason someone comes back.",
+        "scenario": {
+          "question": "You are scheduled to serve, but it has been a hard week and you are running on empty. What do you do?",
+          "options": [
+            {
+              "text": "Tell your leader honestly and ask whether you can swap this week.",
+              "best": true,
+              "note": "Exactly. We would rather you rest than serve empty. Your leader would rather know."
+            },
+            {
+              "text": "Push through and say nothing.",
+              "best": false,
+              "note": "We appreciate the heart, but serving empty wears people down. Tell your leader."
+            },
+            {
+              "text": "Just do not show up.",
+              "best": false,
+              "note": "That leaves your team short. A message, even late, helps them plan."
+            }
+          ]
+        },
+        "reflect": "Who served you when you first came to church? What did they do?"
+      }
+    },
+    {
+      "key": "care",
+      "scope": "church",
+      "category": "culture",
+      "title": "How we care for people",
+      "body": {
+        "kind": "lesson",
+        "why": "How we treat people on a Sunday says more than anything we say from the stage.",
+        "heart": "Romans 15:7 (WEB): “Therefore receive one another, even as Christ also received you, to the glory of God.”",
+        "how": [
+          "Notice people, especially anyone standing alone.",
+          "Learn names and use them.",
+          "When something is beyond you, bring in a leader. Never guess."
+        ],
+        "practice": "Care looks like a coffee refilled, a door held, a parent walked to the right room, a name remembered next week.",
+        "scenario": {
+          "question": "Someone in the lobby is visibly upset and crying. What do you do?",
+          "options": [
+            {
+              "text": "Gently ask if they are OK, offer a quiet place, and find a pastor or care team member.",
+              "best": true,
+              "note": "Yes. Be present, offer space, and bring in the care team. You do not need to fix it."
+            },
+            {
+              "text": "Give them space and keep walking.",
+              "best": false,
+              "note": "Respect matters, but a gentle offer of help is how we care."
+            },
+            {
+              "text": "Ask them what is wrong in front of everyone.",
+              "best": false,
+              "note": "Move the conversation somewhere private first."
+            }
+          ]
+        },
+        "reflect": "Think of a time someone cared for you well. What did they actually do?"
+      }
+    },
+    {
+      "key": "expect",
+      "scope": "church",
+      "category": "operational",
+      "title": "What to expect when you serve",
+      "body": {
+        "kind": "lesson",
+        "why": "Clear expectations are a kindness. You should never wonder whether you are doing it right.",
+        "heart": "We want serving to be life-giving, not confusing.",
+        "how": [
+          "Most teams serve two Sundays a month.",
+          "Arrive 45 minutes before the service you serve.",
+          "Use the Playbook to swap or decline, not a group text."
+        ],
+        "practice": "If you will be late, message your team leader before 8:00 a.m.",
+        "scenario": {
+          "question": "You will be 15 minutes late on a Sunday you are scheduled. What do you do?",
+          "options": [
+            {
+              "text": "Message your team leader through the Playbook before 8:00 a.m.",
+              "best": true,
+              "note": "That gives them time to adjust. Thank you."
+            },
+            {
+              "text": "Text a friend on the team.",
+              "best": false,
+              "note": "Your friend may not see it. Your leader needs to know."
+            },
+            {
+              "text": "Just come in late quietly.",
+              "best": false,
+              "note": "Your team may already be covering for you without knowing why."
+            }
+          ]
+        },
+        "reflect": "What helps you show up rested and ready on a Sunday morning?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "key": "belong",
+      "name": "Belong",
+      "description": "A personal welcome. Who we are, what we believe, why we exist.",
+      "activities": [
+        {
+          "key": "welcome",
+          "kind": "welcome",
+          "title": "A welcome from [your pastor]"
+        },
+        {
+          "key": "who",
+          "kind": "lesson",
+          "title": "Who we are",
+          "document": "who"
+        },
+        {
+          "key": "why",
+          "kind": "lesson",
+          "title": "Why we serve",
+          "document": "why"
+        }
+      ]
+    },
+    {
+      "key": "understand",
+      "name": "Understand",
+      "description": "Why we serve and how we care for people.",
+      "activities": [
+        {
+          "key": "care",
+          "kind": "lesson",
+          "title": "How we care for people",
+          "document": "care"
+        },
+        {
+          "key": "expect",
+          "kind": "lesson",
+          "title": "What to expect when you serve",
+          "document": "expect"
+        }
+      ]
+    }
+  ]
+}

@@ -9,10 +9,18 @@ export type LibraryRow = {
   id: string; title: string; category: string; ministry: string | null; owner: string | null;
   archived: boolean; next_review_on: string | null;
   live_revision: number | null; live_on: string | null; open_status: 'draft' | 'in_review' | null;
+  starter: boolean;   // came from a MissionForm starter template
 };
 
+export type Lesson = {
+  kind: 'lesson'; why?: string; heart?: string; how?: string[]; practice?: string; reflect?: string;
+  scenario?: { question: string; options: { text: string; best: boolean; note: string }[] };
+};
+export type Body = { text?: string; summary?: string } | Lesson;
+export const isLesson = (b: Body): b is Lesson => (b as Lesson)?.kind === 'lesson';
+
 export type Revision = {
-  id: string; revision: number; status: string; origin: string; body: { text?: string; summary?: string };
+  id: string; revision: number; status: string; origin: string; body: Body;
   effective_on: string | null; created_at: string;
   submitted_by_name: string | null; submitted_at: string | null;
   approved_by_name: string | null; approved_at: string | null;
@@ -29,7 +37,8 @@ export async function library(session: Session, churchId: string) {
       `select k.id, k.title, k.category, mi.name as ministry, replace(p.display_name, ' (fictional)', '') as owner,
               k.archived_at is not null as archived, k.next_review_on::text,
               live.revision as live_revision, live.effective_on::text as live_on,
-              (select r.status from knowledge_revisions r where r.record_id = k.id and r.status in ('draft', 'in_review') limit 1) as open_status
+              (select r.status from knowledge_revisions r where r.record_id = k.id and r.status in ('draft', 'in_review') limit 1) as open_status,
+              k.source_key is not null as starter
          from knowledge_records k
          left join ministries mi on mi.id = k.ministry_id
          left join people p on p.id = k.owner_person_id
@@ -51,7 +60,7 @@ export async function record(session: Session, churchId: string, recordId: strin
   return withUser(session, async (q) => {
     const [rec] = await q<LibraryRow & { ministry_id: string | null; review_every: string | null; can_edit: boolean; can_approve: boolean; approvers: string[] }>(
       `select k.id, k.title, k.category, k.ministry_id, mi.name as ministry, replace(p.display_name, ' (fictional)', '') as owner,
-              k.archived_at is not null as archived, k.next_review_on::text, k.review_every::text,
+              k.archived_at is not null as archived, k.next_review_on::text, k.review_every::text, k.source_key is not null as starter,
               has_ministry_role(k.church_id, k.ministry_id, array['church_admin','staff','ministry_leader']) as can_edit,
               is_named_approver(k.church_id, k.category, k.ministry_id) as can_approve,
               (select coalesce(array_agg(replace(p2.display_name, ' (fictional)', '') order by p2.display_name), '{}')
@@ -91,5 +100,31 @@ export async function approvers(session: Session, churchId: string) {
       `select id, replace(display_name, ' (fictional)', '') as name from people where church_id = $1 and archived_at is null and user_id is not null order by display_name`, [churchId]) : [];
     const ministries = is_admin ? await q<{ id: string; name: string }>(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]) : [];
     return { rows, isAdmin: is_admin, people, ministries };
+  });
+}
+
+export type StarterTemplate = {
+  version_id: string; family: string; title: string; description: string; version: number;
+  documents: { key: string; title: string; category: string; scope: string }[];
+  needs_ministry: boolean; adopted_at: string | null; adopted_ministry: string | null;
+};
+
+// MissionForm's master starter templates, and whether this church has adopted each one.
+export async function starterTemplates(session: Session, churchId: string) {
+  return withUser(session, async (q) => {
+    const rows = await q<StarterTemplate>(
+      `select v.id as version_id, t.family, t.title, t.description, v.version,
+              (select coalesce(jsonb_agg(jsonb_build_object('key', d->>'key', 'title', d->>'title', 'category', d->>'category', 'scope', d->>'scope')), '[]')
+                 from jsonb_array_elements(v.definition->'documents') d) as documents,
+              exists (select 1 from jsonb_array_elements(v.definition->'documents') d where d->>'scope' = 'ministry') as needs_ministry,
+              a.adopted_at::text, mi.name as adopted_ministry
+         from templates t join template_versions v on v.template_id = t.id
+         left join template_adoptions a on a.template_version_id = v.id and a.church_id = $1
+         left join ministries mi on mi.id = a.ministry_id
+        where t.church_id is null and v.published_at is not null
+        order by array_position(array['church_wide','first_impressions','next_gen','production'], t.family), v.version`, [churchId]);
+    const [{ can }] = await q<{ can: boolean }>(`select has_role($1, array['church_admin','staff']) as can`, [churchId]);
+    const ministries = await q<{ id: string; name: string }>(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]);
+    return { rows, canAdopt: can, ministries };
   });
 }

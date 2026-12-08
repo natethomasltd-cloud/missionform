@@ -1,0 +1,206 @@
+{
+  "family": "next_gen",
+  "title": "Next Gen",
+  "description": "Kids and student ministry. Safeguarding requirements apply and can’t be turned off.",
+  "requires": [
+    "church_wide"
+  ],
+  "documents": [
+    {
+      "key": "kids_pickup",
+      "scope": "ministry",
+      "category": "safeguarding",
+      "title": "Check-in and safe pickup",
+      "body": {
+        "kind": "lesson",
+        "why": "Parents trust us with what matters most to them. Safe pickup is how we keep that trust every single week.",
+        "heart": "Jesus said “Let the little children come to me.” Keeping them safe is part of welcoming them.",
+        "how": [
+          "Release a child only to an adult with the matching pickup tag.",
+          "No tag: the child stays in the room and you call the Next Gen leader. No exceptions.",
+          "Two approved adults in every room, always."
+        ],
+        "practice": "A grandparent arrives without a tag. You keep the child in the room, smile, and radio Tasha, who verifies with the parent.",
+        "scenario": {
+          "question": "A parent arrives at pickup without the printed tag, clearly frustrated. What do you do?",
+          "options": [
+            {
+              "text": "Keep the child in the room and call the Next Gen leader to verify, warmly and calmly.",
+              "best": true,
+              "note": "Exactly. The rule protects every family, including this one. The leader handles the exception."
+            },
+            {
+              "text": "Release the child, since the child clearly knows the parent.",
+              "best": false,
+              "note": "Never release without a matching tag. Call the leader. This is non-negotiable."
+            },
+            {
+              "text": "Send the parent back to the check-in desk alone.",
+              "best": false,
+              "note": "Stay with them and call the leader so the family is not passed around."
+            }
+          ]
+        },
+        "reflect": "How would you explain the pickup rule to a frustrated parent, kindly?"
+      }
+    },
+    {
+      "key": "kids_room",
+      "scope": "ministry",
+      "category": "safeguarding",
+      "title": "Leading a room with care",
+      "body": {
+        "kind": "lesson",
+        "why": "Kids learn whether church is safe and joyful from the adults in the room.",
+        "heart": "Every child should be known by name and leave knowing God loves them.",
+        "how": [
+          "Learn every name by the end of the hour.",
+          "Get down to eye level.",
+          "Follow the lesson plan, but follow the child first."
+        ],
+        "practice": "A shy five-year-old will not join the circle. You sit nearby, invite once, and let them watch.",
+        "scenario": {
+          "question": "A child is crying for their parent ten minutes in. What do you do?",
+          "options": [
+            {
+              "text": "Comfort them, try a calm activity, and if it continues, page the parent with the check-in system.",
+              "best": true,
+              "note": "Right. Comfort first, then page the parent. Never leave the room with the child alone."
+            },
+            {
+              "text": "Walk the child to find their parent.",
+              "best": false,
+              "note": "Never leave the room alone with a child. Page the parent instead."
+            },
+            {
+              "text": "Let them cry it out.",
+              "best": false,
+              "note": "Comfort first. Paging the parent is fine."
+            }
+          ]
+        },
+        "reflect": "What helped you feel safe as a kid? How could you give that to someone else?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "key": "belong",
+      "name": "Belong",
+      "description": "A personal welcome. Who we are, what we believe, why we exist.",
+      "activities": [
+        {
+          "key": "welcome",
+          "kind": "welcome",
+          "title": "A welcome from [your pastor]"
+        },
+        {
+          "key": "who",
+          "kind": "lesson",
+          "title": "Who we are",
+          "document": "who"
+        },
+        {
+          "key": "why",
+          "kind": "lesson",
+          "title": "Why we serve",
+          "document": "why"
+        }
+      ]
+    },
+    {
+      "key": "understand",
+      "name": "Understand",
+      "description": "Why we serve and how we care for people.",
+      "activities": [
+        {
+          "key": "care",
+          "kind": "lesson",
+          "title": "How we care for people",
+          "document": "care"
+        },
+        {
+          "key": "expect",
+          "kind": "lesson",
+          "title": "What to expect when you serve",
+          "document": "expect"
+        }
+      ]
+    },
+    {
+      "key": "equip",
+      "name": "Equip",
+      "description": "What your role needs: practical how-to and real situations.",
+      "activities": [
+        {
+          "key": "kids_pickup",
+          "kind": "lesson",
+          "title": "Check-in and safe pickup",
+          "document": "kids_pickup"
+        },
+        {
+          "key": "kids_room",
+          "kind": "lesson",
+          "title": "Leading a room with care",
+          "document": "kids_room"
+        }
+      ]
+    },
+    {
+      "key": "experience",
+      "name": "Experience",
+      "description": "Serve alongside a mentor, then reflect together.",
+      "activities": [
+        {
+          "key": "mentor",
+          "kind": "mentor",
+          "title": "Meet your mentor"
+        },
+        {
+          "key": "shadow",
+          "kind": "shadow",
+          "title": "Shadow a Sunday"
+        },
+        {
+          "key": "reflect",
+          "kind": "reflect",
+          "title": "Reflect together"
+        }
+      ]
+    },
+    {
+      "key": "serve",
+      "name": "Serve",
+      "description": "A conversation with your leader, then your first Sunday.",
+      "activities": [
+        {
+          "key": "convo",
+          "kind": "convo",
+          "title": "Conversation with your leader"
+        },
+        {
+          "key": "first",
+          "kind": "first",
+          "title": "Your first Sunday"
+        }
+      ]
+    },
+    {
+      "key": "grow",
+      "name": "Grow",
+      "description": "Encouragement, refreshers and, in time, leading others.",
+      "activities": [
+        {
+          "key": "refresh",
+          "kind": "refresh",
+          "title": "Refresher and encouragement"
+        },
+        {
+          "key": "lead",
+          "kind": "lead",
+          "title": "Interested in leading?"
+        }
+      ]
+    }
+  ]
+}

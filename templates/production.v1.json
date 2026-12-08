@@ -1,0 +1,206 @@
+{
+  "family": "production",
+  "title": "Production",
+  "description": "Audio, video and lighting teams.",
+  "requires": [
+    "church_wide"
+  ],
+  "documents": [
+    {
+      "key": "prod_mic",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "When a microphone fails",
+      "body": {
+        "kind": "lesson",
+        "why": "When a microphone fails during the message, 700 people stop hearing God’s word. A calm, practised response keeps the room with the speaker.",
+        "heart": "Production serves the moment, not the gear. The goal is that nobody remembers the problem.",
+        "how": [
+          "Do not troubleshoot from the stage. Mute the failed channel at the console.",
+          "Signal the stage manager, who hands the backup handheld to the speaker.",
+          "Bring up the backup channel (CH 2), then check the pack at the next break."
+        ],
+        "practice": "[your pastor]’s headset drops at minute 12. Within 15 seconds the stage manager hands him the handheld and you have CH 2 up. Nobody else moves.",
+        "scenario": {
+          "question": "The pastor’s headset cuts out mid-message. What is your first move?",
+          "options": [
+            {
+              "text": "Mute the dead channel, signal the stage manager for the backup handheld, bring up CH 2.",
+              "best": true,
+              "note": "Exactly the our church procedure. Fast, quiet, no one on stage."
+            },
+            {
+              "text": "Walk up and swap the battery pack.",
+              "best": false,
+              "note": "Never troubleshoot on stage during the message. Use the backup."
+            },
+            {
+              "text": "Turn up the room mics until he is audible.",
+              "best": false,
+              "note": "That brings in feedback and noise. Use the backup handheld."
+            }
+          ]
+        },
+        "reflect": "What helps you stay calm when something goes wrong in the booth?"
+      }
+    },
+    {
+      "key": "prod_check",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Line check and the 8:30 routine",
+      "body": {
+        "kind": "lesson",
+        "why": "Most Sunday problems are found at 8:30, not 9:05.",
+        "heart": "Preparation is a way of honouring the people who will be in the room.",
+        "how": [
+          "Batteries: fresh in every pack, every Sunday.",
+          "Line check every input with the band by 8:30.",
+          "Walk the room once during rehearsal and listen."
+        ],
+        "practice": "You find a crackle on the keys DI at 8:25, swap the cable, and note it in the log.",
+        "scenario": {
+          "question": "At 8:28 a guitar input is crackling. What do you do?",
+          "options": [
+            {
+              "text": "Swap the cable now and log it.",
+              "best": true,
+              "note": "Yes. Fix it at 8:28, not at 9:05."
+            },
+            {
+              "text": "Wait and see if it clears up.",
+              "best": false,
+              "note": "It rarely does. Swap it now."
+            },
+            {
+              "text": "Mute the guitar for the whole service.",
+              "best": false,
+              "note": "Only as a last resort, and tell the worship leader."
+            }
+          ]
+        },
+        "reflect": "What is one thing you would add to the 8:30 routine?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "key": "belong",
+      "name": "Belong",
+      "description": "A personal welcome. Who we are, what we believe, why we exist.",
+      "activities": [
+        {
+          "key": "welcome",
+          "kind": "welcome",
+          "title": "A welcome from [your pastor]"
+        },
+        {
+          "key": "who",
+          "kind": "lesson",
+          "title": "Who we are",
+          "document": "who"
+        },
+        {
+          "key": "why",
+          "kind": "lesson",
+          "title": "Why we serve",
+          "document": "why"
+        }
+      ]
+    },
+    {
+      "key": "understand",
+      "name": "Understand",
+      "description": "Why we serve and how we care for people.",
+      "activities": [
+        {
+          "key": "care",
+          "kind": "lesson",
+          "title": "How we care for people",
+          "document": "care"
+        },
+        {
+          "key": "expect",
+          "kind": "lesson",
+          "title": "What to expect when you serve",
+          "document": "expect"
+        }
+      ]
+    },
+    {
+      "key": "equip",
+      "name": "Equip",
+      "description": "What your role needs: practical how-to and real situations.",
+      "activities": [
+        {
+          "key": "prod_mic",
+          "kind": "lesson",
+          "title": "When a microphone fails",
+          "document": "prod_mic"
+        },
+        {
+          "key": "prod_check",
+          "kind": "lesson",
+          "title": "Line check and the 8:30 routine",
+          "document": "prod_check"
+        }
+      ]
+    },
+    {
+      "key": "experience",
+      "name": "Experience",
+      "description": "Serve alongside a mentor, then reflect together.",
+      "activities": [
+        {
+          "key": "mentor",
+          "kind": "mentor",
+          "title": "Meet your mentor"
+        },
+        {
+          "key": "shadow",
+          "kind": "shadow",
+          "title": "Shadow a Sunday"
+        },
+        {
+          "key": "reflect",
+          "kind": "reflect",
+          "title": "Reflect together"
+        }
+      ]
+    },
+    {
+      "key": "serve",
+      "name": "Serve",
+      "description": "A conversation with your leader, then your first Sunday.",
+      "activities": [
+        {
+          "key": "convo",
+          "kind": "convo",
+          "title": "Conversation with your leader"
+        },
+        {
+          "key": "first",
+          "kind": "first",
+          "title": "Your first Sunday"
+        }
+      ]
+    },
+    {
+      "key": "grow",
+      "name": "Grow",
+      "description": "Encouragement, refreshers and, in time, leading others.",
+      "activities": [
+        {
+          "key": "refresh",
+          "kind": "refresh",
+          "title": "Refresher and encouragement"
+        },
+        {
+          "key": "lead",
+          "kind": "lead",
+          "title": "Interested in leading?"
+        }
+      ]
+    }
+  ]
+}
