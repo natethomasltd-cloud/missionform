@@ -6,12 +6,12 @@ import { churchHome, myChurches } from '@/lib/church';
 import { setupData } from '@/lib/setup';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { PalettePicker } from '@/components/palette';
-import { addPerson, addThing, archiveThing, grantRole, launch, revokeRole, saveIdentity, uploadLogo } from './actions';
+import { addPerson, addThing, archiveThing, grantRole, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
 
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
 const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
 
-export default async function Setup({ searchParams }: { searchParams: Promise<{ church?: string; err?: string; ok?: string }> }) {
+export default async function Setup({ searchParams }: { searchParams: Promise<{ church?: string; err?: string; ok?: string; open?: string }> }) {
   const session = await getSession();
   if (!session) redirect('/sign-in');
   const sp = await searchParams;
@@ -25,8 +25,8 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   const open = d.checklist.filter((c) => !c.done);
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
   const cs = hidden('church', church.slug);
-  const Archive = ({ table, id, label }: { table: string; id: string; label: string }) => (
-    <form action={archiveThing}>{cs}{hidden('table', table)}{hidden('id', id)}<button className="btn sm" type="submit" aria-label={`Archive ${label}`}>Archive</button></form>
+  const Remove = ({ table, id, label, open, text = 'Remove' }: { table: string; id: string; label: string; open?: string; text?: string }) => (
+    <form action={archiveThing}>{cs}{hidden('table', table)}{hidden('id', id)}{open && hidden('open', open)}<button className="btn sm" type="submit" aria-label={`Remove ${label}`}>{text}</button></form>
   );
   const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--mf-space-3)', padding: 'var(--mf-space-2) 0', borderTop: '1px solid var(--mf-line)' } as const;
 
@@ -82,41 +82,91 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
 
         <section id="structure" className="card pad" aria-labelledby="sth" style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
           <h3 id="sth">Campuses, ministries, teams and roles</h3>
-          <div className="grid2">
-            <div>
-              <p className="eyebrow">Campuses</p>
-              {d.campuses.map((c) => <div key={c.id} style={row}><span>{c.name}</span><Archive table="campuses" id={c.id} label={c.name} /></div>)}
-              <form action={addThing} className="row" style={{ marginTop: 'var(--mf-space-2)' }}>{cs}{hidden('kind', 'campus')}
-                <input type="text" name="name" placeholder="e.g. North campus" aria-label="New campus" style={{ flex: '1 1 160px', width: 'auto' }} /><button className="btn sm" type="submit">Add</button></form>
-            </div>
-            <div>
-              <p className="eyebrow">Ministries</p>
-              {d.ministries.map((m) => <div key={m.id} style={row}><span>{m.name}{m.safeguarding && <span className="tag t-warn" style={{ marginLeft: 8 }}>Safeguarding</span>}</span><Archive table="ministries" id={m.id} label={m.name} /></div>)}
-              <form action={addThing} className="row" style={{ marginTop: 'var(--mf-space-2)' }}>{cs}{hidden('kind', 'ministry')}
-                <input type="text" name="name" placeholder="e.g. Next Gen" aria-label="New ministry" style={{ flex: '1 1 160px', width: 'auto' }} />
-                <label className="row small" style={{ fontWeight: 500, gap: 6, margin: 0 }}><input type="checkbox" name="safeguarding" /> Works with children</label>
-                <button className="btn sm" type="submit">Add</button></form>
-            </div>
+
+          <div className="struct-block">
+            <p className="eyebrow">Campuses</p>
+            {d.campuses.map((c) => (
+              <div key={c.id} className="struct-row">
+                <form action={updateThing} className="struct-form">{cs}{hidden('table', 'campuses')}{hidden('id', c.id)}
+                  <input type="text" name="name" defaultValue={c.name} aria-label={`Campus name: ${c.name}`} required /><button className="btn sm" type="submit">Save</button></form>
+                <Remove table="campuses" id={c.id} label={c.name} />
+              </div>
+            ))}
+            <form action={addThing} className="struct-form">{cs}{hidden('kind', 'campus')}
+              <input type="text" name="name" placeholder="Add a campus, e.g. North Campus" aria-label="New campus" required /><button className="btn sm" type="submit">Add campus</button></form>
           </div>
-          {d.ministries.map((m) => (
-            <div key={m.id} style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
-              <p><b>{m.name}</b> <span className="small muted">· teams and the roles people serve in</span></p>
-              {d.teams.filter((t) => t.ministry_id === m.id).map((t) => (
-                <div key={t.id} style={{ paddingLeft: 'var(--mf-space-4)' }}>
-                  <div style={row}><span>{t.name}{t.campus ? <span className="small muted"> · {t.campus}</span> : ''}</span><Archive table="teams" id={t.id} label={t.name} /></div>
-                  <div style={{ paddingLeft: 'var(--mf-space-4)' }}>
-                    {d.roles.filter((r) => r.team_id === t.id).map((r) => <div key={r.id} style={row}><span className="small">{r.name}</span><Archive table="serving_roles" id={r.id} label={r.name} /></div>)}
-                    <form action={addThing} className="row" style={{ margin: 'var(--mf-space-2) 0' }}>{cs}{hidden('kind', 'role')}{hidden('parent', t.id)}
-                      <input type="text" name="name" placeholder="e.g. Greeter" aria-label={`New role on ${t.name}`} style={{ flex: '1 1 160px', width: 'auto' }} /><button className="btn sm" type="submit">Add role</button></form>
+
+          <div className="struct-block">
+            <p className="eyebrow">Ministries</p>
+            {d.ministries.map((m) => {
+              const teams = d.teams.filter((t) => t.ministry_id === m.id);
+              const roleCount = d.roles.filter((r) => teams.some((t) => t.id === r.team_id)).length;
+              const expanded = sp.open === m.id || teams.some((t) => t.id === sp.open);
+              return (
+                <details key={m.id} id={`m-${m.id}`} className="struct-item" open={expanded}>
+                  <summary>
+                    <span className="struct-title"><b>{m.name}</b>{m.safeguarding && <span className="tag t-warn">Works with children</span>}</span>
+                    <span className="small muted">{teams.length} {teams.length === 1 ? 'team' : 'teams'} · {roleCount} {roleCount === 1 ? 'role' : 'roles'} · <span className="struct-edit">Edit</span></span>
+                  </summary>
+                  <div className="struct-body">
+                    <form action={updateThing} className="struct-form">{cs}{hidden('table', 'ministries')}{hidden('id', m.id)}{hidden('open', m.id)}
+                      <input type="text" name="name" defaultValue={m.name} aria-label="Ministry name" required />
+                      <label className="struct-check"><input type="checkbox" name="safeguarding" defaultChecked={m.safeguarding} /> Works with children</label>
+                      <button className="btn sm" type="submit">Save</button>
+                    </form>
+
+                    {teams.map((t) => {
+                      const roles = d.roles.filter((r) => r.team_id === t.id);
+                      return (
+                        <details key={t.id} id={`t-${t.id}`} className="struct-item inner" open={sp.open === t.id}>
+                          <summary>
+                            <span className="struct-title"><b>{t.name}</b>{t.campus && <span className="small muted">{t.campus}</span>}</span>
+                            <span className="small muted">{roles.length ? roles.map((r) => r.name).join(', ') : 'No roles yet'} · <span className="struct-edit">Edit team</span></span>
+                          </summary>
+                          <div className="struct-body">
+                            <form action={updateThing} className="struct-form">{cs}{hidden('table', 'teams')}{hidden('id', t.id)}{hidden('open', t.id)}
+                              <input type="text" name="name" defaultValue={t.name} aria-label="Team name" required />
+                              {d.campuses.length > 0 && <select name="campus" aria-label="Campus" defaultValue={d.campuses.find((c) => c.name === t.campus)?.id ?? ''}><option value="">Every campus</option>{d.campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+                              <button className="btn sm" type="submit">Save</button>
+                            </form>
+                            <p className="small" style={{ fontWeight: 700, marginTop: 'var(--mf-space-2)' }}>Roles on {t.name}</p>
+                            {roles.map((r) => (
+                              <div key={r.id} className="struct-row">
+                                <form action={updateThing} className="struct-form">{cs}{hidden('table', 'serving_roles')}{hidden('id', r.id)}{hidden('open', t.id)}
+                                  <input type="text" name="name" defaultValue={r.name} aria-label={`Role name: ${r.name}`} required /><button className="btn sm" type="submit">Save</button></form>
+                                <Remove table="serving_roles" id={r.id} label={r.name} open={t.id} />
+                              </div>
+                            ))}
+                            {!roles.length && <p className="small muted">Add the roles people serve in on this team, like Greeter or Door holder.</p>}
+                            <form action={addThing} className="struct-form">{cs}{hidden('kind', 'role')}{hidden('parent', t.id)}
+                              <input type="text" name="name" placeholder="Add a role, e.g. Greeter" aria-label={`New role on ${t.name}`} required /><button className="btn sm" type="submit">Add role</button></form>
+                            <div className="struct-row" style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)', marginTop: 'var(--mf-space-2)' }}>
+                              <span className="tiny muted">Removing the team keeps everyone’s history. Pathways for its roles stop taking new people.</span>
+                              <Remove table="teams" id={t.id} label={t.name} open={m.id} text="Remove team" />
+                            </div>
+                          </div>
+                        </details>
+                      );
+                    })}
+                    <form action={addThing} className="struct-form">{cs}{hidden('kind', 'team')}{hidden('parent', m.id)}
+                      <input type="text" name="name" placeholder={`Add a team to ${m.name}, e.g. Sunday greeters`} aria-label={`New team in ${m.name}`} required />
+                      {d.campuses.length > 0 && <select name="campus" aria-label="Campus" defaultValue=""><option value="">Every campus</option>{d.campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+                      <button className="btn sm" type="submit">Add team</button>
+                    </form>
+                    <div className="struct-row" style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
+                      <span className="tiny muted">Removing the ministry keeps everyone’s history.</span>
+                      <Remove table="ministries" id={m.id} label={m.name} text="Remove ministry" />
+                    </div>
                   </div>
-                </div>
-              ))}
-              <form action={addThing} className="row" style={{ marginTop: 'var(--mf-space-2)', paddingLeft: 'var(--mf-space-4)' }}>{cs}{hidden('kind', 'team')}{hidden('parent', m.id)}
-                <input type="text" name="name" placeholder="e.g. Sunday greeters" aria-label={`New team in ${m.name}`} style={{ flex: '1 1 160px', width: 'auto' }} />
-                {d.campuses.length > 0 && <select name="campus" aria-label="Campus" defaultValue="" style={{ width: 'auto' }}><option value="">Every campus</option>{d.campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
-                <button className="btn sm" type="submit">Add team</button></form>
-            </div>
-          ))}
+                </details>
+              );
+            })}
+            <form action={addThing} className="struct-form">{cs}{hidden('kind', 'ministry')}
+              <input type="text" name="name" placeholder="Add a ministry, e.g. Next Gen" aria-label="New ministry" required />
+              <label className="struct-check"><input type="checkbox" name="safeguarding" /> Works with children</label>
+              <button className="btn sm" type="submit">Add ministry</button>
+            </form>
+          </div>
         </section>
 
         <section id="people" className="card pad" aria-labelledby="pph" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
