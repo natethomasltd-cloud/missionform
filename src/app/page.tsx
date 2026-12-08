@@ -24,7 +24,7 @@ const COMING: Record<string, [string, string]> = {
   volunteer: ['Your journey, one step at a time', 'The volunteer journey from the Riverbend prototype arrives with MF-016.'],
   mentor: ['The people you walk with', 'Mentor assignments and conversations arrive with MF-017.'],
   leader: ['Where your people are', 'Readiness conversations and the safeguarding gate arrive with MF-017.'],
-  admin: ['Set up your church', 'The implementation center (branding, ministries, teams, people, launch checklist) arrives with MF-018.'],
+  admin: ['Your church', ''],
 };
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ church?: string; view?: string; ministry?: string; err?: string; ok?: string }> }) {
@@ -54,6 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const mentees = view === 'mentor' ? await mentorView(session, church.id) : null;
   const mine = view === 'volunteer' ? await myJourneys(session, church.id) : null;
   const extras = mine ? await volunteerExtras(session, church.id, mine.journeys.map((j) => j.id)) : null;
+  const setupOpen = view === 'admin' ? (await withUser(session, (q) => q<{ n: number }>(`select count(*)::int as n from launch_checklist($1) where not done`, [church.id])))[0].n : null;
   const readers = view === 'admin' ? (await withUser(session, (q) => q<{ r: string[] }>(`select note_readers as r from churches where id = $1`, [church.id])))[0]?.r ?? [] : null;
   const first = me?.display_name.replace(' (fictional)', '').split(' ')[0] ?? 'friend';
 
@@ -119,7 +120,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             ) : (
               <section className={lead || mentees ? '' : 'card pad'}>
                 <h2 className="h">{COMING[view][0]}</h2>
-                {!lead && !mentees && <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>}
+                {view === 'admin' && setupOpen !== null && (
+                  <div className="row" style={{ marginTop: 16, justifyContent: 'space-between' }}>
+                    <span>{church.status === 'live' ? 'Live. Change your name, colours, structure and people in setup.' : setupOpen ? `${setupOpen} ${setupOpen === 1 ? 'thing' : 'things'} before you launch.` : 'Everything is ready to launch.'}</span>
+                    <Link className="btn pri" href={`/setup?church=${church.slug}`}>{church.status === 'live' ? 'Open setup' : 'Set up and launch'}</Link>
+                  </div>
+                )}
+                {!lead && !mentees && view !== 'admin' && <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>}
               </section>
             )}
             {mentees && <MentorView churchSlug={church.slug} mentees={mentees.mentees} />}

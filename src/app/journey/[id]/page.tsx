@@ -8,7 +8,8 @@ import { journeyStep } from '@/lib/journey';
 import { isLesson } from '@/lib/knowledge';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { Practice } from '@/components/practice';
-import { completeStep, saveReflection } from '../actions';
+import { completeStep, requestShadow, saveReflection } from '../actions';
+import { nextSundays, sundayWords } from '@/lib/sundays';
 
 // One step of the volunteer's journey: a lesson in the prototype's seven parts (sLesson), or a step page (sItem).
 // A lesson shows only the church's approved words; starter content waits for the church's approver.
@@ -93,10 +94,28 @@ export default async function StepPage({ params, searchParams }: {
               : <div className="dock"><button className="btn pri go" formAction={completeStep} type="submit">{step.kind === 'lead' ? 'Tell my leader I’m interested' : 'Mark this done'}</button></div>}
           </form>
         )}
+        {step.kind === 'shadow' && step.state !== 'done' && (
+          <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="pick">
+            {j.shadow?.status === 'confirmed' ? (
+              <><h3 id="pick">Shadow: {sundayWords(j.shadow.sunday)}{j.mentor ? ` with ${j.mentor}` : ''}</h3><p className="muted">Arrive 45 minutes early. You’ll watch first, then do it with {j.mentor ?? 'your mentor'} beside you.</p></>
+            ) : (
+              <>
+                <h3 id="pick">Pick a Sunday that works for you</h3>
+                {j.shadow?.status === 'requested' && <p className="notice" style={{ background: 'var(--mf-info-bg)', color: 'var(--mf-info)' }}>You asked for {sundayWords(j.shadow.sunday)}. Waiting for {j.mentor ?? 'your mentor'} to confirm.</p>}
+                {j.shadow?.status === 'declined' && <p className="notice warn">{j.mentor ?? 'Your mentor'} can’t do {sundayWords(j.shadow.sunday)}. Pick another Sunday.</p>}
+                <form action={requestShadow} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+                  {hidden('church', church.slug)}{hidden('enrollment', j.id)}{hidden('step', step.activity_key)}
+                  {nextSundays().map((d) => <button key={d} className="opt" name="sunday" value={d} type="submit" aria-pressed={j.shadow?.sunday === d && j.shadow.status === 'requested'}>{sundayWords(d)}</button>)}
+                </form>
+                <p className="tiny muted">{j.mentor ?? 'Your mentor'} gets your request and confirms it. Your team still schedules the day where it always does.</p>
+              </>
+            )}
+          </section>
+        )}
         {!mine && step.state !== 'done' && (
           <p className="notice" style={{ background: 'var(--mf-info-bg)', color: 'var(--mf-info)' }}>You’ll do this with {withWho}. They’ll mark it done.</p>
         )}
-        {step.state === 'locked' && <p className="empty">This opens once you’ve finished what comes before it. No rush.</p>}
+        {step.state === 'locked' && step.kind !== 'shadow' && <p className="empty">This opens once you’ve finished what comes before it. No rush.</p>}
       </article>
     </ChurchShell>
   );

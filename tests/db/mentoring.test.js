@@ -115,3 +115,19 @@ test('procedure updates reach the people serving, who acknowledge them; leaders 
   const pub = await q.try(`insert into procedure_updates (church_id, ministry_id, title, published_by) values ($1, $2, 'x', $3)`, [CHURCH.riverbend, FI, SAM]);
   assert.equal(pub.ok, false, 'volunteers don’t publish updates');
 }));
+
+test('the volunteer asks for a shadow Sunday; only their mentor or a leader confirms it', () => as('owner', async (q) => {
+  const e = await samOnGreeter(q);
+  const sunday = (await q(`select (current_date + (7 - extract(isodow from current_date))::int + 7)::text as d`))[0].d;   // a Sunday 1-2 weeks out
+  const plan = (status, by) => q.try(`insert into shadow_plans (church_id, enrollment_id, sunday, status, by_person) values ($1, $2, $3, $4, $5)`, [CHURCH.riverbend, e, sunday, status, by]);
+  await asUser(q, U.sam, 'aal1');
+  assert.equal((await q.try(`insert into shadow_plans (church_id, enrollment_id, sunday, status, by_person) values ($1, $2, '2020-01-05', 'requested', $3)`, [CHURCH.riverbend, e, SAM])).ok, false, 'not a Sunday in the past');
+  assert.equal((await plan('requested', SAM)).ok, true);
+  assert.equal((await plan('confirmed', SAM)).ok, false, 'Sam can’t confirm his own');
+  await asUser(q, U.jordan, 'aal1');
+  assert.equal((await q(`select count(*)::int n from shadow_plans where enrollment_id = $1`, [e]))[0].n, 0, 'other volunteers see nothing');
+  await asUser(q, U.maria, 'aal1');
+  assert.equal((await plan('confirmed', PERSON.maria)).ok, true);
+  const [last] = await q(`select status, sunday::text from shadow_plans where enrollment_id = $1 order by at desc limit 1`, [e]);
+  assert.deepEqual(last, { status: 'confirmed', sunday });
+}));

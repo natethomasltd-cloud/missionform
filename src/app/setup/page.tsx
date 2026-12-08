@@ -1,0 +1,157 @@
+export const dynamic = 'force-dynamic';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { getSession, devAuthEnabled } from '@/lib/session';
+import { churchHome, myChurches } from '@/lib/church';
+import { setupData } from '@/lib/setup';
+import { ChurchShell, perspectivesFor } from '@/components/shell';
+import { PalettePicker } from '@/components/palette';
+import { addPerson, addThing, archiveThing, grantRole, launch, revokeRole, saveIdentity, uploadLogo } from './actions';
+
+// The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
+const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
+
+export default async function Setup({ searchParams }: { searchParams: Promise<{ church?: string; err?: string; ok?: string }> }) {
+  const session = await getSession();
+  if (!session) redirect('/sign-in');
+  const sp = await searchParams;
+  const churches = await myChurches(session);
+  const church = churches.find((c) => c.slug === sp.church) ?? churches[0];
+  if (!church) redirect('/');
+  const { me } = await churchHome(session, church.id);
+  const perspectives = perspectivesFor(me?.roles ?? []);
+  if (!perspectives.some((p) => p.key === 'admin')) redirect(`/?church=${church.slug}`);
+  const d = await setupData(session, church.id);
+  const open = d.checklist.filter((c) => !c.done);
+  const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
+  const cs = hidden('church', church.slug);
+  const Archive = ({ table, id, label }: { table: string; id: string; label: string }) => (
+    <form action={archiveThing}>{cs}{hidden('table', table)}{hidden('id', id)}<button className="btn sm" type="submit" aria-label={`Archive ${label}`}>Archive</button></form>
+  );
+  const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--mf-space-3)', padding: 'var(--mf-space-2) 0', borderTop: '1px solid var(--mf-line)' } as const;
+
+  return (
+    <ChurchShell church={church} churches={churches} perspectives={perspectives} active="admin"
+      devNote={devAuthEnabled() ? 'Development build · fictional churches only' : undefined}>
+      <div style={{ display: 'grid', gap: 'var(--mf-space-5)', maxWidth: 980 }}>
+        <Link className="small" href={`/?church=${church.slug}&view=admin`}>← Administrator</Link>
+        <header style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+          <p className="eyebrow">Set up {church.branding.displayName ?? church.name}</p>
+          <h2 className="h">{d.church.status === 'live' ? 'Your church is live' : open.length ? `${open.length} ${open.length === 1 ? 'thing' : 'things'} before you launch` : 'Ready to launch'}</h2>
+        </header>
+        {sp.err && <p className="notice danger" role="alert">{sp.err}</p>}
+        {sp.ok && <p className="notice" role="status" style={{ background: 'var(--mf-success-bg)', color: 'var(--mf-success)' }}>{sp.ok}</p>}
+
+        <section className="card pad" aria-labelledby="check" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+          <h3 id="check">Launch checklist</h3>
+          <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {d.checklist.map((c) => (
+              <li key={c.pos} style={{ ...row, justifyContent: 'flex-start', alignItems: 'start' }}>
+                <span className={`tag ${c.done ? 't-good' : 't-warn'}`} style={{ minWidth: 72, justifyContent: 'center' }}>{c.done ? 'Done' : 'To do'}</span>
+                <span><b>{c.item}</b><br /><span className="small muted">{c.detail}</span></span>
+              </li>
+            ))}
+          </ol>
+          {d.church.status === 'implementing' && (
+            <form action={launch} className="row">{cs}
+              <button className="btn pri" type="submit" disabled={open.length > 0}>Launch {church.branding.displayName ?? church.name}</button>
+              {open.length > 0 && <span className="small muted">Launch opens when every item is done. Approvals are recorded by your named approvers in the knowledge library.</span>}
+            </form>
+          )}
+          <p className="small">Templates, pathways and named approvers live on the <Link href={`/?church=${church.slug}&view=admin`}>Administrator</Link> page.</p>
+        </section>
+
+        <section id="identity" className="card pad" aria-labelledby="idh" style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
+          <h3 id="idh">Name, mission and look</h3>
+          <form action={uploadLogo} className="row" style={{ alignItems: 'end' }}>{cs}
+            <div className="church-mark" style={{ width: 64, height: 64 }} aria-hidden="true">{church.logo ? <img src={church.logo} alt="" /> : (church.branding.displayName ?? church.name).slice(0, 1)}</div>
+            <div><label htmlFor="logo">Logo <span className="muted" style={{ fontWeight: 500 }}>(full colour, PNG, JPG or WebP, under 512 KB)</span></label>
+              <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" required /></div>
+            <button className="btn sm" type="submit">Upload</button>
+          </form>
+          <form action={saveIdentity} style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>{cs}
+            <div className="row">
+              <div style={{ flex: '2 1 240px' }}><label htmlFor="name">Church name</label><input id="name" type="text" name="name" defaultValue={d.church.name.replace(' (fictional)', '')} required /></div>
+              <div style={{ flex: '1 1 160px' }}><label htmlFor="dn">Short name <span className="muted" style={{ fontWeight: 500 }}>(optional)</span></label><input id="dn" type="text" name="displayName" defaultValue={d.church.branding.displayName ?? ''} /></div>
+            </div>
+            <div><label htmlFor="mission">Mission, in one sentence</label><input id="mission" type="text" name="mission" defaultValue={d.church.mission.mission ?? ''} placeholder="Help every person take their next step with Jesus." /></div>
+            <PalettePicker logoUrl={church.logo} primary={(d.church.branding.primary ?? '#FF5C28').toUpperCase()} accent={d.church.branding.accent?.toUpperCase() ?? null} />
+            <button className="btn pri" type="submit" style={{ justifySelf: 'start' }}>Save name, mission and colours</button>
+          </form>
+        </section>
+
+        <section id="structure" className="card pad" aria-labelledby="sth" style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
+          <h3 id="sth">Campuses, ministries, teams and roles</h3>
+          <div className="grid2">
+            <div>
+              <p className="eyebrow">Campuses</p>
+              {d.campuses.map((c) => <div key={c.id} style={row}><span>{c.name}</span><Archive table="campuses" id={c.id} label={c.name} /></div>)}
+              <form action={addThing} className="row" style={{ marginTop: 'var(--mf-space-2)' }}>{cs}{hidden('kind', 'campus')}
+                <input type="text" name="name" placeholder="e.g. North campus" aria-label="New campus" style={{ flex: '1 1 160px', width: 'auto' }} /><button className="btn sm" type="submit">Add</button></form>
+            </div>
+            <div>
+              <p className="eyebrow">Ministries</p>
+              {d.ministries.map((m) => <div key={m.id} style={row}><span>{m.name}{m.safeguarding && <span className="tag t-warn" style={{ marginLeft: 8 }}>Safeguarding</span>}</span><Archive table="ministries" id={m.id} label={m.name} /></div>)}
+              <form action={addThing} className="row" style={{ marginTop: 'var(--mf-space-2)' }}>{cs}{hidden('kind', 'ministry')}
+                <input type="text" name="name" placeholder="e.g. Next Gen" aria-label="New ministry" style={{ flex: '1 1 160px', width: 'auto' }} />
+                <label className="row small" style={{ fontWeight: 500, gap: 6, margin: 0 }}><input type="checkbox" name="safeguarding" /> Works with children</label>
+                <button className="btn sm" type="submit">Add</button></form>
+            </div>
+          </div>
+          {d.ministries.map((m) => (
+            <div key={m.id} style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
+              <p><b>{m.name}</b> <span className="small muted">· teams and the roles people serve in</span></p>
+              {d.teams.filter((t) => t.ministry_id === m.id).map((t) => (
+                <div key={t.id} style={{ paddingLeft: 'var(--mf-space-4)' }}>
+                  <div style={row}><span>{t.name}{t.campus ? <span className="small muted"> · {t.campus}</span> : ''}</span><Archive table="teams" id={t.id} label={t.name} /></div>
+                  <div style={{ paddingLeft: 'var(--mf-space-4)' }}>
+                    {d.roles.filter((r) => r.team_id === t.id).map((r) => <div key={r.id} style={row}><span className="small">{r.name}</span><Archive table="serving_roles" id={r.id} label={r.name} /></div>)}
+                    <form action={addThing} className="row" style={{ margin: 'var(--mf-space-2) 0' }}>{cs}{hidden('kind', 'role')}{hidden('parent', t.id)}
+                      <input type="text" name="name" placeholder="e.g. Greeter" aria-label={`New role on ${t.name}`} style={{ flex: '1 1 160px', width: 'auto' }} /><button className="btn sm" type="submit">Add role</button></form>
+                  </div>
+                </div>
+              ))}
+              <form action={addThing} className="row" style={{ marginTop: 'var(--mf-space-2)', paddingLeft: 'var(--mf-space-4)' }}>{cs}{hidden('kind', 'team')}{hidden('parent', m.id)}
+                <input type="text" name="name" placeholder="e.g. Sunday greeters" aria-label={`New team in ${m.name}`} style={{ flex: '1 1 160px', width: 'auto' }} />
+                {d.campuses.length > 0 && <select name="campus" aria-label="Campus" defaultValue="" style={{ width: 'auto' }}><option value="">Every campus</option>{d.campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
+                <button className="btn sm" type="submit">Add team</button></form>
+            </div>
+          ))}
+        </section>
+
+        <section id="people" className="card pad" aria-labelledby="pph" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+          <h3 id="pph">People and roles</h3>
+          <p className="small muted">Add the people who lead, mentor and serve, and what they do. Sign-in accounts are linked when invitations go out (that needs an email sender).</p>
+          {d.people.map((p) => (
+            <div key={p.id} style={{ ...row, flexWrap: 'wrap' }}>
+              <span style={{ flex: '1 1 200px' }}><b>{p.name}</b>{p.email ? <span className="small muted"> · {p.email}</span> : ''}{!p.linked && <span className="tag t-n" style={{ marginLeft: 8 }}>No sign-in yet</span>}</span>
+              <span className="row" style={{ gap: 6 }}>
+                {p.roles.map((r) => (
+                  <form key={r.id} action={revokeRole} className="row" style={{ gap: 4 }}>{cs}{hidden('membership', r.id)}
+                    <span className="tag t-teal">{ROLE[r.role]}{r.ministry ? ` · ${r.ministry}` : ''}</span>
+                    <button className="btn sm" type="submit" aria-label={`Remove ${ROLE[r.role]} from ${p.name}`} style={{ minHeight: 28, padding: '0 8px' }}>×</button>
+                  </form>
+                ))}
+              </span>
+            </div>
+          ))}
+          <div className="grid2" style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
+            <form action={addPerson} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>{cs}
+              <label htmlFor="pn" style={{ margin: 0 }}>Add a person</label>
+              <input id="pn" type="text" name="name" placeholder="Full name" required />
+              <input type="text" name="email" placeholder="Email (optional)" aria-label="Email" />
+              <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>Add person</button>
+            </form>
+            <form action={grantRole} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>{cs}
+              <label htmlFor="gp" style={{ margin: 0 }}>Give someone a role</label>
+              <select id="gp" name="person" required defaultValue=""><option value="" disabled>Person</option>{d.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+              <select name="role" aria-label="Role" defaultValue="volunteer">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+              <select name="ministry" aria-label="Ministry" defaultValue=""><option value="">Ministry (for leaders and mentors)</option>{d.ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+              <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>Give role</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </ChurchShell>
+  );
+}

@@ -161,7 +161,7 @@ try {
     await client.query(`update people set user_id = null where id = $1`, [pid]);
     await client.query(`update people set user_id = $1 where id = $2`, [id, pid]);
   }
-  const TENANT = ['journey_notes', 'safeguarding_records', 'procedure_updates', 'update_acknowledgments', 'enrollment_responses', 'reflections', 'enrollment_moves', 'template_adoptions', 'knowledge_approvers', 'campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'knowledge_records', 'knowledge_revisions',
+  const TENANT = ['church_logos', 'shadow_plans', 'journey_notes', 'safeguarding_records', 'procedure_updates', 'update_acknowledgments', 'enrollment_responses', 'reflections', 'enrollment_moves', 'template_adoptions', 'knowledge_approvers', 'campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'knowledge_records', 'knowledge_revisions',
     'pathways', 'pathway_versions', 'enrollments', 'activity_events', 'readiness_confirmations', 'integration_connections', 'external_ids', 'sync_runs', 'audit_log'];
 
   await setUser('authenticated', { sub: a, role: 'authenticated', aal: 'aal2' });

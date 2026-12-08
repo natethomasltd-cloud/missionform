@@ -11,13 +11,14 @@ const Branding = z.object({
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
 }).catch({});
 
-export type Church = { id: string; slug: string; name: string; status: string; branding: z.infer<typeof Branding> };
+export type Church = { id: string; slug: string; name: string; status: string; branding: z.infer<typeof Branding>; logo: string | null };   // logo: its URL, versioned so a new upload is never served from cache
 export type Ministry = { id: string; name: string; safeguarding: boolean; teams: number };
 
 // Everything here runs as the signed-in person, so row-level security decides what comes back.
 export async function myChurches(session: Session): Promise<Church[]> {
   const rows = await withUser(session, (q) =>
-    q<Omit<Church, 'branding'> & { branding: unknown }>('select id, slug, name, status, branding from churches order by name'));
+    q<Omit<Church, 'branding'> & { branding: unknown }>(`select c.id, c.slug, c.name, c.status, c.branding,
+       (select '/logo/' || c.slug || '?v=' || (extract(epoch from l.at) * 1000)::bigint from church_logos l where l.church_id = c.id) as logo from churches c order by c.name`));
   return rows.map((r) => ({ ...r, branding: Branding.parse(r.branding) }));
 }
 

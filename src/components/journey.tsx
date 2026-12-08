@@ -3,6 +3,7 @@ import type { Journey } from '@/lib/journey';
 import type { Note } from '@/lib/mentoring';
 import { whereIAm } from '@/lib/journey';
 import { respond } from '@/app/journey/actions';
+import { sundayWords } from '@/lib/sundays';
 
 // The volunteer's phone journey (MF-016), from the prototype (reference/riverbend: sInvite, sHome) in the
 // MF-DES-001 frame (reference/design/volunteer-onboarding-mobile.png). Warm words, clear progress, one next action.
@@ -80,6 +81,8 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false, no
                       : <Link key={s.activity_key} className="jstep" href={stepHref(churchSlug, j.id, s.activity_key)}>
                           <span>{s.title}</span>
                           {s.state === 'done' ? <span className="tag t-good">Done</span>
+                            : s.kind === 'shadow' && j.shadow?.status === 'confirmed' ? <span className="tag t-good">{sundayWords(j.shadow.sunday).replace(/^\w+, /, '')}</span>
+                            : s.kind === 'shadow' ? <span className="tag t-teal">Pick a Sunday</span>
                             : s.recorder === 'mentor' ? <span className="tag t-teal">With {j.mentor ?? 'your mentor'}</span>
                             : s.recorder === 'leader' ? <span className="tag t-teal">With {j.leader ?? 'your leader'}</span>
                             : <span className="tag t-teal">Open</span>}
