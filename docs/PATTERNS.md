@@ -1,0 +1,93 @@
+# Engineering patterns
+
+What building MissionForm has proven, written down so the next product (Vigilem Core, custom builds) starts from working code instead of a blank page. This is a record, not a framework: nothing here is extracted into a shared library. Copy a pattern into a new codebase when that product needs it, and change it to fit.
+
+**Status** — *Proven*: in MissionForm's code with tests that would fail if it broke. *Designed*: decided, not yet built. *Not started*: out of MissionForm's current scope; noted only so it isn't forgotten.
+
+**Portability.** Every proven pattern is plain PostgreSQL plus a Next.js server. Supabase supplies three things: `auth.uid()`, `auth.jwt()` and the sign-in service. `supabase/local/000_supabase_shim.sql` recreates the first two in about 30 lines, and every test in this repo runs against that shim on stock Postgres. So the database patterns move to any managed Postgres (Azure Database for PostgreSQL included) by carrying the shim and setting `request.jwt.claims` per transaction, exactly as `src/lib/db.ts` already does. Only sign-in itself would need replacing.
+
+---
+
+## 1. Multi-tenant organizational architecture — *Proven*
+
+- **One database, tenant key on every row.** Every tenant table has `church_id`. For Vigilem the same column is the department.
+- **Composite foreign keys carry the tenant.** Child rows reference `(church_id, id)`, not just `id`, so a row can't point into another tenant even if the application has a bug, and even for the database owner. Each parent table needs `unique (church_id, id)`.
+- **One login, many organizations.** An auth user is one person; each organization has its own `people` row for them, linked by `user_id`. Fits the firefighter who works for two departments.
+- **Configuration, not forks.** Branding and mission live in the tenant row as validated JSON; colours are applied at runtime (`churchStyle`, `[data-church]` re-derives the colour aliases per tenant).
+- Where: `supabase/migrations/0001_tenancy.sql`, `src/components/shell.tsx`. Tests: `tests/db/isolation.test.js` ("rows cannot point into another church", "one login belongs to several churches").
+
+## 2. Authentication and organizational membership — *Proven locally; not yet against a live Supabase project*
+
+- **Invitation-only.** No public sign-up path exists in the app. Accounts arrive through invitation links (`/auth/confirm`, type `invite`) and set a password.
+- **Membership is a row, not a claim.** `church_memberships` (person, role, optional ministry or campus scope, `revoked_at`). Revoking takes effect on the next query; there is no token to wait out.
+- **Second factor where the power is.** Admin and staff powers count only in a session with `aal = 'aal2'`, checked in the database (`has_role`), not only in pages. Without it they keep member access. Volunteers aren't burdened with it.
+- **Development sign-in that can't ship.** Fictional people, enabled only when `NODE_ENV !== 'production'` and `MF_DEV_AUTH=1`; a production build refuses it (verified with `next start`).
+- Where: `0004_second_factor.sql`, `src/lib/session.ts`, `src/app/actions.ts`, `src/app/account/`. Tests: `integrity.test.js` ("an admin without a second factor…", "a revoked membership loses access").
+
+## 3. Role-based authorization and row-level security — *Proven*
+
+- **The database is the only authorization boundary.** The app queries as the signed-in person (`withUser` sets `role authenticated` and the JWT claims for one transaction). There is no privileged query path in request code, so a forgotten check in a page can't leak data.
+- **Four helper functions carry every policy:** `my_church_ids()`, `my_person_id(church)`, `has_role(church, roles)`, `has_ministry_role(church, ministry, roles)`. All `security definer` with a fixed `search_path`, so policies don't recurse into each other.
+- **Contextual scope.** A role is church-wide (`ministry_id is null`) or scoped to one ministry. A First Impressions leader can't touch Next Gen.
+- **Secrets in a table nobody can read.** `integration_secrets`: RLS forced on, no policies, no grants. Only a server-side job with its own credentials reads it.
+- **Qualify columns inside policy subqueries.** `exists (select 1 from enrollments e where e.id = activity_events.enrollment_id)`. An unqualified `church_id` inside the subquery silently binds to the inner table. This bug was caught in review before it shipped; keep the habit.
+- **Not found and not allowed look the same** (404), so links can't be used to discover what exists.
+- Tests that guard the pattern itself: every public table must have RLS and be listed as tenant or global, or the suite fails; for every tenant table, a copy of another tenant's row is refused with `42501`, and updates and deletes touch nothing.
+
+## 4. Audit logging and information integrity — *Proven*
+
+- **Audit by trigger, not by remembering.** `write_audit()` on every tenant table records table, row, action, actor and tenant. Readable only by admins with a second factor.
+- **Append-only history.** Activity and readiness rows can't be updated or deleted (trigger). New facts are new rows.
+- **Pinned versions.** Published pathway versions are frozen; enrollments point at the version the person started, so editing a pathway never rewrites anyone's history.
+- **Workflows in the database.** Knowledge revisions move `draft → in_review → approved | rejected` (or back to draft) and the trigger refuses anything else. Words change only in a draft. Approval names the signed-in person (`approved_by` must equal them). A newer approval supersedes the old one. Effective dates and review dates are columns, not reminders in someone's head.
+- **One open revision per record** (partial unique index), so two people can't race each other.
+- **What people read is a view.** `current_knowledge` (`security_invoker = true`, so the caller's policies still apply) picks the newest approved revision already in effect.
+- **No score column can exist.** A test fails if any column named like score, rank, rating or percent appears. Product principles can be tested.
+- Where: `0002`, `0005`. Tests: `integrity.test.js`, `knowledge.test.js`.
+
+## 5. Modular product entitlements — *Not started*
+
+MissionForm has no separately sold modules yet, so there is nothing to entitle and nothing has been built. When a product needs it, the shape that fits the patterns above is a tenant-scoped `entitlements` row (organization, module, from, until) checked by a `has_module(org, module)` helper inside the same RLS policies, so an unlicensed module's data is unreachable rather than merely hidden. Build it in the first product that sells modules (likely Vigilem), not here.
+
+## 6. External API integration — *Designed (Planning Center, MF-019 to MF-021)*
+
+- **Authority split written down per field.** The external system owns identity, contact and schedules; we own our records. Never the other way round.
+- **Identity map, never email.** `external_ids` keyed by provider, external organization, type and external ID, unique per local row.
+- **One external organization, one tenant.** `unique (provider, external_org_id)` stops two tenants claiming the same organization.
+- **Tokens apart and encrypted**, key outside the database, read only by the sync job (see 3).
+- **Read-only first.** `sync_runs.direction` is constrained to `read`. Writes need a migration and a founder decision before they're possible at all.
+- **Every run is recorded** with counts and per-request diagnostics (status, rate-limit headers, reasons), so "why didn't it sync?" has an answer.
+- **Verify before building.** Capabilities are marked verified, secondary or to-verify (`PLANNING_CENTER_CAPABILITIES.md` in Studio OS); no screen depends on an unverified one.
+
+## 7. Database migrations and version control — *Proven*
+
+- Numbered SQL files, applied in order by `scripts/db-reset.sh`; never edited once merged to `main` (`0004` and `0005` change behaviour by replacing functions and policies in a new file).
+- **A shim makes Supabase-specific SQL run on stock Postgres**, so CI needs only a Postgres service container.
+- **Fictional seed with fixed IDs**, including a row in every tenant table for the second tenant, so isolation tests always have something to fail on.
+- **The approved prototype is checksummed in CI.** The experience reference can't drift silently.
+
+## 8. Automated testing — *Proven*
+
+- **Policy tests run as real roles.** `as('dana', fn)` opens a transaction as that fictional person (with a chosen `aal`), runs the test, and rolls back. No mocks between the test and the database.
+- **Tests that guard the rules, not just the features:** new table without RLS, unlisted table, score column, cross-tenant write on any table.
+- **End-to-end flows in a real browser** (Playwright with system Chrome) as several people in turn: author, approver, volunteer, other tenant's admin. Run by hand so far; not yet in CI.
+- CI order: prototype checksum → database tests → typecheck → production build.
+
+## 9. Preview, staging and production separation — *Designed; nothing deployed (needs founder approval, F-04)*
+
+- **One Supabase project and one Vercel project per environment, per product.** Development (fictional data, previews), then production. A staging environment is added only when a customer's data exists to protect.
+- **Never share a database across environments or across products.** Preview deployments point at the development database only. MissionForm's production database is MissionForm's alone. Studio OS, Vigilem and custom builds each get their own.
+- **Customer isolation inside a product is row-level security** (one database, many churches, per Directive 001). A customer that contractually needs its own database gets its own production project, same code, no fork.
+- **Migrations deploy from `main` through CI**, never by hand against production (the Studio OS pattern, D-45).
+- **Production refuses development sign-in by construction** (see 2).
+
+## 10. Reusable UI components — *Proven for MissionForm; not shared*
+
+- **The approved prototype's stylesheet is the component system,** ported verbatim (`src/app/riverbend.css`): bar, perspective tabs, card, button, tag, list, table, phone frame. Restyling it needs founder approval.
+- **Tenant colour as CSS variables re-derived on the tenant wrapper,** so derived colours (`--teal-bg`, `--gold`) follow the tenant instead of the page root. A computed-style check in the browser caught the bug the first version had.
+- **Plain-language errors.** Database refusals are translated once (`plain()` in `knowledge/actions.ts`) into sentences a volunteer can act on; codes never reach the screen.
+- Each product line keeps its own design system (fire service vs church), so these components are a reference for structure, not a package to import.
+
+---
+
+*Update this file when a pattern is proven, changed or retired, in the same pull request as the code. Keep entries short and point to the code and the test.*

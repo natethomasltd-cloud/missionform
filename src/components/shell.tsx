@@ -34,6 +34,20 @@ export function churchStyle(c: Church): CSSProperties {
 
 export type Perspective = { key: string; label: string };
 
+// The prototype's perspectives, shown only to people who hold that role here.
+export function perspectivesFor(roles: string[]): Perspective[] {
+  const has = (...r: string[]) => r.some((x) => roles.includes(x));
+  return [
+    { key: 'journey', label: 'The journey' },
+    { key: 'volunteer', label: 'Volunteer' },
+    ...(has('mentor', 'ministry_leader', 'staff', 'church_admin') ? [{ key: 'mentor', label: 'Mentor' }] : []),
+    ...(has('ministry_leader', 'staff', 'church_admin') ? [{ key: 'leader', label: 'Ministry leader' }] : []),
+    ...(has('church_admin') ? [{ key: 'admin', label: 'Administrator' }] : []),
+  ];
+}
+
+
+
 export function ChurchShell({ church, churches, perspectives, active, devNote, children }: {
   church: Church; churches: Church[]; perspectives: Perspective[]; active: string; devNote?: string; children: ReactNode;
 }) {
