@@ -18,7 +18,8 @@ import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const url = process.env.DATABASE_URL;
+// Secrets pasted into a settings page often carry a trailing space or line break; Postgres would read it as part of the database name.
+const url = process.env.DATABASE_URL?.trim();
 if (!url) { console.error('DATABASE_URL is not set'); process.exit(1); }
 if (process.env.MF_ENVIRONMENT !== 'development') { console.error('MF_ENVIRONMENT must be "development". This script loads fictional churches and is not for pilot or production databases.'); process.exit(1); }
 const host = new URL(url).hostname;
