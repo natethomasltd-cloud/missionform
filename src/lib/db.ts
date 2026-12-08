@@ -13,7 +13,7 @@ function ssl(): pg.PoolConfig['ssl'] {
   return ca ? { ca, rejectUnauthorized: true } : undefined;
 }
 const pool = globalForPool.__mfPool ?? new pg.Pool({
-  connectionString: process.env.DATABASE_URL?.replace(/[?&]sslmode=[^&]*/, ''),
+  connectionString: process.env.DATABASE_URL?.trim().replace(/[?&]sslmode=[^&]*/, ''),
   ssl: ssl(),
   max: process.env.VERCEL ? 3 : 10,       // serverless instances each hold a small pool behind Supabase's pooler
   idleTimeoutMillis: 10_000,
