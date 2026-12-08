@@ -3,29 +3,19 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getSession, devAuthEnabled } from '@/lib/session';
 import { churchHome, myChurches } from '@/lib/church';
-import { ChurchShell, MissionFormBar, type Perspective } from '@/components/shell';
+import { ChurchShell, MissionFormBar, perspectivesFor } from '@/components/shell';
+import { KnowledgeLibrary } from '@/components/library';
+import { library } from '@/lib/knowledge';
 
 const ROLE_WORDS: Record<string, string> = {
   church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer',
 };
 
-// The prototype's perspectives, shown only to people who hold that role here.
-function perspectivesFor(roles: string[]): Perspective[] {
-  const has = (...r: string[]) => r.some((x) => roles.includes(x));
-  return [
-    { key: 'journey', label: 'The journey' },
-    { key: 'volunteer', label: 'Volunteer' },
-    ...(has('mentor', 'ministry_leader', 'staff', 'church_admin') ? [{ key: 'mentor', label: 'Mentor' }] : []),
-    ...(has('ministry_leader', 'staff', 'church_admin') ? [{ key: 'leader', label: 'Ministry leader' }] : []),
-    ...(has('church_admin') ? [{ key: 'admin', label: 'Administrator' }] : []),
-  ];
-}
-
 const COMING: Record<string, [string, string]> = {
   volunteer: ['Your journey, one step at a time', 'The volunteer journey from the Riverbend prototype arrives with MF-016.'],
   mentor: ['The people you walk with', 'Mentor assignments and conversations arrive with MF-017.'],
   leader: ['Where your people are', 'Readiness conversations and the safeguarding gate arrive with MF-017.'],
-  admin: ['Set up your church', 'The implementation center arrives with MF-018.'],
+  admin: ['Set up your church', 'The implementation center (branding, ministries, teams, people, launch checklist) arrives with MF-018.'],
 };
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ church?: string; view?: string }> }) {
@@ -46,6 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const roles = me?.roles ?? [];
   const perspectives = perspectivesFor(roles);
   const view = perspectives.some((p) => p.key === sp.view) ? sp.view! : 'journey';
+  const lib = view === 'admin' || view === 'leader' ? await library(session, church.id) : null;
   const first = me?.display_name.replace(' (fictional)', '').split(' ')[0] ?? 'friend';
 
   return (
@@ -87,8 +78,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                 {knowledge.length ? (
                   <div className="list" style={{ marginTop: 8 }}>
                     {knowledge.map((k) => (
-                      <div key={k.title} className="row" style={{ justifyContent: 'space-between' }}>
-                        <b>{k.title}</b><span className="tag t-n">Revision {k.revision}</span>
+                      <div key={k.id} className="row" style={{ justifyContent: 'space-between' }}>
+                        <Link href={`/knowledge/${k.id}?church=${church.slug}`}><b>{k.title}</b></Link><span className="tag t-n">Revision {k.revision}</span>
                       </div>
                     ))}
                   </div>
@@ -97,10 +88,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             </div>
           </>
         ) : (
-          <section className="card pad">
-            <h2 className="h">{COMING[view][0]}</h2>
-            <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>
-          </section>
+          <>
+            <section className="card pad">
+              <h2 className="h">{COMING[view][0]}</h2>
+              <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>
+            </section>
+            {(view === 'admin' || view === 'leader') && lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}
+          </>
         )}
       </div>
     </ChurchShell>

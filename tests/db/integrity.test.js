@@ -37,7 +37,8 @@ test('an approved revision cannot be edited or deleted; approving a new one supe
 
   await q(`insert into knowledge_revisions (church_id, record_id, revision, body, origin) values ($1, $2, 2, '{"summary":"v2"}', 'authored')`,
     [CHURCH.riverbend, ID.welcomeRecord]);
-  const approve = await q.try(`update knowledge_revisions set status = 'approved', approved_by = $1, approved_at = now() where record_id = $2 and revision = 2`,
+  await q(`update knowledge_revisions set status = 'in_review' where record_id = $1 and revision = 2`, [ID.welcomeRecord]);
+  const approve = await q.try(`update knowledge_revisions set status = 'approved', approved_by = $1 where record_id = $2 and revision = 2`,
     [PERSON.ben, ID.welcomeRecord]);
   assert.equal(approve.ok, true, approve.error);
   const states = await q(`select revision, status from knowledge_revisions where record_id = $1 order by revision`, [ID.welcomeRecord]);
@@ -46,7 +47,8 @@ test('an approved revision cannot be edited or deleted; approving a new one supe
 
 test('nobody approves in someone else’s name', () => as('ben', async (q) => {
   await q(`insert into knowledge_revisions (church_id, record_id, revision, body, origin) values ($1, $2, 2, '{}', 'authored')`, [CHURCH.riverbend, ID.welcomeRecord]);
-  const r = await q.try(`update knowledge_revisions set status = 'approved', approved_by = $1, approved_at = now() where record_id = $2 and revision = 2`,
+  await q(`update knowledge_revisions set status = 'in_review' where record_id = $1 and revision = 2`, [ID.welcomeRecord]);
+  const r = await q.try(`update knowledge_revisions set status = 'approved', approved_by = $1 where record_id = $2 and revision = 2`,
     [PERSON.dana, ID.welcomeRecord]);
   assert.equal(r.ok, false);
   assert.match(r.error, /approver must be the signed-in person/);

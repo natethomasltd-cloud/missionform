@@ -31,10 +31,11 @@ export async function churchHome(session: Session, churchId: string) {
       `select mi.id, mi.name, mi.safeguarding, count(t.id)::int as teams
          from ministries mi left join teams t on t.ministry_id = mi.id and t.archived_at is null
         where mi.church_id = $1 and mi.archived_at is null group by mi.id order by mi.name`, [churchId]);
-    const knowledge = await q<{ title: string; category: string; revision: number }>(
-      `select k.title, k.category, r.revision from knowledge_records k
-         join knowledge_revisions r on r.record_id = k.id and r.status = 'approved'
-        where k.church_id = $1 and k.archived_at is null order by k.title`, [churchId]);
+    // Only what is approved and already in effect: the same view volunteers read from.
+    const knowledge = await q<{ id: string; title: string; category: string; revision: number }>(
+      `select k.id, k.title, k.category, c.revision from current_knowledge c
+         join knowledge_records k on k.id = c.record_id
+        where c.church_id = $1 order by k.title`, [churchId]);
     const [{ needs }] = await q<{ needs: boolean }>('select needs_second_factor() as needs');
     return { me, ministries, knowledge, needsSecondFactor: needs };
   });
