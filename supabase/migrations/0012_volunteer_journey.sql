@@ -10,7 +10,7 @@ create table enrollment_responses (
   enrollment_id uuid not null,
   response text not null check (response in ('accepted', 'declined', 'stepped_back')),
   responded_by uuid not null,
-  at timestamptz not null default now(),
+  at timestamptz not null default clock_timestamp(),   -- the moment, not the transaction: two answers in one transaction keep their order
   unique (church_id, id),
   foreign key (church_id) references churches on delete cascade,
   foreign key (church_id, enrollment_id) references enrollments (church_id, id),
@@ -47,7 +47,7 @@ create table reflections (
   activity_key text not null check (activity_key ~ '^[a-z0-9_]{1,60}$'),
   body text not null check (length(trim(body)) between 1 and 4000),
   written_by uuid not null,
-  at timestamptz not null default now(),
+  at timestamptz not null default clock_timestamp(),
   unique (church_id, id),
   foreign key (church_id) references churches on delete cascade,
   foreign key (church_id, enrollment_id) references enrollments (church_id, id),
@@ -65,6 +65,9 @@ create policy self_insert on reflections for insert to authenticated
 grant select, insert on reflections to authenticated;
 create trigger reflections_audit after insert or update or delete on reflections for each row execute function write_audit();
 create trigger reflections_immutable before update or delete on reflections for each row execute function forbid_change();
+
+-- Moves are read newest-first too; give them the same clock (0011 used the transaction time).
+alter table enrollment_moves alter column moved_at set default clock_timestamp();
 
 -- ── Recording a step needs an accepted invitation ───────────────────────────
 -- A person who hasn't said yes (or has stepped back) can't move forward on that pathway. Leaders and imports can.
