@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { withUser } from '@/lib/db';
 import { requireSession } from '@/lib/session';
+import { plainKnowledgeError } from '@/lib/knowledge-errors';
 
 // Server actions only describe what the person asked for. Whether they may do it is decided by row-level
 // security and the workflow trigger in the database; a refusal comes back as an error and is shown plainly.
@@ -13,19 +14,9 @@ const Slug = z.string().regex(/^[a-z0-9-]{3,40}$/);
 const where = (slug: string, record?: string) => (record ? `/knowledge/${record}?church=${slug}` : `/?church=${slug}&view=admin`);
 const back = (path: string, err: string): never => redirect(`${path}${path.includes('?') ? '&' : '?'}err=${encodeURIComponent(err)}`);
 
-// Turn a database refusal into words a church volunteer can act on.
-function plain(e: unknown): string {
-  const m = e instanceof Error ? e.message : String(e);
-  if (/row-level security|permission denied/.test(m)) return 'You don’t have permission to do that here.';
-  if (/one_open_revision|duplicate key/.test(m)) return 'This document already has a draft or a revision in review. Finish that one first.';
-  if (/only a draft can be edited|immutable/.test(m)) return 'Only a draft can be changed. Withdraw it from review first.';
-  if (/can't go from/.test(m)) return 'That step isn’t possible from where this revision is now.';
-  return 'That didn’t save. Try again, and if it keeps happening, tell your church admin.';
-}
-
 async function run(path: string, fn: Parameters<typeof withUser>[1]) {
   const session = await requireSession();
-  try { await withUser(session, fn); } catch (e) { back(path, plain(e)); }
+  try { await withUser(session, fn); } catch (e) { back(path, plainKnowledgeError(e)); }
 }
 
 export async function createRecord(form: FormData) {
