@@ -1,0 +1,395 @@
+{
+  "family": "discipleship_connections",
+  "name": "connections_guest_followup",
+  "title": "Connections: Guest Follow-up",
+  "description": "People who follow up with guests and help them find a next step: discipleship, listening, safeguarding limits, first contact, next steps and privacy.",
+  "requires": [
+    "church_wide"
+  ],
+  "documents": [
+    {
+      "key": "dc_heart",
+      "scope": "ministry",
+      "category": "belief",
+      "title": "Making disciples, not running programs",
+      "body": {
+        "kind": "lesson",
+        "why": "Groups and follow-up can turn into logistics: rosters, sign-ups, reminders. The point is people becoming more like Jesus, together.",
+        "heart": "Jesus made disciples by sharing life with them: meals, questions, failures, prayer. We do the same, a few people at a time. [Your church’s short statement on discipleship, in your own words.]",
+        "how": [
+          "Pray for the people you’re walking with by name, every week.",
+          "Point people to Jesus and to Scripture, not to yourself. You don’t have to have every answer.",
+          "Measure faithfulness, not attendance: did you show up, listen, pray and follow up?",
+          "Connect people to each other, not only to you. A disciple needs a church, not just a leader."
+        ],
+        "practice": "A group leader notices one member has been quiet for two weeks. She texts him on Tuesday, not to ask why he missed, but to say she’s praying for him and to ask how his week is going.",
+        "scenario": {
+          "question": "Your group has shrunk from ten to five over the term. What does that tell you?",
+          "options": [
+            {
+              "text": "Ask the five how they’re doing and reach out personally to the five who stopped coming.",
+              "best": true,
+              "note": "People, not numbers. Some will come back; all will know they were missed."
+            },
+            {
+              "text": "The group is failing; ask to close it.",
+              "best": false,
+              "note": "Five people growing together is a real group. Talk to your coach before deciding anything."
+            },
+            {
+              "text": "Change the curriculum to something more exciting.",
+              "best": false,
+              "note": "Maybe later. First find out what happened from the people themselves."
+            }
+          ]
+        },
+        "reflect": "Who discipled you? What did they actually do that helped?"
+      }
+    },
+    {
+      "key": "dc_listening",
+      "scope": "ministry",
+      "category": "culture",
+      "title": "Listening well",
+      "body": {
+        "kind": "lesson",
+        "why": "Most people don’t need a fix. They need someone to understand them first. Being heard is often where trust starts.",
+        "heart": "We are quick to listen and slow to speak. We take people’s stories seriously, even when they’re messy.",
+        "how": [
+          "Ask open questions: ‘What’s that been like for you?’ rather than ‘Are you okay?’",
+          "Let silence sit for a few seconds. People often say the real thing after a pause.",
+          "Reflect back what you heard before you respond: ‘So it sounds like work has been crushing you.’",
+          "Ask before you advise: ‘Would it help if I shared what helped me?’",
+          "Offer to pray, right then if they’d like."
+        ],
+        "practice": "Over coffee, a guest says she’s ‘trying church again’. Instead of explaining the church’s programs, the host asks what made her step away, and listens for ten minutes.",
+        "scenario": {
+          "question": "Someone in your group shares that their marriage is struggling. The group goes quiet. What do you do?",
+          "options": [
+            {
+              "text": "Thank them for trusting the group, offer to pray for them now, and check in with them privately this week.",
+              "best": true,
+              "note": "Honour the risk they took, care for them, and continue in private."
+            },
+            {
+              "text": "Quickly share a Bible verse about marriage and move on.",
+              "best": false,
+              "note": "A verse may help later. Right now they need to be heard."
+            },
+            {
+              "text": "Invite the group to give advice.",
+              "best": false,
+              "note": "Group advice can overwhelm. Care privately, and involve a pastor if it’s serious."
+            }
+          ]
+        },
+        "reflect": "When did someone listen to you well? What did they do?"
+      }
+    },
+    {
+      "key": "dc_care_limits",
+      "scope": "ministry",
+      "category": "safeguarding",
+      "title": "When someone needs more than you can give",
+      "body": {
+        "kind": "lesson",
+        "why": "Leaders hear hard things: abuse, crisis, addiction, someone who isn’t safe. Knowing what to do protects them and you.",
+        "heart": "We care for people by getting them the right help, not by carrying everything alone. Some things can’t stay between two people.",
+        "how": [
+          "You can keep most things confidential, but never promise to keep a secret. Say early: ‘I’ll keep this private unless someone’s safety is at risk.’",
+          "If anyone is in immediate danger, call 911 first.",
+          "If someone talks about harming themselves or someone else, stay with them, and call [your pastor or care lead] right away at [number].",
+          "If you learn a child or vulnerable adult may be being harmed, tell [your safeguarding lead] the same day. Don’t investigate it yourself. [Your state’s reporting duties.]",
+          "Write down what was said, in their words, with the date and time, and give it only to [your safeguarding lead].",
+          "Refer, don’t counsel: [your church’s list of counselors, recovery groups and care resources]."
+        ],
+        "practice": "After group, a member says he’s been drinking every day and his wife is scared. The leader listens, prays with him, tells him he’d like to bring in the care pastor, and calls the pastor that night with his permission.",
+        "scenario": {
+          "question": "A group member asks you to promise you won’t tell anyone what she’s about to say. What do you say?",
+          "options": [
+            {
+              "text": "‘I’ll keep it private unless someone’s safety is at risk. Then I’d need to get help.’",
+              "best": true,
+              "note": "Honest from the start. She can choose what to share."
+            },
+            {
+              "text": "‘Of course, I promise.’",
+              "best": false,
+              "note": "You may not be able to keep that promise. Don’t make it."
+            },
+            {
+              "text": "‘Then you’d better not tell me.’",
+              "best": false,
+              "note": "That closes the door. Be honest about your limits and keep listening."
+            }
+          ]
+        },
+        "reflect": "Who would you call tonight if someone in your group told you something serious? Do you have their number?"
+      }
+    },
+    {
+      "key": "dc_first_contact",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Following up with a new guest",
+      "body": {
+        "kind": "lesson",
+        "why": "Most guests decide whether to come back within a week. A personal, low-pressure follow-up says ‘you were noticed, and you’re welcome’.",
+        "heart": "We follow up because people matter, not to win them. No pressure, no sales pitch.",
+        "how": [
+          "Contact each new guest within [48 hours] of their visit, using what they told us on [your connect card or form].",
+          "Use their name, thank them for coming, and ask one open question: ‘How was your first Sunday?’",
+          "Answer questions plainly. If you don’t know, say so and find out.",
+          "Record the contact in [your people app, e.g. Planning Center People workflows] so no one gets contacted three times or not at all.",
+          "If they ask not to be contacted, record it and stop."
+        ],
+        "practice": "Monday afternoon, a connections volunteer sends a short text: ‘Thanks for joining us Sunday! I’m on the welcome team. Any questions about the church or kids’ ministry? Happy to help.’",
+        "scenario": {
+          "question": "A guest replies, ‘Thanks, we’re just looking around.’ What do you do?",
+          "options": [
+            {
+              "text": "Thank them, tell them they’re welcome any time, and record it. No more messages unless they reply.",
+              "best": true,
+              "note": "Respect their pace. The door stays open."
+            },
+            {
+              "text": "Send more information about groups and serving.",
+              "best": false,
+              "note": "They told you where they are. Don’t push."
+            },
+            {
+              "text": "Ask what they didn’t like.",
+              "best": false,
+              "note": "That puts them on the spot. Leave it open."
+            }
+          ]
+        },
+        "reflect": "How did you feel the last time a business followed up with you? How should this feel different?"
+      }
+    },
+    {
+      "key": "dc_next_steps",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Helping someone take a next step",
+      "body": {
+        "kind": "lesson",
+        "why": "People who connect to a group or a team are far more likely to stay and grow. Our job is to make the next step clear and small.",
+        "heart": "Everyone is welcome to belong before they believe. We help people take one honest step at a time.",
+        "how": [
+          "Know the next steps your church offers: [e.g. a newcomer’s lunch, groups, serving, baptism, membership class], with dates and how to sign up.",
+          "Ask what they’re looking for: friends, kids’ ministry, a way to serve, answers about faith.",
+          "Suggest one step that fits, not a list of everything.",
+          "Introduce them personally to the leader of that step: a warm hand-off, not just a link.",
+          "Check back in [two weeks] to see whether they made it."
+        ],
+        "practice": "A couple says they’d like to meet people their age. The volunteer suggests one group nearby, and texts the group leader an introduction with their permission.",
+        "scenario": {
+          "question": "A guest asks how to get baptized. You aren’t sure of the process. What do you say?",
+          "options": [
+            {
+              "text": "‘That’s wonderful. I’ll find out exactly how it works here and get back to you by [day].’",
+              "best": true,
+              "note": "Celebrate, don’t guess, and follow through."
+            },
+            {
+              "text": "Tell them what your last church did.",
+              "best": false,
+              "note": "Every church does it differently. Find out how it works here."
+            },
+            {
+              "text": "Tell them to look on the website.",
+              "best": false,
+              "note": "A big step deserves a personal answer."
+            }
+          ]
+        },
+        "reflect": "What next step made the biggest difference for you when you were new?"
+      }
+    },
+    {
+      "key": "dc_privacy",
+      "scope": "ministry",
+      "category": "operational",
+      "title": "Their information is a trust",
+      "body": {
+        "kind": "lesson",
+        "why": "Guests share phone numbers, addresses, family details and sometimes prayer needs. Handling that carefully is part of being trustworthy.",
+        "heart": "People trust us with their stories. We protect them as carefully as we would want ours protected.",
+        "how": [
+          "Use people’s information only for the reason they gave it to us.",
+          "Keep notes in [your people app], not in personal phones, spreadsheets or group chats.",
+          "Share prayer needs only with the person’s permission, and only as much as they agreed.",
+          "Never add someone to a list, chat or newsletter without asking first.",
+          "If you leave the team, delete any contact details you kept and tell [your connections lead]."
+        ],
+        "practice": "A guest asks for prayer about a job loss. The volunteer asks, ‘Is it okay if I share that with our prayer team, first name only?’ and records her answer.",
+        "scenario": {
+          "question": "A friend on another team asks for a new guest’s number so they can invite them to their small group. What do you do?",
+          "options": [
+            {
+              "text": "Offer to ask the guest first, or pass your friend’s details to the guest instead.",
+              "best": true,
+              "note": "The guest decides who gets their number."
+            },
+            {
+              "text": "Give it. It’s for a good reason.",
+              "best": false,
+              "note": "Good reasons still need permission."
+            },
+            {
+              "text": "Say no and leave it there.",
+              "best": false,
+              "note": "Help the connection happen another way, with the guest’s say."
+            }
+          ]
+        },
+        "reflect": "What would make you trust a church with your family’s details?"
+      }
+    }
+  ],
+  "stages": [
+    {
+      "key": "belong",
+      "name": "Belong",
+      "description": "A personal welcome. Who we are, what we believe, why we exist.",
+      "activities": [
+        {
+          "key": "welcome",
+          "kind": "welcome",
+          "title": "A welcome from [your pastor]"
+        },
+        {
+          "key": "who",
+          "kind": "lesson",
+          "title": "Who we are",
+          "document": "who"
+        },
+        {
+          "key": "why",
+          "kind": "lesson",
+          "title": "Why we serve",
+          "document": "why"
+        }
+      ]
+    },
+    {
+      "key": "understand",
+      "name": "Understand",
+      "description": "Why we serve and how we care for people.",
+      "activities": [
+        {
+          "key": "care",
+          "kind": "lesson",
+          "title": "How we care for people",
+          "document": "care"
+        },
+        {
+          "key": "expect",
+          "kind": "lesson",
+          "title": "What to expect when you serve",
+          "document": "expect"
+        }
+      ]
+    },
+    {
+      "key": "equip",
+      "name": "Equip",
+      "description": "What your role needs: practical how-to and real situations.",
+      "activities": [
+        {
+          "key": "dc_heart",
+          "kind": "lesson",
+          "title": "Making disciples, not running programs",
+          "document": "dc_heart"
+        },
+        {
+          "key": "dc_listening",
+          "kind": "lesson",
+          "title": "Listening well",
+          "document": "dc_listening"
+        },
+        {
+          "key": "dc_care_limits",
+          "kind": "lesson",
+          "title": "When someone needs more than you can give",
+          "document": "dc_care_limits"
+        },
+        {
+          "key": "dc_first_contact",
+          "kind": "lesson",
+          "title": "Following up with a new guest",
+          "document": "dc_first_contact"
+        },
+        {
+          "key": "dc_next_steps",
+          "kind": "lesson",
+          "title": "Helping someone take a next step",
+          "document": "dc_next_steps"
+        },
+        {
+          "key": "dc_privacy",
+          "kind": "lesson",
+          "title": "Their information is a trust",
+          "document": "dc_privacy"
+        }
+      ]
+    },
+    {
+      "key": "experience",
+      "name": "Experience",
+      "description": "Serve alongside a mentor, then reflect together.",
+      "activities": [
+        {
+          "key": "mentor",
+          "kind": "mentor",
+          "title": "Meet your mentor"
+        },
+        {
+          "key": "shadow",
+          "kind": "shadow",
+          "title": "Shadow a Sunday"
+        },
+        {
+          "key": "reflect",
+          "kind": "reflect",
+          "title": "Reflect together"
+        }
+      ]
+    },
+    {
+      "key": "serve",
+      "name": "Serve",
+      "description": "A conversation with your leader, then your first Sunday.",
+      "activities": [
+        {
+          "key": "convo",
+          "kind": "convo",
+          "title": "Conversation with your leader"
+        },
+        {
+          "key": "first",
+          "kind": "first",
+          "title": "Your first Sunday"
+        }
+      ]
+    },
+    {
+      "key": "grow",
+      "name": "Grow",
+      "description": "Encouragement, refreshers and, in time, leading others.",
+      "activities": [
+        {
+          "key": "refresh",
+          "kind": "refresh",
+          "title": "Refresher and encouragement"
+        },
+        {
+          "key": "lead",
+          "kind": "lead",
+          "title": "Interested in leading?"
+        }
+      ]
+    }
+  ]
+}
