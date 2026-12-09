@@ -85,6 +85,7 @@ jobs:
     env:
       MF_ENVIRONMENT: development
       DATABASE_URL: ${{ secrets.MF_DEV_DATABASE_URL }}
+      MF_APP_DB_PASSWORD: ${{ secrets.MF_APP_DB_PASSWORD }}
       DATABASE_CA_CERT: ${{ secrets.SUPABASE_CA_CERT }}
       LINK_EMAIL: ${{ inputs.link_email }}
       LINK_AS: ${{ inputs.link_as }}

@@ -22,6 +22,6 @@ export default defineConfig({
     port,
     timeout: 180_000,
     reuseExistingServer: false,
-    env: { MF_DEV_AUTH: '1', DATABASE_URL: process.env.E2E_DATABASE_URL ?? 'postgresql://studio:studio@localhost:5432/missionform_dev', SESSION_SECRET: process.env.SESSION_SECRET ?? 'e2e-only-not-a-secret-0123456789abcdef' },
+    env: { MF_DEV_AUTH: '1', DATABASE_URL: process.env.E2E_DATABASE_URL ?? 'postgresql://mf_app:mf_app@localhost:5432/missionform_dev', SESSION_SECRET: process.env.SESSION_SECRET ?? 'e2e-only-not-a-secret-0123456789abcdef' },
   },
 });

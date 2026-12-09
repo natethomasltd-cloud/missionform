@@ -81,6 +81,14 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 
 **Every check a person would do by hand is a CI step.** Database rules (`npm run test:db`), design rules (`npm run check:ui`), dependency audit, end-to-end flows with an accessibility scan and screenshots (`npm run test:e2e`), and restore (`scripts/restore-rehearsal.sh`).
 
+**Least-privileged request login** (0024, MF-D-35). Requests reach the database through a login that owns nothing and holds nothing (`mf_app`); it can only SET ROLE to the request role, where row-level security applies. Losing the SET ROLE (RESET ROLE, a pooling bug) leaves a session that can do nothing, never one with owner rights. The app checks its own login at start and production refuses a privileged one. Migrations and system work use a separate owner login held only by CI.
+
+**Privileges are a manifest, not provider defaults** (0024). Hosted providers grant broadly by default; column-level limits mean nothing next to a table-level grant. Revoke everything, grant exactly the intended set, turn default privileges off (globally for function EXECUTE, since per-schema defaults can only add), make the local shim reproduce the provider's defaults so tests see what production sees, and assert the result in tests and at every deploy.
+
+**System work is recognised by the connection, not by a missing user** (0024). "No signed-in user" is not "MissionForm": a trigger on every church table refuses writes that are neither system work (`is_system()`: no SET ROLE in effect, not the app's login) nor signed in.
+
+**Retention before erasure** (0024). Deleting a tenant waits out a retention period after termination, can only be done by MissionForm's own connection, and leaves a permanent, personal-data-free record of what was erased and when.
+
 ## 7. Database migrations and version control — *Proven*
 
 - Numbered SQL files, applied in order by `scripts/db-reset.sh`; never edited once merged to `main` (`0004` and `0005` change behaviour by replacing functions and policies in a new file).
