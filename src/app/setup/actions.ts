@@ -140,3 +140,11 @@ export async function revokeRole(form: FormData) {
 export async function launch(form: FormData) {
   await act(form, (q, c) => q(`select launch_church($1)`, [c]), 'Launched. Your volunteers can start.');
 }
+
+// Disconnecting stops MissionForm using the church's Planning Center connection (MF-019). The row stays, marked
+// revoked, so the history of who connected and when isn't lost. Revoking the token at Planning Center is the
+// sync job's work, since only it can read the tokens.
+export async function disconnectPlanningCenter(form: FormData) {
+  await act(form, (q, c) => q(`update integration_connections set status = 'revoked', revoked_at = now()
+    where church_id = $1 and provider = 'planning_center' and status <> 'revoked'`, [c]), 'Planning Center disconnected. You can connect again at any time.', '#pco');
+}
