@@ -22,4 +22,5 @@ These are decided and tested before any real church's data exists:
 - **Recovery targets:** how much data the pilot church could lose (RPO) and how long it could be without MissionForm (RTO). Proposed starting point, to confirm with the founder: RPO 24 hours or less, RTO one working day.
 - **A restore test against the pilot database's own backup,** into a separate project, using `scripts/restore-rehearsal.sh` to compare, recorded as MF-024 evidence. Repeat it quarterly and after any major migration.
 - **Who does what** if the pilot database is lost or corrupted, including telling the church, in plain words, what happened and what was restored.
+- **Termination and erasure** (0024): a terminated church's records, audit history included, are kept for 30 days before they can be erased; only MissionForm's own connection can erase, and `church_erasures` keeps a permanent record (no personal data) of each erasure.
 - **A church's own export** (MF-035), so a church never depends on MissionForm alone for its records.

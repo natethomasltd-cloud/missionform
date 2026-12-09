@@ -15,7 +15,8 @@ MissionForm is a multi-church platform: **Ministry Knowledge** (a church's appro
 
 - **The database is the security boundary.** Every table has row-level security. Every tenant table carries `church_id`, and foreign keys include it. Every new table goes into `tests/db/isolation.test.js` (the first test fails until you do).
 - **Never edit an applied migration.** Add a new numbered file in `supabase/migrations/`. Until the first pilot database exists, "applied" means merged to `main`.
-- **Query as the signed-in person.** Use `withUser()` from `src/lib/db.ts`. There is no privileged query path in request code.
+- **Query as the signed-in person.** Use `withUser()` from `src/lib/db.ts`. There is no privileged query path in request code. The app logs in as `mf_app` (0024), never the owner or a superuser.
+- **Least privilege.** Every new table and function starts with no privileges (Supabase's defaults are revoked). Grant exactly what signed-in people need in the same migration; never grant to `anon` or `public`; prefer column-level `update (...)` over table-wide update; never grant delete. `tests/db/privileges.test.js` and the deploy checks fail otherwise.
 - **History never moves.** Approved knowledge revisions, published pathway versions, activity events and readiness confirmations are immutable. New facts are new rows.
 - **No scores.** Nothing measures or ranks spiritual maturity, people or volunteers. Readiness is a person's decision, recorded with their name and date.
 - **Starter content is not approved content.** Theological, operational, safeguarding and emergency content needs a named church approver before volunteers see it. AI output is always a draft.

@@ -65,6 +65,8 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 - **Identity map, never email.** `external_ids` keyed by provider, external organization, type and external ID, unique per local row.
 - **One external organization, one tenant.** `unique (provider, external_org_id)` stops two tenants claiming the same organization.
 - **Tokens apart and encrypted**, key outside the database, read only by the sync job (see 3).
+- **Connecting is OAuth with PKCE, written by one function** (0025). `/api/auth/pco/connect` sends a church admin to Planning Center with a random state and PKCE verifier in a signed, ten-minute, path-scoped cookie; `/api/auth/pco/callback` checks the state, the same signed-in person and the age, exchanges the code, reads the organization from `/oauth/userinfo`, and encrypts the tokens (AES-256-GCM, `MF_TOKEN_KEY`, versioned) before they reach the database. The request still runs as the admin: `connect_planning_center()` is the only writer of `integration_secrets` from a request, checks `has_role(church_admin)` (second factor included), keeps one organization to one church, and refuses to switch organizations without a disconnect. Scopes are `openid people`; `services` comes with MF-021.
+- **People are linked by Planning Center person ID, never by name or email.** The same person can be named differently in each system (in the development organization, Dana here is Daniel Reyes there); `external_ids` is the only link.
 - **Read-only first.** `sync_runs.direction` is constrained to `read`. Writes need a migration and a founder decision before they're possible at all.
 - **Writes are guarded moves, not commands** (MF-D-36, workflow cards only, not built yet). Store the external record's ID and the state we expect it in; re-read before every write and act only if it still matches; read back after. A mismatch is recorded as drift for an admin, never retried blindly. Creates check for an existing record first, because the API has no idempotency key. `docs/PLANNING_CENTER_WORKFLOWS.md` has the design.
 - **Every run is recorded** with counts and per-request diagnostics (status, rate-limit headers, reasons), so "why didn't it sync?" has an answer.
@@ -81,6 +83,14 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 **Fail closed on configuration** (0023). A missing security setting stops the app, as with a hosted database without its CA certificate; it never falls back to something weaker.
 
 **Every check a person would do by hand is a CI step.** Database rules (`npm run test:db`), design rules (`npm run check:ui`), dependency audit, end-to-end flows with an accessibility scan and screenshots (`npm run test:e2e`), and restore (`scripts/restore-rehearsal.sh`).
+
+**Least-privileged request login** (0024, MF-D-35). Requests reach the database through a login that owns nothing and holds nothing (`mf_app`); it can only SET ROLE to the request role, where row-level security applies. Losing the SET ROLE (RESET ROLE, a pooling bug) leaves a session that can do nothing, never one with owner rights. The app checks its own login at start and production refuses a privileged one. Migrations and system work use a separate owner login held only by CI.
+
+**Privileges are a manifest, not provider defaults** (0024). Hosted providers grant broadly by default; column-level limits mean nothing next to a table-level grant. Revoke everything, grant exactly the intended set, turn default privileges off (globally for function EXECUTE, since per-schema defaults can only add), make the local shim reproduce the provider's defaults so tests see what production sees, and assert the result in tests and at every deploy.
+
+**System work is recognised by the connection, not by a missing user** (0024). "No signed-in user" is not "MissionForm": a trigger on every church table refuses writes that are neither system work (`is_system()`: no SET ROLE in effect, not the app's login) nor signed in.
+
+**Retention before erasure** (0024). Deleting a tenant waits out a retention period after termination, can only be done by MissionForm's own connection, and leaves a permanent, personal-data-free record of what was erased and when.
 
 ## 7. Database migrations and version control — *Proven*
 

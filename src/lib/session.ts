@@ -19,6 +19,21 @@ function secret() {
 }
 const sign = (payload: string) => createHmac('sha256', secret()).update(payload).digest('base64url');
 
+// A short-lived value the browser carries but can't forge or read meaning into (used for the Planning Center
+// OAuth state). Signed with the session secret; callers check its age.
+export function seal(value: unknown): string {
+  const payload = Buffer.from(JSON.stringify(value)).toString('base64url');
+  return `${payload}.${sign(payload)}`;
+}
+export function unseal<T>(raw: string | undefined): T | null {
+  const [payload, sig] = (raw ?? '').split('.');
+  if (!payload || !sig) return null;
+  const expected = Buffer.from(sign(payload));
+  const given = Buffer.from(sig);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  try { return JSON.parse(Buffer.from(payload, 'base64url').toString()) as T; } catch { return null; }
+}
+
 export async function writeDevSession(session: Session) {
   if (!devAuthEnabled()) throw new Error('Development sign-in is disabled');
   const payload = Buffer.from(JSON.stringify({ ...session, iat: Date.now() })).toString('base64url');

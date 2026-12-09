@@ -7,7 +7,8 @@ import { setupData } from '@/lib/setup';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { PalettePicker } from '@/components/palette';
 import { AddMany, KeepPlace } from '@/components/add-many';
-import { addPerson, addThing, archiveThing, grantRole, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
+import { planningCenterConnection } from '@/lib/planning-center';
+import { addPerson, addThing, archiveThing, disconnectPlanningCenter, grantRole, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
 
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
 const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
@@ -23,6 +24,8 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   const perspectives = perspectivesFor(me?.roles ?? []);
   if (!perspectives.some((p) => p.key === 'admin')) redirect(`/?church=${church.slug}`);
   const d = await setupData(session, church.id);
+  const pco = await planningCenterConnection(session, church.id);
+  const pcoLive = pco && pco.status !== 'revoked';
   const open = d.checklist.filter((c) => !c.done);
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
   const cs = hidden('church', church.slug);
@@ -60,6 +63,17 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
             </form>
           )}
           <p className="small">Templates, pathways and named approvers live on the <Link href={`/?church=${church.slug}&view=admin`}>Administrator</Link> page.</p>
+        </section>
+
+        <section id="pco" className="card pad stack" aria-labelledby="pcoh">
+          <h3 id="pcoh">Planning Center</h3>
+          {pcoLive
+            ? <p className="small">Connected to <b>{pco?.external_org_name ?? 'your Planning Center organization'}</b>{pco?.status === 'needs_reauth' ? '. Planning Center needs you to connect again.' : '.'}</p>
+            : <p className="small muted">Not connected. Connecting lets MissionForm match people by their Planning Center record and keep your workflows up to date.</p>}
+          <div className="row">
+            <a className={`btn ${pcoLive ? 'sm' : 'pri'}`} href={`/api/auth/pco/connect?church=${church.slug}`}>{pcoLive ? 'Connect again' : 'Connect Planning Center'}</a>
+            {pcoLive && <form action={disconnectPlanningCenter}>{cs}<button className="btn sm" type="submit">Disconnect</button></form>}
+          </div>
         </section>
 
         <section id="identity" className="card pad stack-lg" aria-labelledby="idh">

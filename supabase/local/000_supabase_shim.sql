@@ -35,3 +35,10 @@ $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
+
+-- Supabase grants everything in "public" to anon, authenticated and service_role by default. Reproduce that here,
+-- so local and CI runs see the same privileges the hosted database does (0024 revokes them and grants exactly
+-- what MissionForm intends; tests/db/privileges.test.js proves it).
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
