@@ -32,7 +32,8 @@ export async function buildPathway(form: FormData) {
   const role = form.get('role') ? Id.parse(form.get('role')) : null;
   let included = 0;
   await run(view(slug, 'admin'), async (q) => {
-    const [{ v }] = await q<{ v: string }>(`select build_pathway_from_template((select id from churches where slug = $1), $2, $3) as v`, [slug, template, role]);
+    // A role pathway is named after its role ("Drums"), so one track built for many roles stays tellable apart.
+    const [{ v }] = await q<{ v: string }>(`select build_pathway_from_template((select id from churches where slug = $1), $2, $3, (select name from serving_roles where id = $3)) as v`, [slug, template, role]);
     // Documents marked "include in every pathway" (0019) join the new draft straight away.
     included = (await q<{ n: number }>(`select include_in_draft($1) as n`, [v]))[0].n;
   });
@@ -155,4 +156,12 @@ export async function setPathwayArchived(form: FormData) {
   const slug = Slug.parse(form.get('church')); const pathway = Id.parse(form.get('pathway')); const archive = form.get('archive') === '1';
   await run(studioPath(slug, pathway), (q) => q(`update pathways set archived_at = ${archive ? 'now()' : 'null'} where id = $1`, [pathway]));
   go(studioPath(slug, pathway), 'ok', archive ? 'Archived. Nobody new can join; people already on it keep their journey.' : 'Restored.');
+}
+
+export async function renamePathway(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const pathway = Id.parse(form.get('pathway'));
+  const name = z.string().trim().min(1).max(80).safeParse(form.get('name'));
+  if (!name.success) go(studioPath(slug, pathway), 'err', 'Give the pathway a name.');
+  await run(studioPath(slug, pathway), (q) => q(`update pathways set name = $2 where id = $1`, [pathway, name.data]));
+  go(studioPath(slug, pathway), 'ok', 'Renamed.');
 }
