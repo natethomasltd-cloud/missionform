@@ -69,7 +69,7 @@ jobs:
       - run: npm run test:e2e
       - name: Screenshots for the MF-DES-001 visual review
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: mf-des-001-screens
           path: test-results/visual/
