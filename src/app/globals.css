@@ -99,3 +99,11 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:2
 .struct-edit{color:var(--mf-accent-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .struct-item[open]>summary .struct-edit::after{content:" (close)"}
 .struct-body{display:grid;gap:var(--mf-space-3);padding:0 var(--mf-space-4) var(--mf-space-4);border-top:1px solid var(--mf-line);padding-top:var(--mf-space-3)}
+
+/* Several teams or roles in one save (setup) */
+.add-many{display:grid;gap:var(--mf-space-2)}
+.add-many-row{display:flex;gap:var(--mf-space-2);align-items:center}
+.add-many-row input[type=text]{flex:1 1 auto;width:auto;min-height:44px}
+.add-many-actions{display:flex;flex-wrap:wrap;gap:var(--mf-space-2);justify-content:flex-end}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mf-accent-text)}
+.btn.ghost:hover{background:var(--mf-surface-2, rgba(0,0,0,.04))}
