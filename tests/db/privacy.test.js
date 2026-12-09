@@ -52,3 +52,14 @@ test('a volunteer sees only their own journeys, and their shared foundations sta
   await sign(q, U.dana);
   assert.equal(await sees(q, 'enrollments', 'id = $1', [ng]), true, 'the church admin sees every journey');
 }));
+
+test('a church-wide ministry leader sees every journey; a ministry leader still sees only theirs', () => as('owner', async (q) => {
+  const { ng } = await setUp(q);
+  await owner(q);
+  await q(`insert into church_memberships (church_id, person_id, role, ministry_id) values ($1, $2, 'ministry_leader', null)`, [CHURCH.riverbend, PERSON.maria]);
+  await sign(q, U.maria, 'aal1');
+  assert.equal(await sees(q, 'enrollments', 'id = $1', [ng]), true, 'Maria, now leading across all ministries, sees Jordan’s Next Gen journey');
+  assert.equal(await sees(q, 'reflections', 'enrollment_id = $1', [ng]), true);
+  await sign(q, U.ben);
+  assert.equal(await sees(q, 'enrollments', 'id = $1', [ng]), false, 'Ben, First Impressions only, still does not');
+}));

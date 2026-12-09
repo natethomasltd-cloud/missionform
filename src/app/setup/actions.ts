@@ -124,9 +124,12 @@ export async function addPerson(form: FormData) {
 export async function grantRole(form: FormData) {
   const person = Id.parse(form.get('person'));
   const role = z.enum(['church_admin', 'staff', 'ministry_leader', 'mentor', 'volunteer']).parse(form.get('role'));
-  const ministry = form.get('ministry') ? Id.parse(form.get('ministry')) : null;
-  if ((role === 'ministry_leader' || role === 'mentor') && !ministry) go(Slug.parse(form.get('church')), 'err', 'Leaders and mentors belong to a ministry. Choose one.', '#people');
-  await act(form, (q, c) => q(`insert into church_memberships (church_id, person_id, role, ministry_id) values ($1, $2, $3, $4)`, [c, person, role, ministry]), 'Role given.', '#people');
+  // Leaders and mentors work in one ministry, or across the whole church ("all"): a church-wide ministry leader sees
+  // every journey and leads every ministry, without the admin's setup powers (MF-D-34).
+  const all = form.get('ministry') === 'all';
+  const ministry = !all && form.get('ministry') ? Id.parse(form.get('ministry')) : null;
+  if ((role === 'ministry_leader' || role === 'mentor') && !ministry && !all) go(Slug.parse(form.get('church')), 'err', 'Leaders and mentors work in a ministry, or in all ministries. Choose one.', '#people');
+  await act(form, (q, c) => q(`insert into church_memberships (church_id, person_id, role, ministry_id) values ($1, $2, $3, $4)`, [c, person, role, ministry]), all ? 'Role given across all ministries.' : 'Role given.', '#people');
 }
 
 export async function revokeRole(form: FormData) {

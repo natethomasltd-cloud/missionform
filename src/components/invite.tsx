@@ -22,7 +22,7 @@ export function InviteForm({ action, hiddenFields, ministries, people, pathways,
   const others = useMemo(() => people.filter((p) => !p.ministry_ids.includes(ministry)), [people, ministry]);
   const paths = pathways.filter((p) => p.ministry_id === ministry);
   // One row per person: a leader is listed once even with two roles in the ministry.
-  const team = [...new Map(mentors.filter((m) => m.ministry_id === ministry).map((m) => [m.id, m])).values()].sort((a, b) => a.load - b.load || a.name.localeCompare(b.name));
+  const team = [...new Map(mentors.filter((m) => m.ministry_id === ministry || m.ministry_id === null).map((m) => [m.id, m])).values()].sort((a, b) => a.load - b.load || a.name.localeCompare(b.name));
   const pick = (ministryId: string) => { setMinistry(ministryId); setChosen([]); };
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
