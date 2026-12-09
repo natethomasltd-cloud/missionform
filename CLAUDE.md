@@ -29,7 +29,9 @@ MissionForm is a multi-church platform: **Ministry Knowledge** (a church's appro
 
 - `npm run db:reset` — rebuild the local dev database (shim, migrations, fictional seed).
 - `npm run test:db` — rebuild the test database and run the isolation and integrity tests.
-- `npm run typecheck`, `npm run build`.
+- `npm run typecheck`, `npm run build`, `npm run check:ui` (MF-DES-001 guard).
+- `npm run test:e2e` — end-to-end flows, WCAG 2.1 AA scan and screenshots of every main screen (dev server, fictional seed; locally set `PW_CHROME` to a Chrome binary if Playwright's browser isn't installed).
+- `scripts/restore-rehearsal.sh` — dump, restore and compare a database (`docs/RECOVERY.md`).
 - `npm run dev` with `.env.local` from `.env.example` — sign in as a fictional person at `/sign-in` (development only; impossible in production builds).
 
 Local Postgres: `postgresql://studio:studio@localhost:5432/missionform_dev`. `supabase/local/000_supabase_shim.sql` recreates the parts of Supabase the migrations use; it is never applied to a real Supabase project.

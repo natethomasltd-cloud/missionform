@@ -10,6 +10,8 @@ on:
       link_as:
         description: Which fictional person (dana, ben, maria, jordan, elena, sam)
         required: false
+permissions:
+  contents: read
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: false
@@ -32,12 +34,46 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: sudo apt-get install -y -q postgresql-client
       - run: npm ci
+      - name: Dependencies have no known high or critical vulnerabilities
+        run: npm audit --audit-level=high
       - name: Prototype and design references unchanged
         run: sha256sum -c reference/riverbend/SHA256 reference/design/SHA256
       - run: npm run test:db
       - run: npm run typecheck
       - run: npm run check:ui
       - run: npm run build
+
+  # End-to-end flows, WCAG 2.1 AA scan and MF-DES-001 screenshots of every main screen at desktop and phone width,
+  # in a real browser against the fictional development seed. The screenshots are kept as an artifact for review.
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: studio, POSTGRES_PASSWORD: studio, POSTGRES_DB: postgres }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U studio" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SESSION_SECRET: ci-only-not-a-secret-0123456789abcdef
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get install -y -q postgresql-client
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:reset
+      - name: Backup and restore rehearsal
+        run: scripts/restore-rehearsal.sh missionform_dev
+      - run: npm run test:e2e
+      - name: Screenshots for the MF-DES-001 visual review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: mf-des-001-screens
+          path: test-results/visual/
+          retention-days: 14
 
   # Applies migrations to the hosted DEVELOPMENT database (fictional churches only) and proves isolation there.
   # Runs only on main, only after every check above passed, and only once the secrets exist.
