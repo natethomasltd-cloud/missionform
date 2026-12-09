@@ -6,6 +6,7 @@ import { churchHome, myChurches } from '@/lib/church';
 import { setupData } from '@/lib/setup';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { PalettePicker } from '@/components/palette';
+import { AddMany, KeepPlace } from '@/components/add-many';
 import { addPerson, addThing, archiveThing, grantRole, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
 
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
@@ -80,6 +81,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
           </form>
         </section>
 
+        <KeepPlace>
         <section id="structure" className="card pad" aria-labelledby="sth" style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
           <h3 id="sth">Campuses, ministries, teams and roles</h3>
 
@@ -92,7 +94,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                 <Remove table="campuses" id={c.id} label={c.name} />
               </div>
             ))}
-            <form action={addThing} className="struct-form">{cs}{hidden('kind', 'campus')}
+            <form action={addThing} className="struct-form" data-keep="campus">{cs}{hidden('kind', 'campus')}
               <input type="text" name="name" placeholder="Add a campus, e.g. North Campus" aria-label="New campus" required /><button className="btn sm" type="submit">Add campus</button></form>
           </div>
 
@@ -138,8 +140,8 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                               </div>
                             ))}
                             {!roles.length && <p className="small muted">Add the roles people serve in on this team, like Greeter or Door holder.</p>}
-                            <form action={addThing} className="struct-form">{cs}{hidden('kind', 'role')}{hidden('parent', t.id)}
-                              <input type="text" name="name" placeholder="Add a role, e.g. Greeter" aria-label={`New role on ${t.name}`} required /><button className="btn sm" type="submit">Add role</button></form>
+                            <AddMany key={`${t.id}-${roles.length}`} action={addThing} keep={`role-${t.id}`} noun="role" plural="roles"
+                              placeholder="Add a role, e.g. Greeter" label={`New role on ${t.name}`}>{cs}{hidden('kind', 'role')}{hidden('parent', t.id)}</AddMany>
                             <div className="struct-row" style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)', marginTop: 'var(--mf-space-2)' }}>
                               <span className="tiny muted">Removing the team keeps everyone’s history. Pathways for its roles stop taking new people.</span>
                               <Remove table="teams" id={t.id} label={t.name} open={m.id} text="Remove team" />
@@ -148,11 +150,11 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                         </details>
                       );
                     })}
-                    <form action={addThing} className="struct-form">{cs}{hidden('kind', 'team')}{hidden('parent', m.id)}
-                      <input type="text" name="name" placeholder={`Add a team to ${m.name}, e.g. Sunday greeters`} aria-label={`New team in ${m.name}`} required />
+                    <AddMany key={`${m.id}-${teams.length}`} action={addThing} keep={`team-${m.id}`} noun="team" plural="teams"
+                      placeholder={`Add a team to ${m.name}, e.g. Sunday greeters`} label={`New team in ${m.name}`}>
+                      {cs}{hidden('kind', 'team')}{hidden('parent', m.id)}
                       {d.campuses.length > 0 && <select name="campus" aria-label="Campus" defaultValue=""><option value="">Every campus</option>{d.campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
-                      <button className="btn sm" type="submit">Add team</button>
-                    </form>
+                    </AddMany>
                     <div className="struct-row" style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
                       <span className="tiny muted">Removing the ministry keeps everyone’s history.</span>
                       <Remove table="ministries" id={m.id} label={m.name} text="Remove ministry" />
@@ -161,13 +163,14 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                 </details>
               );
             })}
-            <form action={addThing} className="struct-form">{cs}{hidden('kind', 'ministry')}
+            <form action={addThing} className="struct-form" data-keep="ministry">{cs}{hidden('kind', 'ministry')}
               <input type="text" name="name" placeholder="Add a ministry, e.g. Next Gen" aria-label="New ministry" required />
               <label className="struct-check"><input type="checkbox" name="safeguarding" /> Works with children</label>
               <button className="btn sm" type="submit">Add ministry</button>
             </form>
           </div>
         </section>
+        </KeepPlace>
 
         <section id="people" className="card pad" aria-labelledby="pph" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
           <h3 id="pph">People and roles</h3>
