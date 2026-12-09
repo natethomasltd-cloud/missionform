@@ -77,23 +77,26 @@ grant execute on function activity_recorder(text) to authenticated;
 grant execute on function adopt_template(uuid,uuid,uuid) to authenticated;
 grant execute on function apply_pathway_include(uuid) to authenticated;
 grant execute on function approve_all(uuid,boolean,boolean,boolean) to authenticated;
-grant execute on function armor(bytea) to authenticated;
-grant execute on function armor(bytea,text[],text[]) to authenticated;
+-- pgcrypto's functions, only where pgcrypto lives in public (the local shim). On the hosted database it lives in
+-- "extensions", which Supabase already grants and this migration doesn't touch, so naming them here would fail.
+do $$
+declare f regprocedure;
+begin
+  for f in select p.oid::regprocedure from pg_proc p
+             join pg_depend d on d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e'
+             join pg_extension e on e.oid = d.refobjid and e.extname = 'pgcrypto'
+            where p.pronamespace = 'public'::regnamespace
+  loop
+    execute format('grant execute on function %s to authenticated', f);
+  end loop;
+end $$;
 grant execute on function build_pathway_from_template(uuid,uuid,uuid,text) to authenticated;
 grant execute on function can_read_note(journey_notes) to authenticated;
 grant execute on function can_see_enrollment(uuid) to authenticated;
 grant execute on function can_see_journey(uuid,uuid) to authenticated;
 grant execute on function can_see_safeguarding(uuid,uuid) to authenticated;
-grant execute on function crypt(text,text) to authenticated;
-grant execute on function dearmor(text) to authenticated;
-grant execute on function decrypt(bytea,bytea,text) to authenticated;
-grant execute on function decrypt_iv(bytea,bytea,bytea,text) to authenticated;
 grant execute on function definition_teaches(jsonb,uuid) to authenticated;
-grant execute on function digest(bytea,text) to authenticated;
-grant execute on function digest(text,text) to authenticated;
 grant execute on function duplicate_pathway(uuid,uuid,text) to authenticated;
-grant execute on function encrypt(bytea,bytea,text) to authenticated;
-grant execute on function encrypt_iv(bytea,bytea,bytea,text) to authenticated;
 grant execute on function enroll(uuid,uuid,uuid) to authenticated;
 grant execute on function enroll_foundations(uuid) to authenticated;
 grant execute on function enrollment_answer(uuid) to authenticated;
@@ -103,14 +106,9 @@ grant execute on function enrollment_needs_safeguarding(uuid) to authenticated;
 grant execute on function enrollment_role(uuid) to authenticated;
 grant execute on function enrollment_roles(uuid) to authenticated;
 grant execute on function enrollment_version(uuid) to authenticated;
-grant execute on function gen_random_bytes(integer) to authenticated;
-grant execute on function gen_salt(text) to authenticated;
-grant execute on function gen_salt(text,integer) to authenticated;
 grant execute on function has_blanks(jsonb) to authenticated;
 grant execute on function has_ministry_role(uuid,uuid,text[]) to authenticated;
 grant execute on function has_role(uuid,text[]) to authenticated;
-grant execute on function hmac(bytea,bytea,text) to authenticated;
-grant execute on function hmac(text,text,text) to authenticated;
 grant execute on function include_in_draft(uuid) to authenticated;
 grant execute on function include_rule_pathways(uuid) to authenticated;
 grant execute on function is_named_approver(uuid,text,uuid) to authenticated;
@@ -127,27 +125,6 @@ grant execute on function pathway_draft(uuid) to authenticated;
 grant execute on function pathway_preview(uuid) to authenticated;
 grant execute on function pathway_progress(uuid) to authenticated;
 grant execute on function pathway_version_ministry(uuid) to authenticated;
-grant execute on function pgp_armor_headers(text) to authenticated;
-grant execute on function pgp_key_id(bytea) to authenticated;
-grant execute on function pgp_pub_decrypt(bytea,bytea) to authenticated;
-grant execute on function pgp_pub_decrypt(bytea,bytea,text) to authenticated;
-grant execute on function pgp_pub_decrypt(bytea,bytea,text,text) to authenticated;
-grant execute on function pgp_pub_decrypt_bytea(bytea,bytea) to authenticated;
-grant execute on function pgp_pub_decrypt_bytea(bytea,bytea,text) to authenticated;
-grant execute on function pgp_pub_decrypt_bytea(bytea,bytea,text,text) to authenticated;
-grant execute on function pgp_pub_encrypt(text,bytea) to authenticated;
-grant execute on function pgp_pub_encrypt(text,bytea,text) to authenticated;
-grant execute on function pgp_pub_encrypt_bytea(bytea,bytea) to authenticated;
-grant execute on function pgp_pub_encrypt_bytea(bytea,bytea,text) to authenticated;
-grant execute on function pgp_sym_decrypt(bytea,text) to authenticated;
-grant execute on function pgp_sym_decrypt(bytea,text,text) to authenticated;
-grant execute on function pgp_sym_decrypt_bytea(bytea,text) to authenticated;
-grant execute on function pgp_sym_decrypt_bytea(bytea,text,text) to authenticated;
-grant execute on function pgp_sym_encrypt(text,text) to authenticated;
-grant execute on function pgp_sym_encrypt(text,text,text) to authenticated;
-grant execute on function pgp_sym_encrypt_bytea(bytea,text) to authenticated;
-grant execute on function pgp_sym_encrypt_bytea(bytea,text,text) to authenticated;
-grant execute on function public.gen_random_uuid() to authenticated;
 grant execute on function publish_pathway_version(uuid) to authenticated;
 grant execute on function record_adoption(uuid,uuid,uuid,uuid,integer) to authenticated;
 grant execute on function requested_sunday(uuid) to authenticated;
