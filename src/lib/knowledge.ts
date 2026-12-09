@@ -10,7 +10,9 @@ export type LibraryRow = {
   archived: boolean; next_review_on: string | null;
   live_revision: number | null; live_on: string | null; open_status: 'draft' | 'in_review' | null;
   starter: boolean;   // came from a MissionForm starter template
+  included_in: string[] | null;   // "every pathway" / "every <ministry> pathway" rules (0019)
 };
+export type ApproveAllSummary = { ready: number; blanks: number; sensitive: number };
 
 export type Lesson = {
   kind: 'lesson'; why?: string; heart?: string; how?: string[]; practice?: string; reflect?: string;
@@ -38,7 +40,9 @@ export async function library(session: Session, churchId: string) {
               k.archived_at is not null as archived, k.next_review_on::text,
               live.revision as live_revision, live.effective_on::text as live_on,
               (select r.status from knowledge_revisions r where r.record_id = k.id and r.status in ('draft', 'in_review') limit 1) as open_status,
-              k.source_key is not null as starter
+              k.source_key is not null as starter,
+              (select array_agg(coalesce(im.name, 'church-wide') order by im.name nulls first) from pathway_includes i left join ministries im on im.id = i.ministry_id
+                where i.record_id = k.id and i.removed_at is null) as included_in
          from knowledge_records k
          left join ministries mi on mi.id = k.ministry_id
          left join people p on p.id = k.owner_person_id
@@ -52,7 +56,11 @@ export async function library(session: Session, churchId: string) {
     const ministries = await q<{ id: string; name: string }>(
       `select id, name from ministries m where church_id = $1 and archived_at is null
           and has_ministry_role($1, m.id, array['church_admin','staff','ministry_leader']) order by name`, [churchId]);
-    return { rows, canEdit: can_edit, ministries, churchWide: church_wide };
+    // What "Approve all" would do for the signed-in person (nothing changes here).
+    const counts = await q<{ outcome: string; n: number }>(`select outcome, count(*)::int as n from approve_all($1, p_dry_run => true) group by outcome`, [churchId]);
+    const n = (o: string) => counts.find((c) => c.outcome === o)?.n ?? 0;
+    const approveAll: ApproveAllSummary = { ready: n('would_approve'), blanks: n('has_blanks'), sensitive: n('needs_own_review') };
+    return { rows, canEdit: can_edit, ministries, churchWide: church_wide, approveAll };
   });
 }
 
@@ -86,12 +94,32 @@ export async function record(session: Session, churchId: string, recordId: strin
     const ministries = await q<{ id: string; name: string }>(
       `select id, name from ministries where church_id = $1 and archived_at is null
           and has_ministry_role($1, id, array['church_admin','staff','ministry_leader']) order by name`, [churchId]);
-    return { rec, revisions, liveRevisionId: live?.revision_id ?? null, myPersonId: me?.id ?? null, impact, ministries };
+    // 0019: where this document is included automatically, and the places it could be.
+    const includes = await q<IncludeRow>(
+      `select i.id, i.ministry_id, mi.name as ministry, i.stage_key, i.added_at::text,
+              replace(p.display_name, ' (fictional)', '') as added_by
+         from pathway_includes i left join ministries mi on mi.id = i.ministry_id join people p on p.id = i.added_by
+        where i.record_id = $1 and i.removed_at is null order by mi.name nulls first`, [recordId]);
+    const [{ can_build }] = await q<{ can_build: boolean }>(`select has_role($1, array['church_admin','staff']) as can_build`, [churchId]);
+    // Stages a document can go into: those the church's pathways actually use, by scope (null = foundations).
+    const stages = await q<{ ministry_id: string | null; key: string; name: string }>(
+      `select scope as ministry_id, key, name from (
+         select case when p.is_foundation then null else t.ministry_id end as scope, a.stage_key as key, min(a.stage_name) as name, min(a.stage_pos) as pos
+           from pathways p left join serving_roles r on r.id = p.serving_role_id left join teams t on t.id = r.team_id
+           join lateral (select definition from pathway_versions v where v.pathway_id = p.id order by v.version desc limit 1) lv on true
+          cross join lateral pathway_activities(lv.definition) a
+          where p.church_id = $1 and p.archived_at is null and (p.is_foundation or t.ministry_id is not null)
+          group by 1, 2) s
+        order by scope nulls first, pos`, [churchId]);
+    const allMinistries = await q<{ id: string; name: string }>(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]);
+    return { rec, revisions, liveRevisionId: live?.revision_id ?? null, myPersonId: me?.id ?? null, impact, ministries, includes, canBuild: can_build, stages, allMinistries };
   });
 }
 
 export type ImpactRow = { pathway_id: string; pathway: string; is_foundation: boolean; ministry_id: string | null; ministry: string | null;
   version_id: string; version: number; status: string; step_key: string; step_title: string; people_on_it: number };
+
+export type IncludeRow = { id: string; ministry_id: string | null; ministry: string | null; stage_key: string; added_at: string; added_by: string };
 
 export type ApproverRow = { id: string; category: string; person: string; ministry: string | null };
 

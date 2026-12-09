@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import type { LibraryRow } from '@/lib/knowledge';
+import type { ApproveAllSummary, LibraryRow } from '@/lib/knowledge';
 import { CATEGORY_WORDS } from '@/lib/knowledge';
-import { createRecord } from '@/app/knowledge/actions';
+import { approveAll, createRecord } from '@/app/knowledge/actions';
 
 // The prototype's "Ministry Knowledge library" card (Administrator view), on live data:
 // Document · Ministry · Status · Last revised · Owner, plus what's waiting and what's due for review.
@@ -17,16 +17,36 @@ function Status({ row }: { row: LibraryRow }) {
       {row.open_status === 'in_review' && <span className="tag t-warn">Waiting for review</span>}
       {row.open_status === 'draft' && <span className="tag t-teal">Draft in progress</span>}
       {row.next_review_on && row.next_review_on <= today() && <span className="tag t-bad">Review due</span>}
+      {row.included_in?.map((m) => <span key={m} className="tag t-teal">{m === 'church-wide' ? 'In every pathway' : `In every ${m} pathway`}</span>)}
     </span>
   );
 }
 
-export function KnowledgeLibrary({ churchSlug, rows, canEdit, ministries, churchWide }: {
-  churchSlug: string; rows: LibraryRow[]; canEdit: boolean; ministries: { id: string; name: string }[]; churchWide: boolean;
+// MF-D-30: one decision for everything waiting for this approver. Safety documents and documents with [blanks]
+// still in them are held back unless the approver ticks to include them.
+function ApproveAll({ churchSlug, s }: { churchSlug: string; s: ApproveAllSummary }) {
+  const total = s.ready + s.blanks + s.sensitive;
+  if (!total) return null;
+  return (
+    <form action={approveAll} className="pad" style={{ borderTop: '1px solid var(--line)', display: 'grid', gap: 10, background: 'var(--mf-surface-2, transparent)' }}>
+      <input type="hidden" name="church" value={churchSlug} />
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <b>{total} {total === 1 ? 'document is' : 'documents are'} waiting for your approval</b>
+        <button className="btn pri sm" type="submit">Approve all</button>
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>Each one is approved in your name with today’s date, the same as approving it on its own page.{s.ready ? ` ${s.ready} ${s.ready === 1 ? 'is' : 'are'} ready to go.` : ''}</p>
+      {s.blanks > 0 && <label className="small" style={{ margin: 0, fontWeight: 500 }}><input type="checkbox" name="blanks" /> Also approve the {s.blanks} that still have [blanks] in them. Volunteers will see the brackets until someone fills them in.</label>}
+      {s.sensitive > 0 && <label className="small" style={{ margin: 0, fontWeight: 500 }}><input type="checkbox" name="sensitive" /> Also approve the {s.sensitive} safeguarding and emergency {s.sensitive === 1 ? 'document' : 'documents'}. I’ve read {s.sensitive === 1 ? 'it' : 'them'}.</label>}
+    </form>
+  );
+}
+
+export function KnowledgeLibrary({ churchSlug, rows, canEdit, ministries, churchWide, approveAll: summary }: {
+  churchSlug: string; rows: LibraryRow[]; canEdit: boolean; ministries: { id: string; name: string }[]; churchWide: boolean; approveAll: ApproveAllSummary;
 }) {
   const waiting = rows.filter((r) => r.open_status === 'in_review').length;
   return (
-    <div className="card">
+    <div className="card" id="library">
       <div className="pad">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <h3>Ministry Knowledge library</h3>
@@ -34,6 +54,7 @@ export function KnowledgeLibrary({ churchSlug, rows, canEdit, ministries, church
         </div>
         <p className="small muted" style={{ marginTop: 4 }}>Only approved documents are used in lessons and answers. Every change keeps a revision history.</p>
       </div>
+      <ApproveAll churchSlug={churchSlug} s={summary} />
       {rows.length ? (
         <div style={{ overflowX: 'auto', padding: '0 22px 12px' }}>
           <table>
