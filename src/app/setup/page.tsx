@@ -175,20 +175,20 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
         <section id="people" className="card pad stack" aria-labelledby="pph">
           <h3 id="pph">People and roles</h3>
           <p className="small muted">Add the people who lead, mentor and serve, and what they do. Sign-in accounts are linked when invitations go out (that needs an email sender).</p>
-          {d.people.map((p) => (
-            <div key={p.id} style={{ ...row, flexWrap: 'wrap' }}>
+          <div className="rows">{d.people.map((p) => (
+            <div key={p.id} className="row-split">
               <span style={{ flex: '1 1 200px' }}><b>{p.name}</b>{p.email ? <span className="small muted"> · {p.email}</span> : ''}{!p.linked && <span className="tag t-n" style={{ marginLeft: 8 }}>No sign-in yet</span>}</span>
               <span className="row gap-2">
                 {p.roles.map((r) => (
                   <form key={r.id} action={revokeRole} className="row" style={{ gap: 4 }}>{cs}{hidden('membership', r.id)}
-                    <span className="tag t-teal">{ROLE[r.role]}{r.ministry ? ` · ${r.ministry}` : ''}</span>
+                    <span className="tag t-teal">{ROLE[r.role]}{r.ministry ? ` · ${r.ministry}` : r.role === 'ministry_leader' || r.role === 'mentor' ? ' · All ministries' : ''}</span>
                     <button className="btn sm" type="submit" aria-label={`Remove ${ROLE[r.role]} from ${p.name}`} style={{ minHeight: 28, padding: '0 8px' }}>×</button>
                   </form>
                 ))}
               </span>
             </div>
-          ))}
-          <div className="grid2" style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
+          ))}</div>
+          <div className="grid2 divided">
             <form action={addPerson} className="stack-sm">{cs}
               <label htmlFor="pn" className="m0">Add a person</label>
               <input id="pn" type="text" name="name" placeholder="Full name" required />
@@ -199,7 +199,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
               <label htmlFor="gp" className="m0">Give someone a role</label>
               <select id="gp" name="person" required defaultValue=""><option value="" disabled>Person</option>{d.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
               <select name="role" aria-label="Role" defaultValue="volunteer">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-              <select name="ministry" aria-label="Ministry" defaultValue=""><option value="">Ministry (for leaders and mentors)</option>{d.ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+              <select name="ministry" aria-label="Ministry" defaultValue=""><option value="">Ministry (for leaders and mentors)</option><option value="all">All ministries (sees every journey)</option>{d.ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
               <button className="btn sm self-start" type="submit">Give role</button>
             </form>
           </div>

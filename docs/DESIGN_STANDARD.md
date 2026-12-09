@@ -85,6 +85,8 @@ Proposed, awaiting the founder: MF-DES-001 governs the look; the prototype keeps
 
 **The shared design layer (2026-12-08).** `src/app/ui.css` holds the components every screen uses, matched to the references: the page header (orange eyebrow, one title, actions on the right), the section card (title left, context right, a rule under it, rows divided by rules), tags, buttons, notices, form rows and the main-plus-side page layout. `src/components/ui.tsx` has `PageHead` and `Section`. New screens use these, not inline styles. `npm run check:ui` runs in CI and fails on raw colours, on the prototype's old colour names, and when inline styles go above the ceiling in `scripts/ui-baseline.json` (lower the ceiling whenever you remove some; it never goes up).
 
+**Founder additions (2026-12-09, MF-D-34).** Card headers sit in a shaded band (`--mf-surface`) above the white body. A list inside a card shows at most six items and scrolls for the rest, with a "↓ N more" band; `src/components/list-limit.tsx` applies this to every `.rows`, `.list`, `.table-wrap` table, journey step list, invite pathway list and `[data-limit]` container, so new lists get it by using those classes.
+
 **Things in the reference pictures that are sample content, not rules**
 
 - *Path progress ("58% complete")* is worked out from finished steps when the screen is drawn. It is never stored and never compares people (MF-D-07).

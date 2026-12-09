@@ -142,17 +142,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             {mentees && <MentorView churchSlug={church.slug} mentees={mentees.mentees} />}
             {lead && <LeaderView churchSlug={church.slug} ministry={ministry} data={lead} />}
             {view === 'admin' ? (
-              <div className="page-2col">
-                <div className="col">
-                  {pw && <PathwaysAdminCard churchSlug={church.slug} {...pw} />}
-                  {lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}
-                  {appr && <ApproversCard churchSlug={church.slug} {...appr} />}
+              <>
+                <div className="page-2col">
+                  <div className="col">{pw && <PathwaysAdminCard churchSlug={church.slug} {...pw} />}</div>
+                  <div className="col">{readers && <NoteReadersCard churchSlug={church.slug} readers={readers} />}</div>
                 </div>
-                <div className="col">
-                  {readers && <NoteReadersCard churchSlug={church.slug} readers={readers} />}
-                  {tpl && <TemplatesCard churchSlug={church.slug} {...tpl} />}
+                {lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}
+                <div className="page-2col">
+                  <div className="col">{appr && <ApproversCard churchSlug={church.slug} {...appr} />}</div>
+                  <div className="col">{tpl && <TemplatesCard churchSlug={church.slug} {...tpl} />}</div>
                 </div>
-              </div>
+              </>
             ) : view === 'leader' && lib ? <KnowledgeLibrary churchSlug={church.slug} {...lib} /> : null}
           </>
         )}

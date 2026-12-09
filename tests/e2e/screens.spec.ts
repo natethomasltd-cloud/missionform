@@ -58,3 +58,24 @@ test('a leader invites someone and they see the invitation', async ({ page }) =>
   await page.goto('/?church=riverbend&view=volunteer');
   await expect(page.locator('main')).toContainText('We’d love to have you on the team.');
 });
+
+test('long lists show six items and scroll for the rest (MF-D-34)', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'one run is enough');
+  await signIn(page, 'Dana');
+  await page.goto('/?church=riverbend&view=admin');
+  for (const [name, ministry] of [[/^Adopt Church-wide/, null], [/^Adopt Safety/, 'First Impressions']] as const) {
+    const form = page.locator('form', { has: page.getByRole('button', { name }) });
+    if (!(await form.count())) continue;
+    if (ministry) await form.locator('select').selectOption({ label: ministry });
+    await form.getByRole('button', { name }).click();
+    await page.waitForLoadState('networkidle');
+  }
+  const list = page.locator('#library .table-wrap');
+  await expect(list).toHaveClass(/is-limited/);
+  await expect(list).toHaveAttribute('data-more', /↓ \d+ more/);
+  const visible = await list.evaluate((el) => { const b = el.getBoundingClientRect(); return [...el.querySelectorAll('tbody tr')].filter((r) => r.getBoundingClientRect().bottom <= b.bottom - 29).length; });
+  expect(visible).toBe(6);
+  await list.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(list).not.toHaveAttribute('data-more', /.+/);
+  await accessible(page, 'admin with long lists');
+});

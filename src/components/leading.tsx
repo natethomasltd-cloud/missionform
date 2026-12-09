@@ -37,16 +37,16 @@ export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentee
         const [word, tag] = status(p);
         return (
           <section key={p.enrollment} className="card pad stack" aria-label={p.name}>
-            <div className="person">
+            <div className="person card-head">
               <Avatar name={p.name} />
               <div><b>{p.name}</b><div className="small muted">{p.role}{p.ministry ? `, ${p.ministry}` : ''} · {p.stage}{p.next ? ` · next: ${p.next}` : ''}</div></div>
               <span className={`tag ${tag}`}>{word}</span>
             </div>
             {p.shadow?.status === 'confirmed' && <p className="small"><span className="tag t-good">Shadow</span> {sundayWords(p.shadow.sunday)} with you</p>}
             {p.reflections.slice(0, 2).map((r, i) => <p key={i} className="small" style={{ borderLeft: '3px solid var(--mf-line)', paddingLeft: 'var(--mf-space-3)' }}>{p.first} reflected on <i>{r.step}</i>: “{r.body}” <span className="tiny muted">· {r.on}</span></p>)}
-            {p.notes.filter((n) => n.kind === 'feedback').map((n) => (
+            {p.notes.some((n) => n.kind === 'feedback') && <div className="rows">{p.notes.filter((n) => n.kind === 'feedback').map((n) => (
               <p key={n.id} className="small"><span className="tiny muted">{n.by} · {n.on}{n.suggests ? ' · suggested a leader conversation' : ''}</span><br />{n.body}</p>
-            ))}
+            ))}</div>}
             <form action={writeFeedback} className="stack-sm">
               {hidden('church', churchSlug)}{hidden('view', 'mentor')}{hidden('enrollment', p.enrollment)}
               <label htmlFor={`fb-${p.enrollment}`} className="m0">What went well, and what should {p.first} keep practising?</label>
@@ -92,11 +92,11 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
       </nav>
 
       <Section id="ready" title="Ready for a conversation" meta={suggested.length ? `${suggested.length} waiting on you` : undefined} intro={<>Suggested by their mentor. You decide, after you talk.</>}>
-        {suggested.length ? suggested.map((p) => {
+        {suggested.length ? <div className="rows">{suggested.map((p) => {
           const open = p.needsSafeguarding ? p.safeguarding.filter((s) => s.status !== 'complete') : [];
           const fb = p.notes.find((n) => n.kind === 'feedback' && n.suggests);
           return (
-            <div key={p.enrollment} className="stack-sm divided">
+            <div key={p.enrollment} className="stack-sm">
               <div className="person"><Avatar name={p.name} /><div><b>{p.name}</b><div className="small muted">{p.role}, {p.ministry}{fb ? ` · ${fb.by}: “${fb.body}”` : ''}</div></div>
                 {open.length ? <span className="tag t-warn">Safeguarding not complete</span> : p.ready === 'not_yet' ? <span className="tag t-n">Not yet · {p.readyBy}</span> : <span />}</div>
               <details>
@@ -114,7 +114,7 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
               </details>
             </div>
           );
-        }) : <p className="empty">No one is waiting. Mentors will suggest people here.</p>}
+        })}</div> : <p className="empty">No one is waiting. Mentors will suggest people here.</p>}
       </Section>
 
       <Section id="lanes" title="Who you’re preparing" meta={`${serving.length} on a pathway`}>
@@ -136,7 +136,7 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
 
       {guarded.length > 0 && (
         <Section id="safeguarding" title="Safeguarding" meta="Required, separate from learning" intro={<>Background checks come from Planning Center and are never decided here. You record the signed policy and the in-person training, with your name and the date. Lessons finished don’t change any of these.</>}>
-          <div style={{ overflowX: 'auto' }}>
+          <div className="table-wrap">
             <table>
               <thead><tr><th>Volunteer</th>{Object.values(ITEM).map((t) => <th key={t}>{t}</th>)}</tr></thead>
               <tbody>{guarded.map((p) => (
@@ -159,16 +159,16 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
       )}
 
       <Section id="shadow" title="Shadowing coming up">
-        {serving.filter((p) => p.shadow).sort((a, b) => a.shadow!.sunday.localeCompare(b.shadow!.sunday)).map((p) => (
+        {serving.some((p) => p.shadow) && <div className="rows">{serving.filter((p) => p.shadow).sort((a, b) => a.shadow!.sunday.localeCompare(b.shadow!.sunday)).map((p) => (
           <div key={p.enrollment} className="person"><Avatar name={p.name} /><div><b>{p.name}</b><div className="small muted">{sundayWords(p.shadow!.sunday)}{p.mentor ? ` · with ${p.mentor.split(' ')[0]}` : ''}</div></div>
             <span className={`tag ${p.shadow!.status === 'confirmed' ? 't-good' : p.shadow!.status === 'requested' ? 't-warn' : 't-n'}`}>{p.shadow!.status === 'confirmed' ? 'Confirmed' : p.shadow!.status === 'requested' ? 'Waiting on mentor' : 'Picking another'}</span></div>
-        ))}
+        ))}</div>}
         {!serving.some((p) => p.shadow) && <p className="empty">None scheduled.</p>}
       </Section>
 
       <div className="grid2">
         <Section id="enc" title="Encourage someone">
-          {encourage.length ? encourage.map(([p, why]) => (
+          {encourage.length ? <div className="rows">{encourage.map(([p, why]) => (
             <details key={p.enrollment}>
               <summary className="small">{why}</summary>
               <form action={writeEncouragement} className="stack-sm mt-2">
@@ -177,16 +177,16 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
                 <button className="btn sm self-start" type="submit">Save note</button>
               </form>
             </details>
-          )) : <p className="empty">Everyone has heard from you recently.</p>}
+          ))}</div> : <p className="empty">Everyone has heard from you recently.</p>}
         </Section>
         <Section id="fut" title="Future leaders">
-          {leaders.length ? leaders.map((p) => <div key={p.enrollment} className="person"><Avatar name={p.name} /><div><b>{p.name}</b><div className="small muted">Said they might be interested in helping others start</div></div><span className="tag t-teal">Talk soon</span></div>)
+          {leaders.length ? <div className="rows">{leaders.map((p) => <div key={p.enrollment} className="person"><Avatar name={p.name} /><div><b>{p.name}</b><div className="small muted">Said they might be interested in helping others start</div></div><span className="tag t-teal">Talk soon</span></div>)}</div>
             : <p className="empty">No one has raised their hand yet.</p>}
         </Section>
       </div>
 
       <Section id="mentors" title="Mentors" meta={`${serving.length} ${serving.length === 1 ? 'person' : 'people'}`}>
-        {serving.filter((p) => p.ready !== 'ready').map((p) => (
+        {serving.some((p) => p.ready !== 'ready') && <div className="rows">{serving.filter((p) => p.ready !== 'ready').map((p) => (
           <form key={p.enrollment} action={changeMentor} className="row between">
             {ids({ enrollment: p.enrollment })}
             <span><b>{p.name}</b> <span className="small muted">· {p.stage}</span></span>
@@ -198,16 +198,16 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
               <button className="btn sm" type="submit">Save</button>
             </span>
           </form>
-        ))}
+        ))}</div>}
         {!serving.some((p) => p.ready !== 'ready') && <p className="empty">Nobody preparing right now.</p>}
       </Section>
 
       <Section id="updates" title="Procedure updates" meta={data.updates.length ? `${data.updates.length} published` : undefined}>
-        {data.updates.map((u) => {
+        {data.updates.length > 0 && <div className="rows">{data.updates.map((u) => {
           const serve = data.people.filter((p) => p.ministry_id === u.ministry_id && p.answer === 'accepted').map((p) => p.first);
           const waitingOn = serve.filter((n) => !u.read.includes(n));
           return <p key={u.id} className="small"><b>{u.title}</b> <span className="muted">· {u.ministry} · {u.on}</span><br />Read by {u.read.join(', ') || 'no one yet'}. Waiting: {waitingOn.join(', ') || 'no one'}.</p>;
-        })}
+        })}</div>}
         {!data.updates.length && <p className="empty">No updates yet.</p>}
         <form action={publishUpdate} className="stack-sm divided">
           {ids()}

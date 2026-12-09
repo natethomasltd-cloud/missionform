@@ -3,6 +3,8 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Church } from '@/lib/church';
 import { signOut } from '@/app/actions';
 import { brand, brandStyle } from '@/lib/brand';
+import { Suspense } from 'react';
+import { ListLimit } from './list-limit';
 
 // The prototype's shell (reference/riverbend): MissionForm bar, church name with perspective tabs, one working
 // view, and the discreet "Built with MissionForm" footer. The church's colours come from its configuration.
@@ -74,6 +76,7 @@ export function ChurchShell({ church, churches, perspectives, active, devNote, c
       </aside>
       <div className="frame-main">
         <main>{children}</main>
+        <Suspense fallback={null}><ListLimit /></Suspense>
         <footer className="frame-foot">{name} Playbook · Built with MissionForm</footer>
       </div>
     </div>
