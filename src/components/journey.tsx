@@ -123,3 +123,27 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false, no
     </section>
   );
 }
+
+// Volunteer with more than one pathway: pick one to work on. Invitations waiting for an answer come first,
+// then pathways in progress, then finished ones and ones they stepped back from.
+export function JourneyPicker({ churchSlug, journeys, selected }: { churchSlug: string; journeys: Journey[]; selected: string }) {
+  if (journeys.length < 2) return null;
+  return (
+    <nav className="jpick" aria-label="Your pathways">
+      <p className="eyebrow">Your pathways</p>
+      <div className="jpick-list">
+        {journeys.map((j) => {
+          const w = whereIAm(j.steps);
+          const status = j.answer === null ? 'Invitation' : j.answer !== 'accepted' ? 'Stepped back' : w.done === w.total ? 'Finished' : `${w.done} of ${w.total}`;
+          return (
+            <a key={j.id} href={`/?church=${churchSlug}&view=volunteer&journey=${j.id}`} className={`jpick-item${j.id === selected ? ' on' : ''}`} aria-current={j.id === selected ? 'page' : undefined}>
+              <b>{j.role ?? j.pathway}</b>
+              <span className="tiny muted">{j.ministry ?? 'Church-wide'} · {status}</span>
+              {j.answer === 'accepted' && w.done < w.total && <span className="jpick-bar" aria-hidden="true"><i style={{ width: `${w.percent}%` }} /></span>}
+            </a>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

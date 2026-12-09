@@ -117,3 +117,12 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:2
 .invite-paths{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--mf-space-2)}
 .invite-path{display:flex;align-items:center;gap:var(--mf-space-2);margin:0;padding:10px 12px;min-height:44px;border:1px solid var(--mf-line);border-radius:10px;font-weight:500;cursor:pointer}
 .invite-path.on{border-color:var(--mf-accent);box-shadow:inset 0 0 0 1px var(--mf-accent)}
+
+/* Volunteer: pick one pathway */
+.jpick{display:grid;gap:var(--mf-space-2);margin-bottom:var(--mf-space-4)}
+.jpick-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--mf-space-2)}
+.jpick-item{display:grid;gap:4px;padding:12px 14px;min-height:44px;border:1px solid var(--mf-line);border-radius:12px;background:var(--mf-surface);color:inherit;text-decoration:none}
+.jpick-item:hover{border-color:var(--mf-accent)}
+.jpick-item.on{border-color:var(--mf-accent);box-shadow:inset 0 0 0 1px var(--mf-accent)}
+.jpick-bar{display:block;height:4px;border-radius:2px;background:var(--mf-line);overflow:hidden}
+.jpick-bar i{display:block;height:100%;background:var(--mf-accent)}

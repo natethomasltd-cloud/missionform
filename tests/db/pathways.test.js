@@ -44,7 +44,8 @@ test('enrolling puts the person on the foundation once, however many role pathwa
   await who(q, U.ben, 'aal1');
   const [{ e }] = await q(`select enroll($1, $2, $3) as e`, [role, SAM, PERSON.maria]);
   await who(q, U.dana);
-  const [{ e2 }] = await q(`select enroll($1, $2) as e2`, [role, SAM]).catch(() => [{ e2: null }]);
+  const again = await q.try(`select enroll($1, $2)`, [role, SAM]);
+  assert.match(again.error, /already on a pathway for this role/, 'the same role twice is refused (0022)');
   const n = await q(`select count(*)::int as n from enrollments where person_id = $1 and pathway_version_id = $2`, [SAM, foundation]);
   assert.equal(n[0].n, 1);
   assert.ok(e);
