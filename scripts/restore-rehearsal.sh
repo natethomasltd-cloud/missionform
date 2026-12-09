@@ -11,7 +11,9 @@ DUMP="$(mktemp -d)/backup.dump"
 started=$(date +%s)
 pg_dump --format=custom --no-owner --file="$DUMP" "$URL/$SRC"
 psql "$URL/postgres" -qc "drop database if exists $DST with (force);" -c "create database $DST;"
-pg_restore --no-owner --exit-on-error --dbname="$URL/$DST" "$DUMP"
+# Restore through SQL so a newer client can restore into an older server: settings the server doesn't know
+# (transaction_timeout, written by pg_dump 17+) are dropped; anything else that fails stops the rehearsal.
+pg_restore --no-owner --file=- "$DUMP" | grep -v '^SET transaction_timeout' | psql -q -v ON_ERROR_STOP=1 "$URL/$DST" >/dev/null
 took=$(( $(date +%s) - started ))
 
 fingerprint() {
