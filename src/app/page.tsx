@@ -16,6 +16,7 @@ import { myJourneys } from '@/lib/journey';
 import { Declined, Invitation, JourneyHome, JourneyPicker } from '@/components/journey';
 import { whereIAm } from '@/lib/journey';
 import { ApproversCard } from '@/components/approvers';
+import { PageHead } from '@/components/ui';
 
 const ROLE_WORDS: Record<string, string> = {
   church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer',
@@ -62,9 +63,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   return (
     <ChurchShell church={church} churches={churches} perspectives={perspectives} active={view}
       devNote={devAuthEnabled() ? 'Development build · fictional churches only' : undefined}>
-      <div style={{ display: 'grid', gap: 20 }}>
+      <div className="page">
         {sp.err && <p className="notice danger" role="alert">{sp.err}</p>}
-        {sp.ok && <p className="notice" role="status" style={{ background: 'var(--good-bg)', color: 'var(--good)' }}>{sp.ok}</p>}
+        {sp.ok && <p className="notice ok" role="status">{sp.ok}</p>}
         {needsSecondFactor && session.aal !== 'aal2' && (
           <p className="notice warn" role="status">
             You’re signed in without your second step, so you can look around but can’t change anything.{' '}
@@ -74,9 +75,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         {view === 'journey' ? (
           <>
             <section>
-              <p className="eyebrow">{church.branding.displayName ?? church.name}</p>
-              <h2 className="h">Welcome, {first}</h2>
-              <div className="row" style={{ marginTop: 12 }}>
+              <PageHead eyebrow={church.branding.displayName ?? church.name} title={`Welcome, ${first}`} />
+              <div className="row mt-3">
                 {roles.map((r) => <span key={r} className="tag t-teal">{ROLE_WORDS[r] ?? r}</span>)}
                 {church.status === 'implementing' && <span className="tag t-warn">Setting up</span>}
               </div>
@@ -85,27 +85,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
               <section className="card pad" aria-labelledby="ministries">
                 <h3 id="ministries">Ministries</h3>
                 {ministries.length ? (
-                  <div className="list" style={{ marginTop: 8 }}>
+                  <div className="list mt-2">
                     {ministries.map((m) => (
-                      <div key={m.id} className="row" style={{ justifyContent: 'space-between' }}>
+                      <div key={m.id} className="row between">
                         <span><b>{m.name}</b> <span className="muted small">· {m.teams} {m.teams === 1 ? 'team' : 'teams'}</span></span>
                         {m.safeguarding && <span className="tag t-warn">Safeguarding required</span>}
                       </div>
                     ))}
                   </div>
-                ) : <p className="empty" style={{ marginTop: 12 }}>No ministries yet. Your church admin adds them in setup.</p>}
+                ) : <p className="empty mt-3">No ministries yet. Your church admin adds them in setup.</p>}
               </section>
               <section className="card pad" aria-labelledby="knowledge">
                 <h3 id="knowledge">How we do things here</h3>
                 {knowledge.length ? (
-                  <div className="list" style={{ marginTop: 8 }}>
+                  <div className="list mt-2">
                     {knowledge.map((k) => (
-                      <div key={k.id} className="row" style={{ justifyContent: 'space-between' }}>
+                      <div key={k.id} className="row between">
                         <Link href={`/knowledge/${k.id}?church=${church.slug}`}><b>{k.title}</b></Link><span className="tag t-n">Revision {k.revision}</span>
                       </div>
                     ))}
                   </div>
-                ) : <p className="empty" style={{ marginTop: 12 }}>Nothing approved yet. Approved knowledge shows here once a leader signs off on it.</p>}
+                ) : <p className="empty mt-3">Nothing approved yet. Approved knowledge shows here once a leader signs off on it.</p>}
               </section>
             </div>
           </>
@@ -128,26 +128,32 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                   </>
                 );
               })()
-              : <section className="journey card pad" style={{ display: 'grid', gap: 'var(--mf-space-2)' }}><h3>Welcome, {mine.me}.</h3><p className="muted">When a ministry leader invites you to serve, your journey starts here: a few short lessons, a mentor, and your first Sunday.</p></section>
+              : <section className="journey card pad stack-sm"><h3>Welcome, {mine.me}.</h3><p className="muted">When a ministry leader invites you to serve, your journey starts here: a few short lessons, a mentor, and your first Sunday.</p></section>
             ) : (
-              <section className={lead || mentees ? '' : 'card pad'}>
-                <h2 className="h">{COMING[view][0]}</h2>
-                {view === 'admin' && setupOpen !== null && (
-                  <div className="row" style={{ marginTop: 16, justifyContent: 'space-between' }}>
-                    <span>{church.status === 'live' ? 'Live. Change your name, colours, structure and people in setup.' : setupOpen ? `${setupOpen} ${setupOpen === 1 ? 'thing' : 'things'} before you launch.` : 'Everything is ready to launch.'}</span>
-                    <Link className="btn pri" href={`/setup?church=${church.slug}`}>{church.status === 'live' ? 'Open setup' : 'Set up and launch'}</Link>
-                  </div>
-                )}
-                {!lead && !mentees && view !== 'admin' && <p className="empty" style={{ marginTop: 16 }}>{COMING[view][1]}</p>}
-              </section>
+              <>
+                <PageHead
+                  eyebrow={`${view === 'admin' ? 'Administrator' : view === 'leader' ? 'Ministry leader' : 'Mentor'} · ${church.branding.displayName ?? church.name}`}
+                  title={COMING[view][0]}
+                  lede={view === 'admin' && setupOpen !== null ? (church.status === 'live' ? 'Live. Change your name, colours, structure and people in setup.' : setupOpen ? `${setupOpen} ${setupOpen === 1 ? 'thing' : 'things'} before you launch.` : 'Everything is ready to launch.') : undefined}
+                  actions={view === 'admin' ? <Link className="btn pri" href={`/setup?church=${church.slug}`}>{church.status === 'live' ? 'Open setup' : 'Set up and launch'}</Link> : undefined} />
+                {!lead && !mentees && view !== 'admin' && <p className="empty">{COMING[view][1]}</p>}
+              </>
             )}
             {mentees && <MentorView churchSlug={church.slug} mentees={mentees.mentees} />}
             {lead && <LeaderView churchSlug={church.slug} ministry={ministry} data={lead} />}
-            {readers && <NoteReadersCard churchSlug={church.slug} readers={readers} />}
-            {pw && <PathwaysAdminCard churchSlug={church.slug} {...pw} />}
-            {(view === 'admin' || view === 'leader') && lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}
-            {tpl && <TemplatesCard churchSlug={church.slug} {...tpl} />}
-            {appr && <ApproversCard churchSlug={church.slug} {...appr} />}
+            {view === 'admin' ? (
+              <div className="page-2col">
+                <div className="col">
+                  {pw && <PathwaysAdminCard churchSlug={church.slug} {...pw} />}
+                  {lib && <KnowledgeLibrary churchSlug={church.slug} {...lib} />}
+                  {appr && <ApproversCard churchSlug={church.slug} {...appr} />}
+                </div>
+                <div className="col">
+                  {readers && <NoteReadersCard churchSlug={church.slug} readers={readers} />}
+                  {tpl && <TemplatesCard churchSlug={church.slug} {...tpl} />}
+                </div>
+              </div>
+            ) : view === 'leader' && lib ? <KnowledgeLibrary churchSlug={church.slug} {...lib} /> : null}
           </>
         )}
       </div>

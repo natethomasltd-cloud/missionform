@@ -25,7 +25,7 @@ const NONE: Filters = { q: '', ministry: '', kind: '', status: '' };
 function Status({ row }: { row: LibraryRow }) {
   if (row.archived) return <span className="tag t-n">Archived</span>;
   return (
-    <span className="row" style={{ gap: 6 }}>
+    <span className="row gap-2">
       {row.live_revision ? <span className="tag t-good">Approved</span> : <span className="tag t-n">Not yet approved</span>}
       {row.starter && !row.live_revision && <span className="tag t-warn">Starter</span>}
       {row.open_status === 'in_review' && <span className="tag t-warn">Waiting for review</span>}
@@ -54,7 +54,7 @@ export function LibraryTable({ churchSlug, rows }: { churchSlug: string; rows: L
   });
   const filtered = f.q || f.ministry || f.kind || f.status;
 
-  if (!rows.length) return <p className="empty" style={{ margin: '0 22px 22px' }}>No documents yet. Start with the one volunteers ask about most.</p>;
+  if (!rows.length) return <p className="empty sec-body">No documents yet. Start with the one volunteers ask about most.</p>;
   return (
     <>
       <div className="lib-filters" role="search" aria-label="Filter documents">
@@ -75,7 +75,7 @@ export function LibraryTable({ churchSlug, rows }: { churchSlug: string; rows: L
         {filtered && <button type="button" className="btn sm" onClick={() => set(NONE)}>Clear</button>}
       </div>
       {shown.length ? (
-        <div style={{ overflowX: 'auto', padding: '0 22px 12px' }}>
+        <div className="sec-body table-wrap">
           <table>
             <thead><tr><th>Document</th><th>Ministry</th><th>Status</th><th>Last revised</th><th>Owner</th></tr></thead>
             <tbody>
@@ -91,7 +91,7 @@ export function LibraryTable({ churchSlug, rows }: { churchSlug: string; rows: L
             </tbody>
           </table>
         </div>
-      ) : <p className="empty" style={{ margin: '0 22px 22px' }}>Nothing matches these filters. <button type="button" className="btn sm" onClick={() => set(NONE)}>Clear filters</button></p>}
+      ) : <p className="empty sec-body">Nothing matches these filters. <button type="button" className="btn sm" onClick={() => set(NONE)}>Clear filters</button></p>}
     </>
   );
 }

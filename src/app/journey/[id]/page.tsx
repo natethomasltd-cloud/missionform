@@ -58,19 +58,19 @@ export default async function StepPage({ params, searchParams }: {
       devNote={devAuthEnabled() ? 'Development build · fictional churches only' : undefined}>
       <article className="jpage">
         <Link href={back} className="back" style={{ display: 'inline-flex', alignItems: 'center' }}>← {j.role ?? j.pathway} pathway</Link>
-        <header style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+        <header className="stack-sm">
           <p className="eyebrow" style={{ color: 'var(--mf-accent-text)' }}>{step.stage_name}{documentTitle && l ? ` · ${documentTitle}` : ''}</p>
           <h2 className="h">{step.title}</h2>
-          {step.state === 'done' && <span className="tag t-good" style={{ justifySelf: 'start' }}>Done</span>}
+          {step.state === 'done' && <span className="tag t-good self-start">Done</span>}
           {step.updated && <p className="notice warn">Updated since you did it. The words below are the current ones your church approved.</p>}
         </header>
         {sp.err && <p className="notice danger" role="alert">{sp.err}</p>}
-        {sp.ok && <p className="notice" role="status" style={{ background: 'var(--mf-success-bg)', color: 'var(--mf-success)' }}>{sp.ok}</p>}
+        {sp.ok && <p className="notice ok" role="status">{sp.ok}</p>}
 
         {step.record_id && !lesson ? (
           <p className="empty">This lesson isn’t ready yet. {church.branding.displayName ?? church.name} is still approving the words, and it will appear here as soon as they do.</p>
         ) : l ? (
-          <div className="card" style={{ overflow: 'hidden' }}>
+          <div className="card clip">
             {l.why && <div className="lsec"><h4>Why this matters</h4><p>{l.why}</p></div>}
             {l.heart && <div className="lsec"><h4>The heart behind it</h4><p>{l.heart}</p></div>}
             {!!l.how?.length && <div className="lsec"><h4>How we do it here</h4><ol style={{ margin: 0, paddingLeft: 20 }}>{l.how.map((h, i) => <li key={i} style={{ marginBottom: 6 }}>{h}</li>)}</ol></div>}
@@ -79,14 +79,14 @@ export default async function StepPage({ params, searchParams }: {
             {documentTitle && <div className="lsec"><p style={{ font: 'var(--mf-type-source)', color: 'var(--mf-muted)' }}>Source: {documentTitle}, approved by your church</p></div>}
           </div>
         ) : (
-          <div className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+          <div className="card pad stack">
             {words && <p>{words}</p>}
             {(ABOUT[step.kind] || !words) && <p>{ABOUT[step.kind] ?? 'A step your church added to this pathway.'}</p>}
           </div>
         )}
 
         {mine && step.state !== 'locked' && (!step.record_id || lesson) && (step.state !== 'done' || canReflect) && (
-          <form className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+          <form className="card pad stack">
             {ids}
             {canReflect && (
               <div>
@@ -107,7 +107,7 @@ export default async function StepPage({ params, searchParams }: {
           </form>
         )}
         {step.kind === 'shadow' && step.state !== 'done' && (
-          <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="pick">
+          <section className="card pad stack" aria-labelledby="pick">
             {j.shadow?.status === 'confirmed' ? (
               <><h3 id="pick">Shadow: {sundayWords(j.shadow.sunday)}{j.mentor ? ` with ${j.mentor}` : ''}</h3><p className="muted">Arrive 45 minutes early. You’ll watch first, then do it with {j.mentor ?? 'your mentor'} beside you.</p></>
             ) : (
@@ -115,7 +115,7 @@ export default async function StepPage({ params, searchParams }: {
                 <h3 id="pick">Pick a Sunday that works for you</h3>
                 {j.shadow?.status === 'requested' && <p className="notice" style={{ background: 'var(--mf-info-bg)', color: 'var(--mf-info)' }}>You asked for {sundayWords(j.shadow.sunday)}. Waiting for {j.mentor ?? 'your mentor'} to confirm.</p>}
                 {j.shadow?.status === 'declined' && <p className="notice warn">{j.mentor ?? 'Your mentor'} can’t do {sundayWords(j.shadow.sunday)}. Pick another Sunday.</p>}
-                <form action={requestShadow} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+                <form action={requestShadow} className="stack-sm">
                   {hidden('church', church.slug)}{hidden('enrollment', j.id)}{hidden('step', step.activity_key)}
                   {nextSundays().map((d) => <button key={d} className="opt" name="sunday" value={d} type="submit" aria-pressed={j.shadow?.sunday === d && j.shadow.status === 'requested'}>{sundayWords(d)}</button>)}
                 </form>

@@ -98,14 +98,14 @@ export default async function PathwayStudio({ params, searchParams }: {
       devNote={devAuthEnabled() ? 'Development build · fictional churches only' : undefined}>
       <div style={{ display: 'grid', gap: 'var(--mf-space-5)', maxWidth: 980 }}>
         <Link className="small" href={`/?church=${church.slug}&view=admin#pathways`}>← Pathways</Link>
-        <header style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+        <header className="stack-sm">
           <p className="eyebrow">{pathway.is_foundation ? 'Church-wide foundations' : `${pathway.role} · ${pathway.ministry}`}</p>
           <h2 className="h">{pathway.name}</h2>
           <details className="small">
             <summary className="muted" style={{ cursor: 'pointer' }}>Rename</summary>
             <form action={renamePathway} className="row" style={{ marginTop: 'var(--mf-space-2)' }}>
               <input type="hidden" name="church" value={church.slug} /><input type="hidden" name="pathway" value={pathway.id} />
-              <input type="text" name="name" defaultValue={pathway.name} aria-label="Pathway name" required maxLength={80} style={{ flex: '1 1 260px', width: 'auto' }} />
+              <input type="text" name="name" defaultValue={pathway.name} aria-label="Pathway name" required maxLength={80} className="grow" />
               <button className="btn sm" type="submit">Save name</button>
             </form>
           </details>
@@ -116,10 +116,10 @@ export default async function PathwayStudio({ params, searchParams }: {
           </div>
         </header>
         {sp.err && <p className="notice danger" role="alert">{sp.err}</p>}
-        {sp.ok && <p className="notice" role="status" style={{ background: 'var(--mf-success-bg)', color: 'var(--mf-success)' }}>{sp.ok}</p>}
+        {sp.ok && <p className="notice ok" role="status">{sp.ok}</p>}
 
         {canBuild && !pathway.archived && (
-          <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+          <section className="card pad stack">
             {draft ? (
               <>
                 <p className="small">Changes go into version {draft.version}. People on the pathway don’t see anything until you publish, and then only people who start after that get it. You can move everyone across afterwards.</p>
@@ -142,7 +142,7 @@ export default async function PathwayStudio({ params, searchParams }: {
           <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)', borderColor: 'var(--mf-caution)' }}>
             <h3>People on an earlier version</h3>
             {olderWithPeople.map((v) => (
-              <form key={v.id} action={moveEveryone} className="row" style={{ justifyContent: 'space-between' }}>
+              <form key={v.id} action={moveEveryone} className="row between">
                 {ids}{hidden('from', v.id)}{hidden('to', latestPublished.id)}
                 <span className="small">{v.on_it} {v.on_it === 1 ? 'person is' : 'people are'} on version {v.version}. Moving them keeps everything they’ve done; steps that are new to them appear in their journey.</span>
                 <button className="btn sm" type="submit">Move {v.on_it === 1 ? 'them' : `all ${v.on_it}`} to version {latestPublished.version}</button>
@@ -151,7 +151,7 @@ export default async function PathwayStudio({ params, searchParams }: {
           </section>
         )}
 
-        <section id="steps" className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-4)' }} aria-label="Stages and steps">
+        <section id="steps" className="card pad stack-lg" aria-label="Stages and steps">
           {definition.stages.map((st, si) => (
             <div key={st.key}>
               <p className="eyebrow">{st.name}</p>
@@ -175,8 +175,8 @@ export default async function PathwayStudio({ params, searchParams }: {
         </section>
 
         {sp.preview && (
-          <section id="preview" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-label="Preview">
-            <div className="row" style={{ justifyContent: 'space-between' }}>
+          <section id="preview" className="stack" aria-label="Preview">
+            <div className="row between">
               <h3>What a volunteer sees on their first day</h3>
               <Link className="small" href={self}>Close preview</Link>
             </div>
@@ -186,13 +186,13 @@ export default async function PathwayStudio({ params, searchParams }: {
           </section>
         )}
 
-        <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+        <section className="card pad stack">
           <h3>Versions</h3>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {versions.map((v) => (
               <li key={v.id} className="row" style={{ justifyContent: 'space-between', padding: 'var(--mf-space-2) 0', borderTop: '1px solid var(--mf-line)' }}>
                 <span>Version {v.version}{v.published_at ? <span className="tiny muted"> · published {v.published_at}</span> : ''}</span>
-                <span className="row" style={{ gap: 6 }}>
+                <span className="row gap-2">
                   <span className={`tag ${v.status === 'published' ? 't-good' : v.status === 'draft' ? 't-warn' : 't-n'}`}>{v.status === 'published' ? 'Published' : v.status === 'draft' ? 'Draft' : 'Archived'}</span>
                   {v.on_it > 0 && <span className="tag t-n">{v.on_it} on it</span>}
                 </span>
@@ -202,9 +202,9 @@ export default async function PathwayStudio({ params, searchParams }: {
         </section>
 
         {canBuild && (
-          <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
+          <section className="card pad stack-lg">
             {!pathway.is_foundation && roles.length > 0 && !pathway.archived && (
-              <form action={duplicatePathway} className="row" style={{ alignItems: 'end' }}>
+              <form action={duplicatePathway} className="row items-end">
                 {ids}
                 <div style={{ flex: '1 1 220px' }}><label htmlFor="role">Copy this pathway for another role</label>
                   <select id="role" name="role" required defaultValue=""><option value="" disabled>Choose a role</option>

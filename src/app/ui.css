@@ -1,0 +1,84 @@
+/* ── MF-DES-001 shared components ──────────────────────────────────────────────────────────────────────────────
+   One place for how MissionForm screens look, matched to reference/design: page headers, section cards, rows,
+   tags, buttons and form rows. Everything here is built from --mf-* tokens. New screens use these classes instead
+   of inline styles (scripts/check-ui.mjs keeps the count of inline styles from growing). */
+
+/* Base adjustments to the prototype's components so they match the references */
+.card{background:var(--mf-raised);border-color:var(--mf-line)}
+.pad{padding:var(--mf-space-5)}
+.btn{font-weight:600;border-color:var(--mf-line-strong);color:var(--mf-ink);background:var(--mf-raised)}
+.btn:hover{background:var(--mf-surface)}
+.btn.pri{background:var(--mf-accent);border-color:var(--mf-accent);color:var(--mf-on-accent)}
+.btn.pri:hover{filter:brightness(.96)}
+.btn.dark{background:var(--mf-nav);border-color:var(--mf-nav);color:var(--mf-nav-ink)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--mf-muted);text-decoration:underline;text-underline-offset:3px}
+.btn[disabled],.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.tag{height:24px;padding:0 8px;border-radius:var(--mf-radius-sm);font-size:12.5px;font-weight:600}
+.t-good{background:var(--mf-success-bg);color:var(--mf-success)}
+.t-warn{background:var(--mf-caution-bg);color:var(--mf-caution)}
+.t-bad{background:var(--mf-action-bg);color:var(--mf-action)}
+.t-info{background:var(--mf-info-bg);color:var(--mf-info)}
+.t-n{background:var(--mf-sunken);color:var(--mf-ink)}
+.eyebrow{font:var(--mf-type-eyebrow);letter-spacing:.12em;text-transform:uppercase;color:var(--mf-muted)}
+h3{font:600 18px/1.35 var(--mf-sans)}
+.notice{border-radius:var(--mf-radius-md);padding:var(--mf-space-3) var(--mf-space-4);font-weight:600}
+.notice.ok{background:var(--mf-success-bg);color:var(--mf-success)}
+.notice.info{background:var(--mf-info-bg);color:var(--mf-info)}
+.notice.danger{background:var(--mf-action-bg);color:var(--mf-action)}
+.notice.warn{background:var(--mf-caution-bg);color:var(--mf-caution)}
+.source{font:var(--mf-type-source);color:var(--mf-muted)}
+
+/* Page header: orange eyebrow, one clear title, actions on the right (reference: "WEEKEND RECAP · DEC 6–7") */
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--mf-space-4);margin-bottom:var(--mf-space-5)}
+.page-head .eyebrow{color:var(--mf-accent-text);margin:0 0 var(--mf-space-2)}
+.page-head h1{font:var(--mf-type-title);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.page-head p.lede{color:var(--mf-muted);margin-top:var(--mf-space-2);max-width:68ch}
+.page-head .actions{display:flex;flex-wrap:wrap;gap:var(--mf-space-2)}
+@media(max-width:700px){.page-head h1{font:var(--mf-type-title-mobile)}}
+
+/* Section card: title left, context right, a rule under it, then rows divided by rules ("Needs your attention") */
+.sec{display:grid;gap:var(--mf-space-4);padding:var(--mf-space-5)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--mf-space-2);padding-bottom:var(--mf-space-3);border-bottom:1px solid var(--mf-line)}
+.sec-head h3{margin:0}
+.sec-head .meta{font-size:13px;color:var(--mf-muted)}
+.sec-intro{color:var(--mf-muted);font-size:14px;margin-top:calc(-1 * var(--mf-space-2))}
+.rows{display:grid}
+.rows>*{padding:var(--mf-space-3) 0;border-top:1px solid var(--mf-line)}
+.rows>*:first-child{border-top:0;padding-top:0}
+.row-split{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--mf-space-3)}
+.form-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--mf-space-2)}
+.form-row>input[type=text],.form-row>input[type=search],.form-row>select,.form-row>.grow{flex:1 1 200px;width:auto}
+.form-row>.btn{flex:none}
+.stack{display:grid;gap:var(--mf-space-3)}
+.empty{border-radius:var(--mf-radius-md)}
+
+/* Page layouts: one column, or a main column with a side column on wide screens */
+.page{display:grid;gap:var(--mf-space-5)}
+.page-2col{display:grid;gap:var(--mf-space-5);grid-template-columns:minmax(0,1fr)}
+.page-2col>.col{display:grid;gap:var(--mf-space-5);align-content:start}
+@media(min-width:1180px){.page-2col{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}}
+
+/* Phone: the sidebar becomes a compact header; the page starts right under it */
+@media(max-width:900px){.frame{grid-template-rows:auto 1fr;align-content:start}}
+
+/* Small layout helpers, token-based, for the common cases (instead of inline styles) */
+.stack-sm{display:grid;gap:var(--mf-space-2)}.stack-lg{display:grid;gap:var(--mf-space-4)}
+.between{justify-content:space-between}.items-end{align-items:flex-end}.self-start{justify-self:start}
+.m0{margin:0}.mt-1{margin-top:var(--mf-space-1)}.mt-2{margin-top:var(--mf-space-2)}.mt-3{margin-top:var(--mf-space-3)}
+.gap-2{gap:var(--mf-space-2)}.w-auto{width:auto}.fw-500{font-weight:500}.clip{overflow:hidden}
+.grow{flex:1 1 260px;width:auto}.grow-sm{flex:1 1 150px}
+.ta-short{min-height:72px}
+.text-caution{color:var(--mf-caution)}
+.divided{border-top:1px solid var(--mf-line);padding-top:var(--mf-space-3)}
+.px-pad{padding:0 var(--mf-space-5) var(--mf-space-3)}
+.who-pick .btn[aria-current=page]{background:var(--mf-nav);border-color:var(--mf-nav);color:var(--mf-nav-ink)}
+/* Section header inside a card whose body is a table or full-width list */
+.sec-top{display:grid;gap:var(--mf-space-3);padding:var(--mf-space-5) var(--mf-space-5) var(--mf-space-3)}
+.sec-top .sec-intro{margin:0}
+.sec-body{padding:0 var(--mf-space-5) var(--mf-space-4)}
+.sec-foot{padding:var(--mf-space-4) var(--mf-space-5) var(--mf-space-5);border-top:1px solid var(--mf-line)}
+details.more>summary{cursor:pointer;color:var(--mf-accent-text);font-size:13px;font-weight:600;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"+ "}
+details.more[open]>summary::before{content:"− "}
+.table-wrap{overflow-x:auto}

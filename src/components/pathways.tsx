@@ -15,17 +15,17 @@ export function PathwaysAdminCard({ churchSlug, versions, adopted, roles, canBui
   const ministryTemplates = adopted.filter((a) => a.family !== 'church_wide');
   return (
     <div className="card" id="pathways">
-      <div className="pad">
-        <h3>Pathways</h3>
-        <p className="small muted" style={{ marginTop: 4 }}>Build a pathway from a template you’ve adopted, check its stages, then publish it. Everyone starts with your church-wide foundations; nobody repeats them for a second team. Changing a published pathway makes a new version; people already on it keep theirs.</p>
+      <div className="sec-top">
+        <div className="sec-head"><h3>Pathways</h3>{versions.length > 0 && <span className="meta">{versions.filter((v) => v.status === 'published').length} published</span>}</div>
+        <p className="sec-intro">Build a pathway from a template you’ve adopted, check its stages, then publish it. Everyone starts with your church-wide foundations; nobody repeats them for a second team. Changing a published pathway makes a new version; people already on it keep theirs.</p>
       </div>
-      <div className="list" style={{ padding: '0 22px 12px' }}>
+      <div className="rows sec-body">
         {versions.length === 0 && <p className="muted small">No pathways yet.</p>}
         {versions.map((v) => (
           <div key={v.id} style={{ display: 'grid', gap: 8 }}>
-            <div className="row" style={{ justifyContent: 'space-between' }}>
+            <div className="row between">
               <span><Link href={`/pathways/${v.pathway_id}?church=${churchSlug}`}><b>{v.pathway}</b></Link> <span className="muted small">· version {v.version}{v.is_foundation ? ' · foundation' : v.role ? ` · ${v.role}${v.ministry ? `, ${v.ministry}` : ''}` : ''}</span></span>
-              <span className="row" style={{ gap: 6 }}><span className={`tag ${STATUS[v.status][1]}`}>{STATUS[v.status][0]}</span>{v.enrolled > 0 && <span className="tag t-n">{v.enrolled} on it</span>}</span>
+              <span className="row gap-2"><span className={`tag ${STATUS[v.status][1]}`}>{STATUS[v.status][0]}</span>{v.enrolled > 0 && <span className="tag t-n">{v.enrolled} on it</span>}</span>
             </div>
             <p className="tiny">{v.stages.map((s) => `${s.name} (${s.steps})`).join(' → ')}</p>
             {canBuild && v.status === 'draft' && (
@@ -35,7 +35,7 @@ export function PathwaysAdminCard({ churchSlug, versions, adopted, roles, canBui
         ))}
       </div>
       {canBuild && (
-        <div className="pad" style={{ borderTop: '1px solid var(--line)', display: 'grid', gap: 12 }}>
+        <div className="pad stack divided">
           {!foundations ? <p className="small muted">Adopt the Church-wide foundations template first.</p> : (
             <form action={buildPathway} className="row">{hidden('church', churchSlug)}{hidden('template', foundations.version_id)}
               <button className="btn sm" type="submit">{versions.some((v) => v.is_foundation) ? 'Start a new version of the foundations' : 'Build the foundations pathway'}</button></form>
