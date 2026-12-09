@@ -20,7 +20,7 @@ MissionForm is a multi-church platform: **Ministry Knowledge** (a church's appro
 - **History never moves.** Approved knowledge revisions, published pathway versions, activity events and readiness confirmations are immutable. New facts are new rows.
 - **No scores.** Nothing measures or ranks spiritual maturity, people or volunteers. Readiness is a person's decision, recorded with their name and date.
 - **Starter content is not approved content.** Theological, operational, safeguarding and emergency content needs a named church approver before volunteers see it. AI output is always a draft.
-- **Planning Center:** read-only until separately authorized; match on Planning Center IDs, never email alone; never build on a capability not yet verified against the fictional development organization.
+- **Planning Center:** read-only, except workflow cards, which MissionForm creates and moves (MF-D-36, `docs/PLANNING_CENTER_WORKFLOWS.md`): idempotent, guarded by the expected current step, never deleted. Match on Planning Center IDs, never email alone; never build on a capability not yet verified against the fictional development organization.
 - **Fictional data only.** No real church, person, Planning Center organization or credential without the founder's written authorization. No paid services or deploys without founder approval.
 - **Branding is configuration.** Church names, colours and logos come from the `churches` row. "Built with MissionForm" stays discreet.
 - **No secrets** in code, tests, logs, prompts or commits.
