@@ -112,3 +112,8 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:2
 .lib-filters{display:flex;flex-wrap:wrap;gap:var(--mf-space-2);align-items:center;padding:0 22px 12px}
 .lib-filters input[type=search]{flex:2 1 200px;width:auto;min-height:40px}
 .lib-filters select{flex:1 1 150px;width:auto;min-height:40px}
+
+/* Invite: pathway choices */
+.invite-paths{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--mf-space-2)}
+.invite-path{display:flex;align-items:center;gap:var(--mf-space-2);margin:0;padding:10px 12px;min-height:44px;border:1px solid var(--mf-line);border-radius:10px;font-weight:500;cursor:pointer}
+.invite-path.on{border-color:var(--mf-accent);box-shadow:inset 0 0 0 1px var(--mf-accent)}

@@ -92,8 +92,17 @@ export async function leaderDashboard(session: Session, churchId: string, minist
     const mentors = await q<{ id: string; name: string; ministry_id: string | null }>(
       `select distinct p.id, p.display_name as name, cm.ministry_id from church_memberships cm join people p on p.id = cm.person_id
         where cm.church_id = $1 and cm.revoked_at is null and cm.role in ('mentor', 'ministry_leader') order by p.display_name`, [churchId]);
-    const everyone = await q<{ id: string; name: string }>(
-      `select id, display_name as name from people where church_id = $1 and archived_at is null order by display_name`, [churchId]);
+    // Everyone in the church, with the ministries they're already connected to (a role there, or a pathway there),
+    // so the invitation can list that ministry's people first.
+    const everyone = await q<{ id: string; name: string; ministry_ids: string[] }>(
+      `select p.id, p.display_name as name,
+              coalesce(array(select distinct x from (
+                select cm.ministry_id as x from church_memberships cm where cm.person_id = p.id and cm.revoked_at is null
+                union select pathway_version_ministry(e.pathway_version_id) from enrollments e where e.person_id = p.id) s
+               where x is not null), '{}') as ministry_ids
+         from people p where p.church_id = $1 and p.archived_at is null order by p.display_name`, [churchId]);
+    // How many people each mentor is walking with now, across ministries (0021), to spread the load.
+    const load = new Map((await q<{ person_id: string; walking_with: number }>(`select * from mentor_load($1)`, [churchId])).map((r) => [r.person_id, r.walking_with]));
     const published = await q<{ id: string; label: string; ministry_id: string | null }>(
       `select v.id, p.name || ' · version ' || v.version as label, pathway_version_ministry(v.id) as ministry_id from pathway_versions v join pathways p on p.id = v.pathway_id
         where v.church_id = $1 and v.status = 'published' and not p.is_foundation and p.archived_at is null
@@ -103,7 +112,7 @@ export async function leaderDashboard(session: Session, churchId: string, minist
     return {
       ministries: ministries.map((m) => ({ ...m, leader: m.leader ? firstName(m.leader) : null })),
       people: list, updates: updates.map((u) => ({ ...u, on: day(u.on), read: u.read.map(firstName) })),
-      mentors: mentors.map((m) => ({ ...m, name: clean(m.name) })), everyone: everyone.map((p) => ({ ...p, name: clean(p.name) })), published,
+      mentors: mentors.map((m) => ({ ...m, name: clean(m.name), load: load.get(m.id) ?? 0 })), everyone: everyone.map((p) => ({ ...p, name: clean(p.name) })), published,
     };
   });
 }

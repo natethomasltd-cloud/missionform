@@ -1,5 +1,6 @@
 import type { Person } from '@/lib/mentoring';
 import { sundayWords } from '@/lib/sundays';
+import { InviteForm } from './invite';
 import { acknowledgeUpdate, answerShadow, changeMentor, invite, markSafeguarding, publishUpdate, recordConversation, setNoteReaders, writeEncouragement, writeFeedback } from '@/app/leading/actions';
 
 // Mentor and ministry leader views (MF-017), from the prototype (reference/riverbend: vMentor, vLeader) in the
@@ -62,7 +63,7 @@ export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentee
 type LeaderData = {
   ministries: { id: string; name: string; leader: string | null; safeguarding: boolean }[];
   people: Person[]; updates: { id: string; title: string; ministry: string; ministry_id: string; on: string; read: string[] }[];
-  mentors: { id: string; name: string; ministry_id: string | null }[]; everyone: { id: string; name: string }[];
+  mentors: { id: string; name: string; ministry_id: string | null; load: number }[]; everyone: { id: string; name: string; ministry_ids: string[] }[];
   published: { id: string; label: string; ministry_id: string | null }[];
 };
 
@@ -231,16 +232,7 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
       {data.published.length > 0 && (
         <section id="invite" className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="inv">
           <h3 id="inv">Invite someone by name</h3>
-          <form action={invite} style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
-            {ids()}
-            <div className="row" style={{ alignItems: 'end' }}>
-              <div style={{ flex: '1 1 160px' }}><label htmlFor="ip">Person</label><select id="ip" name="person" required defaultValue=""><option value="" disabled>Choose</option>{data.everyone.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-              <div style={{ flex: '1 1 200px' }}><label htmlFor="iv">Pathway</label><select id="iv" name="version" required defaultValue={data.published.find((v) => !ministry || v.ministry_id === ministry)?.id}>{data.published.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</select></div>
-              <div style={{ flex: '1 1 160px' }}><label htmlFor="im">Mentor</label><select id="im" name="mentor" defaultValue=""><option value="">No mentor yet</option>{data.mentors.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
-            </div>
-            <div><label htmlFor="msg">A personal word (they’ll see it on their invitation)</label><textarea id="msg" name="message" placeholder="I noticed how you welcome people. I’d love to walk with you as you get started." style={{ minHeight: 72 }} /></div>
-            <button className="btn pri" type="submit" style={{ justifySelf: 'start' }}>Send invitation</button>
-          </form>
+          <InviteForm action={invite} hiddenFields={ids()} ministries={data.ministries} people={data.everyone} pathways={data.published} mentors={data.mentors} initialMinistry={ministry} />
         </section>
       )}
     </div>
