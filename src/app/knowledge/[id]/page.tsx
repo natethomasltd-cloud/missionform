@@ -7,7 +7,7 @@ import { churchHome, myChurches } from '@/lib/church';
 import { record, CATEGORY_WORDS, isLesson, type Body, type Revision } from '@/lib/knowledge';
 import { LessonFields, LessonView } from '@/components/lesson';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
-import { decide, newRevision, saveDraft, setArchived } from '../actions';
+import { decide, includeEverywhere, newRevision, saveDraft, setArchived, stopIncluding } from '../actions';
 import { publishUpdate } from '@/app/leading/actions';
 
 const STATUS: Record<string, [string, string]> = {
@@ -48,7 +48,22 @@ export default async function KnowledgePage({ params, searchParams }: {
   if (!church) redirect('/');
   const data = await record(session, church.id, id);
   if (!data) notFound(); // not found and not allowed look the same, on purpose
-  const { rec, revisions, liveRevisionId, impact, ministries } = data;
+  const { rec, revisions, liveRevisionId, impact, ministries, includes, canBuild, stages, allMinistries } = data;
+  // Where this document can be included automatically (MF-D-30): the church-wide foundations, which every pathway
+  // builds on, or every pathway of one ministry. A ministry's own document only goes into that ministry's pathways.
+  const DEFAULT_STAGES: Record<string, [string, string][]> = { church: [['belong', 'Belong'], ['understand', 'Understand']], ministry: [['equip', 'Equip'], ['grow', 'Grow']] };
+  const stagesFor = (m: string | null) => {
+    const found = stages.filter((x) => x.ministry_id === m).map((x) => [x.key, x.name] as [string, string]);
+    return found.length ? found : DEFAULT_STAGES[m ? 'ministry' : 'church'];
+  };
+  const scopes: [string | null, string][] = rec.ministry_id
+    ? [[rec.ministry_id, `Every ${rec.ministry} pathway`]]
+    : [[null, 'Every pathway (church-wide foundations)'], ...allMinistries.map((m) => [m.id, `Every ${m.name} pathway`] as [string, string])];
+  const taken = new Set(includes.map((i) => i.ministry_id ?? 'church'));
+  const choices = scopes.filter(([m]) => !taken.has(m ?? 'church'))
+    .flatMap(([m, label]) => stagesFor(m).map(([k, n]) => ({ value: `${m ?? 'church'}|${k}`, label: `${label} · ${n}` })));
+  const preferred = rec.ministry_id ? `${rec.ministry_id}|equip` : rec.category === 'belief' ? 'church|belong' : 'church|understand';
+  const stageName = (m: string | null, k: string) => stagesFor(m).find(([x]) => x === k)?.[1] ?? k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
   const published = impact.filter((i) => i.status === 'published');
   const peopleNow = published.reduce((n, i) => n + i.people_on_it, 0);
   const affected = [...new Map(published.filter((i) => i.ministry_id).map((i) => [i.ministry_id!, i.ministry!])).entries()];
@@ -121,6 +136,28 @@ export default async function KnowledgePage({ params, searchParams }: {
                 </div>
               </form>
             )}
+          </section>
+        )}
+        {(canBuild || includes.length > 0) && rec.can_edit && !rec.archived && (
+          <section id="include" className="card pad" aria-labelledby="inch" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+            <h3 id="inch">Include automatically</h3>
+            <p className="small muted">Put this in every pathway, or every pathway in a ministry, at the stage you choose. Pathways built later get it too. People already on a pathway stay on their version until you move everyone.</p>
+            {includes.map((i) => (
+              <div key={i.id} className="row" style={{ justifyContent: 'space-between', borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-2)' }}>
+                <span><b>{i.ministry ? `Every ${i.ministry} pathway` : 'Every pathway'}</b> <span className="small muted">· {stageName(i.ministry_id, i.stage_key)} · added by {i.added_by} on {day(i.added_at)}</span></span>
+                {canBuild && <form action={stopIncluding}>{hidden('church', church.slug)}{hidden('record', rec.id)}{hidden('rule', i.id)}<button className="btn sm" type="submit">Stop including</button></form>}
+              </div>
+            ))}
+            {canBuild && choices.length > 0 && (
+              <form action={includeEverywhere} className="row" style={{ borderTop: includes.length ? '1px solid var(--mf-line)' : undefined, paddingTop: includes.length ? 'var(--mf-space-3)' : undefined }}>
+                {hidden('church', church.slug)}{hidden('record', rec.id)}
+                <select name="where" aria-label="Where to include it" defaultValue={choices.some((c) => c.value === preferred) ? preferred : choices[0].value} style={{ flex: '1 1 260px', width: 'auto' }}>
+                  {choices.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                </select>
+                <button className="btn pri sm" type="submit">Include</button>
+              </form>
+            )}
+            {!live && <p className="tiny muted">Volunteers see the lesson once this document is approved.</p>}
           </section>
         )}
         {(rec.can_edit || rec.can_approve) && open && (

@@ -118,3 +118,50 @@ export async function adoptTemplate(form: FormData) {
   const msg = made ? `Adopted. ${made} ${made === 1 ? 'document is' : 'documents are'} now waiting for your named approvers.` : 'Already adopted. Nothing new to add.';
   redirect(`${where(slug)}&ok=${encodeURIComponent(msg)}#templates`);
 }
+
+// MF-D-30: approve everything waiting for the signed-in approver at once. approve_all() decides each revision
+// through the same workflow and named-approver checks as the Approve button, so each carries their name.
+export async function approveAll(form: FormData) {
+  const slug = Slug.parse(form.get('church'));
+  const sensitive = form.get('sensitive') === 'on'; const blanks = form.get('blanks') === 'on';
+  let rows: { outcome: string }[] = [];
+  await run(where(slug), async (q) => {
+    rows = await q<{ outcome: string }>(`select outcome from approve_all((select id from churches where slug = $1), $2, $3)`, [slug, sensitive, blanks]);
+  });
+  const n = (o: string) => rows.filter((r) => r.outcome === o).length;
+  const approved = n('approved'); const left = n('needs_own_review') + n('has_blanks') + n('refused');
+  const msg = approved
+    ? `Approved ${approved} ${approved === 1 ? 'document' : 'documents'} in your name.${left ? ` ${left} left for their own review.` : ''}`
+    : 'Nothing approved. Tick a box to include the ones held back, or open each one to review it.';
+  redirect(`${where(slug)}&ok=${encodeURIComponent(msg)}#library`);
+}
+
+// MF-D-30: include a document in every pathway (the church-wide foundations) or every pathway of a ministry, at a
+// stage. Matching pathways get it now: a new published version, or their open draft. People stay on their version.
+export async function includeEverywhere(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const record = Id.parse(form.get('record'));
+  const [scope, stage] = String(form.get('where') ?? '').split('|');
+  const ministry = scope === 'church' ? null : Id.parse(scope);
+  const stageKey = z.string().regex(/^[a-z0-9_]{1,40}$/).parse(stage);
+  let out: { pathway: string; outcome: string; version: number }[] = [];
+  await run(where(slug, record), async (q) => {
+    const [r] = await q<{ id: string }>(
+      `insert into pathway_includes (church_id, record_id, ministry_id, stage_key, added_by)
+       select k.church_id, k.id, $2, $3, my_person_id(k.church_id) from knowledge_records k where k.id = $1 returning id`, [record, ministry, stageKey]);
+    out = await q(`select pathway, outcome, version from apply_pathway_include($1)`, [r.id]);
+  });
+  const said = (o: string) => out.filter((r) => r.outcome === o).map((r) => (o === 'published' ? `${r.pathway} (version ${r.version})` : r.pathway));
+  const parts = [
+    said('published').length && `Published in ${said('published').join(', ')}.`,
+    said('draft').length && `Added to the open draft of ${said('draft').join(', ')}: publish it from the pathway studio.`,
+    said('already').length && `${said('already').join(', ')} already ${said('already').length === 1 ? 'teaches' : 'teach'} it.`,
+  ].filter(Boolean);
+  const msg = `Included. ${parts.join(' ') || 'No pathways yet: it will be added to each one as it is built.'}${said('published').length ? ' People already on a pathway stay on their version until you move everyone in the studio.' : ''}`;
+  redirect(`${where(slug, record)}&ok=${encodeURIComponent(msg)}#include`);
+}
+
+export async function stopIncluding(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const record = Id.parse(form.get('record')); const id = Id.parse(form.get('rule'));
+  await run(where(slug, record), (q) => q(`update pathway_includes set removed_at = now() where id = $1`, [id]));
+  redirect(`${where(slug, record)}&ok=${encodeURIComponent('Stopped. New pathways won’t get it automatically. Pathways that already teach it keep it until you edit them.')}#include`);
+}

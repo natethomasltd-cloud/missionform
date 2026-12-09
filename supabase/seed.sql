@@ -130,3 +130,9 @@ insert into external_ids (church_id, provider, external_org_id, external_type, e
 insert into sync_runs (church_id, finished_at, outcome, counts) values
   ('10000000-0000-4000-8000-000000000001', now(), 'ok', '{"people":1}'),
   ('10000000-0000-4000-8000-000000000002', now(), 'ok', '{"people":1}');
+
+-- Documents included in pathways automatically (0019): Riverbend's welcome lesson in every First Impressions
+-- pathway; Cedar Hill's medical emergency plan in its church-wide foundations.
+insert into pathway_includes (church_id, record_id, ministry_id, stage_key, added_by) values
+  ('10000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000001', '12000000-0000-4000-8000-000000000001', 'equip', '20000000-0000-4000-8000-000000000001'),
+  ('10000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', null, 'understand', '20000000-0000-4000-8000-000000000005');

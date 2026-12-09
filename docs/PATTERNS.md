@@ -69,6 +69,10 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 - **Every run is recorded** with counts and per-request diagnostics (status, rate-limit headers, reasons), so "why didn't it sync?" has an answer.
 - **Verify before building.** Capabilities are marked verified, secondary or to-verify (`PLANNING_CENTER_CAPABILITIES.md` in Studio OS); no screen depends on an unverified one.
 
+**Standing rules make new versions, never edit old ones** (0019, MF-D-30). A rule that should reach many versioned things ("include this document in every First Impressions pathway") is stored as its own row and applied by writing new versions: the open draft if one exists, otherwise a new published version. People on an older version stay on it until someone moves them. Builds made later apply the rule to their first draft. Removing the rule stops future applications and changes nothing already built.
+
+**Bulk decisions are many single decisions** (MF-D-30). "Approve all" runs the same per-row update as the single Approve button, inside a savepoint each, so every row passes the same triggers, carries the same name and date, and one refusal doesn't undo the rest. Anything that deserves its own reading (safeguarding, emergency, unfilled blanks) is held back unless the person says otherwise.
+
 ## 7. Database migrations and version control — *Proven*
 
 - Numbered SQL files, applied in order by `scripts/db-reset.sh`; never edited once merged to `main` (`0004` and `0005` change behaviour by replacing functions and policies in a new file).

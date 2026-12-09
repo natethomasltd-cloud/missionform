@@ -30,8 +30,13 @@ async function run(path: string, fn: Parameters<typeof withUser>[1]) {
 export async function buildPathway(form: FormData) {
   const slug = Slug.parse(form.get('church')); const template = Id.parse(form.get('template'));
   const role = form.get('role') ? Id.parse(form.get('role')) : null;
-  await run(view(slug, 'admin'), (q) => q(`select build_pathway_from_template((select id from churches where slug = $1), $2, $3)`, [slug, template, role]));
-  go(view(slug, 'admin'), 'ok', 'Draft pathway built. Check its stages, then publish it.', '#pathways');
+  let included = 0;
+  await run(view(slug, 'admin'), async (q) => {
+    const [{ v }] = await q<{ v: string }>(`select build_pathway_from_template((select id from churches where slug = $1), $2, $3) as v`, [slug, template, role]);
+    // Documents marked "include in every pathway" (0019) join the new draft straight away.
+    included = (await q<{ n: number }>(`select include_in_draft($1) as n`, [v]))[0].n;
+  });
+  go(view(slug, 'admin'), 'ok', `Draft pathway built${included ? `, with ${included} ${included === 1 ? 'document' : 'documents'} you include in every pathway` : ''}. Check its stages, then publish it.`, '#pathways');
 }
 
 export async function publishPathway(form: FormData) {
