@@ -7,7 +7,7 @@ import { churchHome, myChurches } from '@/lib/church';
 import { studio, type Activity } from '@/lib/pathways';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { JourneyHome } from '@/components/journey';
-import { addStep, duplicatePathway, moveEveryone, moveStep, publishFromStudio, removeStep, setPathwayArchived, startDraft, updateStep } from '../actions';
+import { addStep, duplicatePathway, moveEveryone, renamePathway, moveStep, publishFromStudio, removeStep, setPathwayArchived, startDraft, updateStep } from '../actions';
 
 // What each kind of step is, in the church's words, and who marks it done (the engine decides; this only explains).
 const KIND: Record<string, [string, string]> = {
@@ -101,6 +101,14 @@ export default async function PathwayStudio({ params, searchParams }: {
         <header style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
           <p className="eyebrow">{pathway.is_foundation ? 'Church-wide foundations' : `${pathway.role} · ${pathway.ministry}`}</p>
           <h2 className="h">{pathway.name}</h2>
+          <details className="small">
+            <summary className="muted" style={{ cursor: 'pointer' }}>Rename</summary>
+            <form action={renamePathway} className="row" style={{ marginTop: 'var(--mf-space-2)' }}>
+              <input type="hidden" name="church" value={church.slug} /><input type="hidden" name="pathway" value={pathway.id} />
+              <input type="text" name="name" defaultValue={pathway.name} aria-label="Pathway name" required maxLength={80} style={{ flex: '1 1 260px', width: 'auto' }} />
+              <button className="btn sm" type="submit">Save name</button>
+            </form>
+          </details>
           <div className="row">
             {pathway.archived && <span className="tag t-n">Archived · nobody new can join</span>}
             {draft ? <span className="tag t-warn">Editing draft · version {draft.version}</span> : <span className="tag t-good">Published · version {shown.version}</span>}

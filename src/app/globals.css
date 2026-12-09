@@ -107,3 +107,8 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:2
 .add-many-actions{display:flex;flex-wrap:wrap;gap:var(--mf-space-2);justify-content:flex-end}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--mf-accent-text)}
 .btn.ghost:hover{background:var(--mf-surface-2, rgba(0,0,0,.04))}
+
+/* Knowledge library filters */
+.lib-filters{display:flex;flex-wrap:wrap;gap:var(--mf-space-2);align-items:center;padding:0 22px 12px}
+.lib-filters input[type=search]{flex:2 1 200px;width:auto;min-height:40px}
+.lib-filters select{flex:1 1 150px;width:auto;min-height:40px}
