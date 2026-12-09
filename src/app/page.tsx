@@ -13,7 +13,8 @@ import { leaderDashboard, mentorView, volunteerExtras } from '@/lib/mentoring';
 import { LeaderView, MentorView, NoteReadersCard, UpdateBanner } from '@/components/leading';
 import { withUser } from '@/lib/db';
 import { myJourneys } from '@/lib/journey';
-import { Declined, Invitation, JourneyHome } from '@/components/journey';
+import { Declined, Invitation, JourneyHome, JourneyPicker } from '@/components/journey';
+import { whereIAm } from '@/lib/journey';
 import { ApproversCard } from '@/components/approvers';
 
 const ROLE_WORDS: Record<string, string> = {
@@ -27,7 +28,7 @@ const COMING: Record<string, [string, string]> = {
   admin: ['Your church', ''],
 };
 
-export default async function Home({ searchParams }: { searchParams: Promise<{ church?: string; view?: string; ministry?: string; err?: string; ok?: string }> }) {
+export default async function Home({ searchParams }: { searchParams: Promise<{ church?: string; view?: string; ministry?: string; journey?: string; err?: string; ok?: string }> }) {
   const session = await getSession();
   if (!session) redirect('/sign-in');
   const churches = await myChurches(session);
@@ -112,10 +113,21 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           <>
             {extras?.updates.map((u) => <UpdateBanner key={u.id} churchSlug={church.slug} u={u} />)}
             {mine ? (
-              mine.journeys.length ? mine.journeys.map((j) => j.answer === null
-                ? <Invitation key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} notes={extras?.notes[j.id] ?? []} />
-                : j.answer === 'accepted' ? <JourneyHome key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} notes={extras?.notes[j.id] ?? []} />
-                : <Declined key={j.id} churchSlug={church.slug} j={j} />)
+              mine.journeys.length ? (() => {
+                // One pathway at a time: the one they picked, else an invitation waiting, else the first unfinished one.
+                const order = (j: (typeof mine.journeys)[number]) => { const w = whereIAm(j.steps); return j.answer === null ? 0 : j.answer !== 'accepted' ? 3 : w.done < w.total ? 1 : 2; };
+                const list = [...mine.journeys].sort((a, b) => order(a) - order(b));
+                const j = list.find((x) => x.id === sp.journey) ?? list[0];
+                return (
+                  <>
+                    <JourneyPicker churchSlug={church.slug} journeys={list} selected={j.id} />
+                    {j.answer === null
+                      ? <Invitation key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} notes={extras?.notes[j.id] ?? []} />
+                      : j.answer === 'accepted' ? <JourneyHome key={j.id} churchSlug={church.slug} churchName={church.branding.displayName ?? church.name} me={mine.me} j={j} notes={extras?.notes[j.id] ?? []} />
+                      : <Declined key={j.id} churchSlug={church.slug} j={j} />}
+                  </>
+                );
+              })()
               : <section className="journey card pad" style={{ display: 'grid', gap: 'var(--mf-space-2)' }}><h3>Welcome, {mine.me}.</h3><p className="muted">When a ministry leader invites you to serve, your journey starts here: a few short lessons, a mentor, and your first Sunday.</p></section>
             ) : (
               <section className={lead || mentees ? '' : 'card pad'}>

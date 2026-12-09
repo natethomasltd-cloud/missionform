@@ -62,6 +62,11 @@ export async function journeyStep(session: Session, churchId: string, enrollment
   });
 }
 
+// The next step to do on a journey: the first open one they can do themselves, else the first open one at all.
+export function nextStepFor(steps: Step[]) {
+  return steps.find((s) => s.state === 'available' && s.recorder === 'self') ?? steps.find((s) => s.state === 'available') ?? null;
+}
+
 // Where someone is: the stage they're in, how many steps until their first Sunday, and what to do next.
 export function whereIAm(steps: Step[]) {
   const stages: { key: string; name: string; steps: Step[] }[] = [];
@@ -74,6 +79,6 @@ export function whereIAm(steps: Step[]) {
   const done = steps.filter((s) => s.state === 'done').length;
   const firstSunday = steps.findIndex((s) => s.kind === 'first');
   const untilFirst = firstSunday >= 0 ? steps.slice(0, firstSunday + 1).filter((s) => s.state !== 'done').length : null;
-  const next = steps.find((s) => s.state === 'available' && s.recorder === 'self') ?? steps.find((s) => s.state === 'available') ?? null;
+  const next = nextStepFor(steps);
   return { stages, current, done, total: steps.length, percent: steps.length ? Math.round((done / steps.length) * 100) : 0, untilFirst, next };
 }

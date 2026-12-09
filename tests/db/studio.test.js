@@ -73,7 +73,7 @@ test('a published change reaches people who start after it; people already on it
   const [{ d }] = await q(`select pathway_draft($1) as d`, [pathway]);
   await q(`select save_pathway_draft($1, $2)`, [d, edited(await defOf(q, role))]);
   await q(`select publish_pathway_version($1)`, [d]);
-  const [{ jordan }] = await q(`select enroll($1, $2) as jordan`, [d, P.jordan]);
+  const [{ jordan }] = await q(`select enroll($1, $2) as jordan`, [d, P.dana]);   // someone not yet on the role (0022: one journey per role)
   assert.ok(!(await keys(q, sam)).includes('coffee_with_team'), 'Sam stays on the version he started');
   assert.ok((await keys(q, jordan)).includes('coffee_with_team'), 'Jordan starts on the new version');
 }));

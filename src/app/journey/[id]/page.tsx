@@ -8,7 +8,7 @@ import { journeyStep } from '@/lib/journey';
 import { isLesson } from '@/lib/knowledge';
 import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { Practice } from '@/components/practice';
-import { completeStep, requestShadow, saveReflection } from '../actions';
+import { completeAndReturn, completeStep, requestShadow, saveReflection } from '../actions';
 import { nextSundays, sundayWords } from '@/lib/sundays';
 
 // One step of the volunteer's journey: a lesson in the prototype's seven parts (sLesson), or a step page (sItem).
@@ -28,7 +28,11 @@ export default async function StepPage({ params, searchParams }: {
   if (!data) notFound();
   const { journey: j, step, lesson, documentTitle, reflection } = data;
   const { me } = await churchHome(session, church.id);
-  const back = `/?church=${church.slug}&view=volunteer`;
+  const back = `/?church=${church.slug}&view=volunteer&journey=${j.id}`;
+  // What comes after this step, in order: if it's theirs to do, offer to go straight there.
+  const here = j.steps.findIndex((s) => s.activity_key === step.activity_key && s.source_enrollment === step.source_enrollment);
+  const after = j.steps.slice(here + 1).find((s) => s.state !== 'done') ?? null;
+  const continueTo = after && after.recorder === 'self' ? after : null;
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
   const ids = <>{hidden('church', church.slug)}{hidden('enrollment', j.id)}{hidden('source', step.source_enrollment)}{hidden('step', step.activity_key)}</>;
   const mine = step.recorder === 'self';
@@ -53,7 +57,7 @@ export default async function StepPage({ params, searchParams }: {
     <ChurchShell church={church} churches={churches} perspectives={perspectivesFor(me?.roles ?? [])} active="volunteer"
       devNote={devAuthEnabled() ? 'Development build · fictional churches only' : undefined}>
       <article className="jpage">
-        <Link href={back} className="back" style={{ display: 'inline-flex', alignItems: 'center' }}>← Back to your journey</Link>
+        <Link href={back} className="back" style={{ display: 'inline-flex', alignItems: 'center' }}>← {j.role ?? j.pathway} pathway</Link>
         <header style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
           <p className="eyebrow" style={{ color: 'var(--mf-accent-text)' }}>{step.stage_name}{documentTitle && l ? ` · ${documentTitle}` : ''}</p>
           <h2 className="h">{step.title}</h2>
@@ -92,7 +96,14 @@ export default async function StepPage({ params, searchParams }: {
             )}
             {step.state === 'done'
               ? canReflect && <button className="btn" formAction={saveReflection} type="submit">Save my reflection</button>
-              : <div className="dock"><button className="btn pri go" formAction={completeStep} type="submit">{step.kind === 'lead' ? 'Tell my leader I’m interested' : 'Mark this done'}</button></div>}
+              : <div className="dock" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--mf-space-2)' }}>
+                  {step.kind === 'lead'
+                    ? <button className="btn pri go" formAction={completeAndReturn} type="submit">Tell my leader I’m interested</button>
+                    : continueTo
+                      ? <><button className="btn pri go" formAction={completeStep} type="submit">Mark as done &amp; continue to “{continueTo.title}”</button>
+                          <button className="btn" formAction={completeAndReturn} type="submit">Mark as done &amp; return to pathway</button></>
+                      : <button className="btn pri go" formAction={completeAndReturn} type="submit">Mark as done &amp; return to pathway</button>}
+                </div>}
           </form>
         )}
         {step.kind === 'shadow' && step.state !== 'done' && (
