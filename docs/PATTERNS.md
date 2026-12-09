@@ -66,6 +66,7 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 - **One external organization, one tenant.** `unique (provider, external_org_id)` stops two tenants claiming the same organization.
 - **Tokens apart and encrypted**, key outside the database, read only by the sync job (see 3).
 - **Read-only first.** `sync_runs.direction` is constrained to `read`. Writes need a migration and a founder decision before they're possible at all.
+- **Writes are guarded moves, not commands** (MF-D-36, workflow cards only, not built yet). Store the external record's ID and the state we expect it in; re-read before every write and act only if it still matches; read back after. A mismatch is recorded as drift for an admin, never retried blindly. Creates check for an existing record first, because the API has no idempotency key. `docs/PLANNING_CENTER_WORKFLOWS.md` has the design.
 - **Every run is recorded** with counts and per-request diagnostics (status, rate-limit headers, reasons), so "why didn't it sync?" has an answer.
 - **Verify before building.** Capabilities are marked verified, secondary or to-verify (`PLANNING_CENTER_CAPABILITIES.md` in Studio OS); no screen depends on an unverified one.
 

@@ -23,6 +23,24 @@ The comprehensive product, not a lean release: Ministry Knowledge and Ministry P
 9. Scalability, security and integrity.
 10. The shortest responsible path to revenue.
 
+## Founder clarification (2026-12-09): two-way Planning Center workflows
+
+In the founder's words:
+
+> "well technically the goal is to change appropriate records, because it acts as an automation tool.. so when they complete steps in MissionForm, it updates the Workflows and when people are added to pathways in Mission Form it adds them to workflows in PCO"
+
+> "clarification for Directive 001 so the build matches your intent: MissionForm is a two-way integration with Planning Center. When a church connects a MissionForm pathway to a Planning Center workflow, enrolling a person in that pathway should create a workflow card for that person. Completing a mapped step in MissionForm should update the same card. If a matching card already exists, reuse it when the match is unambiguous. Retrying an action should never create a duplicate card or advance someone twice. Verify which card and step actions the Planning Center API supports, and flag any gaps before implementing the automation."
+
+This changes priority 5 from read-only sync to a two-way connection for workflows (MF-D-36). The constraint above on real church systems still holds: everything is built and verified against the fictional development organization first.
+
+### Planning Center workflow API: capabilities and gaps
+
+Checked against Planning Center's official documentation on 2026-12-09; not yet tried in the development organization. Full table and design in `PLANNING_CENTER_WORKFLOWS.md`.
+
+- **Supported:** create a card for a person in a workflow; list a person's cards with their workflow and current step; move a card to the next step, back a step, or skip a step; remove and restore a card; webhooks for changes made in Planning Center.
+- **Gaps:** no "complete" or "move to step X" action, only relative moves; no idempotency key on any request; no way to filter a person's cards by workflow; Planning Center automations can move a card on their own; every write runs with the connecting user's permissions.
+- **How MissionForm covers them:** match people on Planning Center IDs and reuse a card only when exactly one open card exists; store the card ID and the step it should be on, re-read the card before every move and act only if it's still there; record drift and hand it to an admin instead of guessing; an outbox with an idempotency key so a retry never repeats a create or a move.
+
 ## Constraints
 
 - "Do not connect real church systems, import real personal information, incur expenses or deploy production infrastructure without explicit authorization."
