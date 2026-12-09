@@ -17,7 +17,7 @@ export function Practice({ question, options }: { question: string; options: { t
           </button>
         ))}
       </div>
-      <p className="tiny muted" style={{ marginTop: 8 }}>This is practice, not a test. Nothing is scored or saved.</p>
+      <p className="tiny muted mt-2">This is practice, not a test. Nothing is scored or saved.</p>
     </div>
   );
 }

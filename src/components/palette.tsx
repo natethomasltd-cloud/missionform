@@ -42,23 +42,23 @@ export function PalettePicker({ logoUrl, primary, accent }: { logoUrl: string | 
   const b = brand(main);
   const ratio = contrast(b.accent, b.onAccent).toFixed(1);
   return (
-    <div style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+    <div className="stack">
       {suggested.length > 0 && (
         <div>
           <p className="small" style={{ fontWeight: 700 }}>Suggested from your logo</p>
           <div className="row" style={{ gap: 8, marginTop: 6 }}>
             {suggested.map((s) => (
-              <button key={s} type="button" className="btn sm" onClick={() => setMain(s)} aria-pressed={main === s} aria-label={`Use ${s} as the main colour`} style={{ gap: 8 }}>
+              <button key={s} type="button" className="btn sm gap-2" onClick={() => setMain(s)} aria-pressed={main === s} aria-label={`Use ${s} as the main colour`}>
                 <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: 4, background: s, border: '1px solid var(--mf-line)' }} />{s}
               </button>
             ))}
           </div>
-          <p className="tiny muted" style={{ marginTop: 6 }}>Tap one for your main colour. You can fine-tune either colour below.</p>
+          <p className="tiny muted mt-2">Tap one for your main colour. You can fine-tune either colour below.</p>
         </div>
       )}
-      <div className="row" style={{ alignItems: 'end' }}>
+      <div className="row items-end">
         <div><label htmlFor="primary">Main colour</label><input id="primary" name="primary" type="color" value={main} onChange={(e) => setMain(e.target.value.toUpperCase())} style={{ width: 64, height: 44 }} /></div>
-        <div><label htmlFor="accent">Second colour <span className="muted" style={{ fontWeight: 500 }}>(optional)</span></label>
+        <div><label htmlFor="accent">Second colour <span className="muted fw-500">(optional)</span></label>
           <input id="accent" name={second ? 'accent' : undefined} type="color" value={second || '#FFFFFF'} onChange={(e) => setSecond(e.target.value.toUpperCase())} style={{ width: 64, height: 44 }} /></div>
         {suggested.filter((s) => s !== main)[0] && !second && <button type="button" className="btn sm" onClick={() => setSecond(suggested.filter((s) => s !== main)[0])}>Use {suggested.filter((s) => s !== main)[0]} as the second colour</button>}
       </div>

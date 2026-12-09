@@ -1,18 +1,15 @@
 @import '@fontsource-variable/manrope';
 @import './tokens.css';
 @import './riverbend.css';
+@import './ui.css';
 
 /* Additions the prototype didn't need: sign-in forms, notices, empty states. Built from its tokens. */
 .shell-narrow{max-width:440px;margin:0 auto;display:grid;gap:20px}
 .field{display:grid;gap:6px;font-weight:700;font-size:14px}
 .field input:not([type=checkbox]){min-height:48px;border-radius:8px;border:1px solid var(--line2);background:var(--card);padding:10px 12px;font-weight:500;font-size:16px}
 .code{min-height:56px;border-radius:8px;border:1px solid var(--line2);background:var(--card);text-align:center;font:600 26px/1 ui-monospace,monospace;letter-spacing:.4em}
-.notice{border-radius:8px;padding:12px 14px;font-weight:600}
-.notice.danger{background:var(--bad-bg);color:var(--bad)}
-.notice.warn{background:var(--warn-bg);color:var(--warn)}
 .notice a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .empty{border:1px dashed var(--line2);border-radius:10px;padding:20px;color:var(--muted)}
-.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .btn:disabled{opacity:.6;cursor:default}
 .tabs a{display:inline-flex;align-items:center;padding:12px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;min-height:44px;text-decoration:none}
 .tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--teal)}
@@ -109,7 +106,7 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:2
 .btn.ghost:hover{background:var(--mf-surface-2, rgba(0,0,0,.04))}
 
 /* Knowledge library filters */
-.lib-filters{display:flex;flex-wrap:wrap;gap:var(--mf-space-2);align-items:center;padding:0 22px 12px}
+.lib-filters{display:flex;flex-wrap:wrap;gap:var(--mf-space-2);align-items:center;padding:0 var(--mf-space-5) var(--mf-space-3)}
 .lib-filters input[type=search]{flex:2 1 200px;width:auto;min-height:40px}
 .lib-filters select{flex:1 1 150px;width:auto;min-height:40px}
 

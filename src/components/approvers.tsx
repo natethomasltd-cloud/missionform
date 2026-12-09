@@ -10,11 +10,11 @@ export function ApproversCard({ churchSlug, rows, isAdmin, people, ministries }:
   const kinds = Object.keys(CATEGORY_WORDS);
   return (
     <div className="card" id="approvers">
-      <div className="pad">
-        <h3>Who approves what</h3>
-        <p className="small muted" style={{ marginTop: 4 }}>Nothing reaches volunteers until someone named here approves it. Sending a revision back is their call too.</p>
+      <div className="sec-top">
+        <div className="sec-head"><h3>Who approves what</h3></div>
+        <p className="sec-intro">Nothing reaches volunteers until someone named here approves it. Sending a revision back is their call too.</p>
       </div>
-      <div style={{ overflowX: 'auto', padding: '0 22px 12px' }}>
+      <div className="sec-body table-wrap">
         <table>
           <thead><tr><th>Kind of document</th><th>Approver</th><th>Covers</th>{isAdmin && <th><span className="sr-only">Remove</span></th>}</tr></thead>
           <tbody>
@@ -39,15 +39,15 @@ export function ApproversCard({ churchSlug, rows, isAdmin, people, ministries }:
         </table>
       </div>
       {isAdmin && (
-        <form action={nameApprover} className="pad" style={{ borderTop: '1px solid var(--line)', display: 'grid', gap: 12 }}>
+        <form action={nameApprover} className="pad stack divided">
           <input type="hidden" name="church" value={churchSlug} />
-          <label style={{ margin: 0 }}>Name an approver</label>
-          <div className="row" style={{ alignItems: 'end' }}>
+          <label className="m0">Name an approver</label>
+          <div className="row items-end">
             <div style={{ flex: '1 1 160px' }}><select name="person" aria-label="Person" required defaultValue="">
               <option value="" disabled>Person</option>{people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-            <div style={{ flex: '1 1 150px' }}><select name="category" aria-label="Kind of document" defaultValue="belief">
+            <div className="grow-sm"><select name="category" aria-label="Kind of document" defaultValue="belief">
               {kinds.map((k) => <option key={k} value={k}>{CATEGORY_WORDS[k]}</option>)}</select></div>
-            <div style={{ flex: '1 1 150px' }}><select name="ministry" aria-label="Covers" defaultValue="">
+            <div className="grow-sm"><select name="ministry" aria-label="Covers" defaultValue="">
               <option value="">Whole church</option>{ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
             <button className="btn pri sm" type="submit">Name approver</button>
           </div>

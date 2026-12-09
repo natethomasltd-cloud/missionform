@@ -36,14 +36,14 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
       devNote={devAuthEnabled() ? 'Development build · fictional churches only' : undefined}>
       <div style={{ display: 'grid', gap: 'var(--mf-space-5)', maxWidth: 980 }}>
         <Link className="small" href={`/?church=${church.slug}&view=admin`}>← Administrator</Link>
-        <header style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+        <header className="stack-sm">
           <p className="eyebrow">Set up {church.branding.displayName ?? church.name}</p>
           <h2 className="h">{d.church.status === 'live' ? 'Your church is live' : open.length ? `${open.length} ${open.length === 1 ? 'thing' : 'things'} before you launch` : 'Ready to launch'}</h2>
         </header>
         {sp.err && <p className="notice danger" role="alert">{sp.err}</p>}
-        {sp.ok && <p className="notice" role="status" style={{ background: 'var(--mf-success-bg)', color: 'var(--mf-success)' }}>{sp.ok}</p>}
+        {sp.ok && <p className="notice ok" role="status">{sp.ok}</p>}
 
-        <section className="card pad" aria-labelledby="check" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+        <section className="card pad stack" aria-labelledby="check">
           <h3 id="check">Launch checklist</h3>
           <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {d.checklist.map((c) => (
@@ -62,27 +62,27 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
           <p className="small">Templates, pathways and named approvers live on the <Link href={`/?church=${church.slug}&view=admin`}>Administrator</Link> page.</p>
         </section>
 
-        <section id="identity" className="card pad" aria-labelledby="idh" style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
+        <section id="identity" className="card pad stack-lg" aria-labelledby="idh">
           <h3 id="idh">Name, mission and look</h3>
-          <form action={uploadLogo} className="row" style={{ alignItems: 'end' }}>{cs}
+          <form action={uploadLogo} className="row items-end">{cs}
             <div className="church-mark" style={{ width: 64, height: 64 }} aria-hidden="true">{church.logo ? <img src={church.logo} alt="" /> : (church.branding.displayName ?? church.name).slice(0, 1)}</div>
-            <div><label htmlFor="logo">Logo <span className="muted" style={{ fontWeight: 500 }}>(full colour, PNG, JPG or WebP, under 512 KB)</span></label>
+            <div><label htmlFor="logo">Logo <span className="muted fw-500">(full colour, PNG, JPG or WebP, under 512 KB)</span></label>
               <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" required /></div>
             <button className="btn sm" type="submit">Upload</button>
           </form>
-          <form action={saveIdentity} style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>{cs}
+          <form action={saveIdentity} className="stack">{cs}
             <div className="row">
               <div style={{ flex: '2 1 240px' }}><label htmlFor="name">Church name</label><input id="name" type="text" name="name" defaultValue={d.church.name.replace(' (fictional)', '')} required /></div>
-              <div style={{ flex: '1 1 160px' }}><label htmlFor="dn">Short name <span className="muted" style={{ fontWeight: 500 }}>(optional)</span></label><input id="dn" type="text" name="displayName" defaultValue={d.church.branding.displayName ?? ''} /></div>
+              <div style={{ flex: '1 1 160px' }}><label htmlFor="dn">Short name <span className="muted fw-500">(optional)</span></label><input id="dn" type="text" name="displayName" defaultValue={d.church.branding.displayName ?? ''} /></div>
             </div>
             <div><label htmlFor="mission">Mission, in one sentence</label><input id="mission" type="text" name="mission" defaultValue={d.church.mission.mission ?? ''} placeholder="Help every person take their next step with Jesus." /></div>
             <PalettePicker logoUrl={church.logo} primary={(d.church.branding.primary ?? '#FF5C28').toUpperCase()} accent={d.church.branding.accent?.toUpperCase() ?? null} />
-            <button className="btn pri" type="submit" style={{ justifySelf: 'start' }}>Save name, mission and colours</button>
+            <button className="btn pri self-start" type="submit">Save name, mission and colours</button>
           </form>
         </section>
 
         <KeepPlace>
-        <section id="structure" className="card pad" aria-labelledby="sth" style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
+        <section id="structure" className="card pad stack-lg" aria-labelledby="sth">
           <h3 id="sth">Campuses, ministries, teams and roles</h3>
 
           <div className="struct-block">
@@ -172,13 +172,13 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
         </section>
         </KeepPlace>
 
-        <section id="people" className="card pad" aria-labelledby="pph" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+        <section id="people" className="card pad stack" aria-labelledby="pph">
           <h3 id="pph">People and roles</h3>
           <p className="small muted">Add the people who lead, mentor and serve, and what they do. Sign-in accounts are linked when invitations go out (that needs an email sender).</p>
           {d.people.map((p) => (
             <div key={p.id} style={{ ...row, flexWrap: 'wrap' }}>
               <span style={{ flex: '1 1 200px' }}><b>{p.name}</b>{p.email ? <span className="small muted"> · {p.email}</span> : ''}{!p.linked && <span className="tag t-n" style={{ marginLeft: 8 }}>No sign-in yet</span>}</span>
-              <span className="row" style={{ gap: 6 }}>
+              <span className="row gap-2">
                 {p.roles.map((r) => (
                   <form key={r.id} action={revokeRole} className="row" style={{ gap: 4 }}>{cs}{hidden('membership', r.id)}
                     <span className="tag t-teal">{ROLE[r.role]}{r.ministry ? ` · ${r.ministry}` : ''}</span>
@@ -189,18 +189,18 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
             </div>
           ))}
           <div className="grid2" style={{ borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
-            <form action={addPerson} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>{cs}
-              <label htmlFor="pn" style={{ margin: 0 }}>Add a person</label>
+            <form action={addPerson} className="stack-sm">{cs}
+              <label htmlFor="pn" className="m0">Add a person</label>
               <input id="pn" type="text" name="name" placeholder="Full name" required />
               <input type="text" name="email" placeholder="Email (optional)" aria-label="Email" />
-              <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>Add person</button>
+              <button className="btn sm self-start" type="submit">Add person</button>
             </form>
-            <form action={grantRole} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>{cs}
-              <label htmlFor="gp" style={{ margin: 0 }}>Give someone a role</label>
+            <form action={grantRole} className="stack-sm">{cs}
+              <label htmlFor="gp" className="m0">Give someone a role</label>
               <select id="gp" name="person" required defaultValue=""><option value="" disabled>Person</option>{d.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
               <select name="role" aria-label="Role" defaultValue="volunteer">{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
               <select name="ministry" aria-label="Ministry" defaultValue=""><option value="">Ministry (for leaders and mentors)</option>{d.ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
-              <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>Give role</button>
+              <button className="btn sm self-start" type="submit">Give role</button>
             </form>
           </div>
         </section>

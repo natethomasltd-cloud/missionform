@@ -35,7 +35,7 @@ export function EmailLinkSignIn({ url, anonKey }: { url: string; anonKey: string
       });
   }, [url, anonKey]);
 
-  if (state === 'working') return <p className="notice" role="status" style={{ background: 'var(--teal-bg)', color: 'var(--teal-ink)' }}>Signing you in…</p>;
+  if (state === 'working') return <p className="notice" role="status" style={{ background: 'var(--mf-sunken)', color: 'var(--mf-accent-text)' }}>Signing you in…</p>;
   if (state === 'failed') return <p className="notice danger" role="alert">{message}</p>;
   return null;
 }

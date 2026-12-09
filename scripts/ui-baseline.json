@@ -1,0 +1,4 @@
+{
+  "inlineStyles": 125,
+  "hexAllowed": ["src/components/shell.tsx", "src/components/palette.tsx", "src/app/setup/page.tsx", "src/app/account/security/enroll.tsx"]
+}

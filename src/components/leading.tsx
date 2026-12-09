@@ -1,6 +1,7 @@
 import type { Person } from '@/lib/mentoring';
 import { sundayWords } from '@/lib/sundays';
 import { InviteForm } from './invite';
+import { Section } from './ui';
 import { acknowledgeUpdate, answerShadow, changeMentor, invite, markSafeguarding, publishUpdate, recordConversation, setNoteReaders, writeEncouragement, writeFeedback } from '@/app/leading/actions';
 
 // Mentor and ministry leader views (MF-017), from the prototype (reference/riverbend: vMentor, vLeader) in the
@@ -20,13 +21,13 @@ function status(p: Person) {
 export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentees: Person[] }) {
   if (!mentees.length) return <p className="empty">Nobody is assigned to you yet. When a leader asks you to walk with someone, they’ll appear here.</p>;
   return (
-    <div style={{ display: 'grid', gap: 'var(--mf-space-4)' }}>
+    <div className="stack-lg">
       <p className="muted">Where each person is, what they wrote in their reflections, and your notes. Feedback is words, never a score.</p>
       {mentees.filter((p) => p.shadow?.status === 'requested').map((p) => (
         <form key={`sh-${p.enrollment}`} action={answerShadow} className="card pad row" style={{ justifyContent: 'space-between', borderColor: 'var(--mf-accent)' }}>
           {hidden('church', churchSlug)}{hidden('view', 'mentor')}{hidden('enrollment', p.enrollment)}
           <span><b>{p.first} would like to shadow on {sundayWords(p.shadow!.sunday)}.</b></span>
-          <span className="row" style={{ gap: 8 }}>
+          <span className="row gap-2">
             <button className="btn pri sm" name="answer" value="confirmed" type="submit">That works</button>
             <button className="btn sm" name="answer" value="declined" type="submit">Pick another</button>
           </span>
@@ -35,7 +36,7 @@ export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentee
       {mentees.map((p) => {
         const [word, tag] = status(p);
         return (
-          <section key={p.enrollment} className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-label={p.name}>
+          <section key={p.enrollment} className="card pad stack" aria-label={p.name}>
             <div className="person">
               <Avatar name={p.name} />
               <div><b>{p.name}</b><div className="small muted">{p.role}{p.ministry ? `, ${p.ministry}` : ''} · {p.stage}{p.next ? ` · next: ${p.next}` : ''}</div></div>
@@ -46,12 +47,12 @@ export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentee
             {p.notes.filter((n) => n.kind === 'feedback').map((n) => (
               <p key={n.id} className="small"><span className="tiny muted">{n.by} · {n.on}{n.suggests ? ' · suggested a leader conversation' : ''}</span><br />{n.body}</p>
             ))}
-            <form action={writeFeedback} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+            <form action={writeFeedback} className="stack-sm">
               {hidden('church', churchSlug)}{hidden('view', 'mentor')}{hidden('enrollment', p.enrollment)}
-              <label htmlFor={`fb-${p.enrollment}`} style={{ margin: 0 }}>What went well, and what should {p.first} keep practising?</label>
-              <textarea id={`fb-${p.enrollment}`} name="body" style={{ minHeight: 72 }} />
+              <label htmlFor={`fb-${p.enrollment}`} className="m0">What went well, and what should {p.first} keep practising?</label>
+              <textarea id={`fb-${p.enrollment}`} name="body" className="ta-short" />
               <label className="row small" style={{ fontWeight: 500, gap: 8 }}><input type="checkbox" name="suggest" /> I think {p.first} is ready for a conversation with their leader</label>
-              <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>Save feedback</button>
+              <button className="btn sm self-start" type="submit">Save feedback</button>
             </form>
           </section>
         );
@@ -90,36 +91,33 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
         {data.ministries.map((m) => <a key={m.id} className="btn sm" href={`/?church=${churchSlug}&view=leader&ministry=${m.id}`} aria-current={ministry === m.id ? 'page' : undefined} style={ministry === m.id ? { background: 'var(--mf-ink)', color: 'var(--mf-surface)' } : undefined}>{m.name}{m.leader ? ` · ${m.leader}` : ''}</a>)}
       </nav>
 
-      <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="ready">
-        <h3 id="ready">Ready for a conversation</h3>
-        <p className="small muted">Suggested by their mentor. You decide, after you talk.</p>
+      <Section id="ready" title="Ready for a conversation" meta={suggested.length ? `${suggested.length} waiting on you` : undefined} intro={<>Suggested by their mentor. You decide, after you talk.</>}>
         {suggested.length ? suggested.map((p) => {
           const open = p.needsSafeguarding ? p.safeguarding.filter((s) => s.status !== 'complete') : [];
           const fb = p.notes.find((n) => n.kind === 'feedback' && n.suggests);
           return (
-            <div key={p.enrollment} style={{ display: 'grid', gap: 'var(--mf-space-2)', borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
+            <div key={p.enrollment} className="stack-sm divided">
               <div className="person"><Avatar name={p.name} /><div><b>{p.name}</b><div className="small muted">{p.role}, {p.ministry}{fb ? ` · ${fb.by}: “${fb.body}”` : ''}</div></div>
                 {open.length ? <span className="tag t-warn">Safeguarding not complete</span> : p.ready === 'not_yet' ? <span className="tag t-n">Not yet · {p.readyBy}</span> : <span />}</div>
               <details>
                 <summary className="small">Record the conversation</summary>
-                <form action={recordConversation} style={{ display: 'grid', gap: 'var(--mf-space-2)', marginTop: 'var(--mf-space-2)' }}>
+                <form action={recordConversation} className="stack-sm mt-2">
                   {ids({ enrollment: p.enrollment })}
                   <p className="tiny muted">Your judgement after a real conversation, not a test result. The note is visible to you and {p.mentor ?? 'their mentor'}.</p>
-                  <textarea name="note" aria-label={`Notes from your conversation with ${p.first}`} style={{ minHeight: 72 }} />
+                  <textarea name="note" aria-label={`Notes from your conversation with ${p.first}`} className="ta-short" />
                   <div className="row">
                     <button className="btn pri sm" name="decision" value="ready" type="submit" disabled={open.length > 0}>{p.first} is ready for a first Sunday</button>
                     <button className="btn sm" name="decision" value="not_yet" type="submit">Not yet</button>
                   </div>
-                  {open.length > 0 && <p className="tiny" style={{ color: 'var(--mf-caution)' }}>Ready waits for: {open.map((s) => ITEM[s.item].toLowerCase()).join(', ')}.</p>}
+                  {open.length > 0 && <p className="tiny text-caution">Ready waits for: {open.map((s) => ITEM[s.item].toLowerCase()).join(', ')}.</p>}
                 </form>
               </details>
             </div>
           );
         }) : <p className="empty">No one is waiting. Mentors will suggest people here.</p>}
-      </section>
+      </Section>
 
-      <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="lanes">
-        <h3 id="lanes">Who you’re preparing</h3>
+      <Section id="lanes" title="Who you’re preparing" meta={`${serving.length} on a pathway`}>
         <div className="lane">
           {stages.map((s) => (
             <div key={s}><h4>{s}</h4>
@@ -134,12 +132,10 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
             {notNow.length > 0 && <>Said not right now: {notNow.map((p) => `${p.first}${p.answered_on ? ` (${p.answered_on})` : ''}`).join(', ')}. You can ask again another time.</>}
           </p>
         )}
-      </section>
+      </Section>
 
       {guarded.length > 0 && (
-        <section id="safeguarding" className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="sg">
-          <h3 id="sg">Safeguarding · required, separate from learning</h3>
-          <p className="small muted">Background checks come from Planning Center and are never decided here. You record the signed policy and the in-person training, with your name and the date. Lessons finished don’t change any of these.</p>
+        <Section id="safeguarding" title="Safeguarding" meta="Required, separate from learning" intro={<>Background checks come from Planning Center and are never decided here. You record the signed policy and the in-person training, with your name and the date. Lessons finished don’t change any of these.</>}>
           <div style={{ overflowX: 'auto' }}>
             <table>
               <thead><tr><th>Volunteer</th>{Object.values(ITEM).map((t) => <th key={t}>{t}</th>)}</tr></thead>
@@ -151,7 +147,7 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
                       {s.status === 'complete' && <div className="tiny muted">{s.source === 'planning_center' ? 'Planning Center' : s.by} · {s.on}</div>}
                       {s.status !== 'complete' && s.item === 'background_check' && <div className="tiny muted">Waiting on Planning Center</div>}
                       {s.status !== 'complete' && s.item !== 'background_check' && (
-                        <form action={markSafeguarding} style={{ marginTop: 4 }}>{ids({ person: p.person_id, item: s.item })}<button className="btn sm" type="submit">Mark complete</button></form>
+                        <form action={markSafeguarding} className="mt-1">{ids({ person: p.person_id, item: s.item })}<button className="btn sm" type="submit">Mark complete</button></form>
                       )}
                     </td>
                   ))}
@@ -159,47 +155,43 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
               ))}</tbody>
             </table>
           </div>
-        </section>
+        </Section>
       )}
 
-      <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="shadow">
-        <h3 id="shadow">Shadowing coming up</h3>
+      <Section id="shadow" title="Shadowing coming up">
         {serving.filter((p) => p.shadow).sort((a, b) => a.shadow!.sunday.localeCompare(b.shadow!.sunday)).map((p) => (
           <div key={p.enrollment} className="person"><Avatar name={p.name} /><div><b>{p.name}</b><div className="small muted">{sundayWords(p.shadow!.sunday)}{p.mentor ? ` · with ${p.mentor.split(' ')[0]}` : ''}</div></div>
             <span className={`tag ${p.shadow!.status === 'confirmed' ? 't-good' : p.shadow!.status === 'requested' ? 't-warn' : 't-n'}`}>{p.shadow!.status === 'confirmed' ? 'Confirmed' : p.shadow!.status === 'requested' ? 'Waiting on mentor' : 'Picking another'}</span></div>
         ))}
         {!serving.some((p) => p.shadow) && <p className="empty">None scheduled.</p>}
-      </section>
+      </Section>
 
       <div className="grid2">
-        <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="enc">
-          <h3 id="enc">Encourage someone</h3>
+        <Section id="enc" title="Encourage someone">
           {encourage.length ? encourage.map(([p, why]) => (
             <details key={p.enrollment}>
               <summary className="small">{why}</summary>
-              <form action={writeEncouragement} style={{ display: 'grid', gap: 'var(--mf-space-2)', marginTop: 'var(--mf-space-2)' }}>
+              <form action={writeEncouragement} className="stack-sm mt-2">
                 {ids({ enrollment: p.enrollment })}
-                <textarea name="body" aria-label={`A note to ${p.first}`} defaultValue={`${p.first}, thank you.`} style={{ minHeight: 72 }} />
-                <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>Save note</button>
+                <textarea name="body" aria-label={`A note to ${p.first}`} defaultValue={`${p.first}, thank you.`} className="ta-short" />
+                <button className="btn sm self-start" type="submit">Save note</button>
               </form>
             </details>
           )) : <p className="empty">Everyone has heard from you recently.</p>}
-        </section>
-        <section className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="fut">
-          <h3 id="fut">Future leaders</h3>
+        </Section>
+        <Section id="fut" title="Future leaders">
           {leaders.length ? leaders.map((p) => <div key={p.enrollment} className="person"><Avatar name={p.name} /><div><b>{p.name}</b><div className="small muted">Said they might be interested in helping others start</div></div><span className="tag t-teal">Talk soon</span></div>)
             : <p className="empty">No one has raised their hand yet.</p>}
-        </section>
+        </Section>
       </div>
 
-      <section id="mentors" className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="men">
-        <h3 id="men">Mentors</h3>
+      <Section id="mentors" title="Mentors" meta={`${serving.length} ${serving.length === 1 ? 'person' : 'people'}`}>
         {serving.filter((p) => p.ready !== 'ready').map((p) => (
-          <form key={p.enrollment} action={changeMentor} className="row" style={{ justifyContent: 'space-between' }}>
+          <form key={p.enrollment} action={changeMentor} className="row between">
             {ids({ enrollment: p.enrollment })}
             <span><b>{p.name}</b> <span className="small muted">· {p.stage}</span></span>
-            <span className="row" style={{ gap: 8 }}>
-              <select name="mentor" aria-label={`Mentor for ${p.first}`} defaultValue={p.mentor_id ?? ''} style={{ width: 'auto' }}>
+            <span className="row gap-2">
+              <select name="mentor" aria-label={`Mentor for ${p.first}`} defaultValue={p.mentor_id ?? ''} className="w-auto">
                 <option value="">No mentor yet</option>
                 {data.mentors.filter((m) => !m.ministry_id || m.ministry_id === p.ministry_id).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
               </select>
@@ -208,32 +200,30 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
           </form>
         ))}
         {!serving.some((p) => p.ready !== 'ready') && <p className="empty">Nobody preparing right now.</p>}
-      </section>
+      </Section>
 
-      <section id="updates" className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="upd">
-        <h3 id="upd">Procedure updates</h3>
+      <Section id="updates" title="Procedure updates" meta={data.updates.length ? `${data.updates.length} published` : undefined}>
         {data.updates.map((u) => {
           const serve = data.people.filter((p) => p.ministry_id === u.ministry_id && p.answer === 'accepted').map((p) => p.first);
           const waitingOn = serve.filter((n) => !u.read.includes(n));
           return <p key={u.id} className="small"><b>{u.title}</b> <span className="muted">· {u.ministry} · {u.on}</span><br />Read by {u.read.join(', ') || 'no one yet'}. Waiting: {waitingOn.join(', ') || 'no one'}.</p>;
         })}
         {!data.updates.length && <p className="empty">No updates yet.</p>}
-        <form action={publishUpdate} style={{ display: 'grid', gap: 'var(--mf-space-2)', borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
+        <form action={publishUpdate} className="stack-sm divided">
           {ids()}
-          <label htmlFor="ut" style={{ margin: 0 }}>Publish an update to people serving</label>
+          <label htmlFor="ut" className="m0">Publish an update to people serving</label>
           <div className="row">
-            <select name="for" aria-label="Ministry" defaultValue={ministry ?? data.ministries[0]?.id} style={{ width: 'auto' }}>{data.ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
-            <input id="ut" type="text" name="title" placeholder="e.g. Side doors now staffed until 10 minutes after start" style={{ flex: '1 1 260px', width: 'auto' }} />
+            <select name="for" aria-label="Ministry" defaultValue={ministry ?? data.ministries[0]?.id} className="w-auto">{data.ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+            <input id="ut" type="text" name="title" placeholder="e.g. Side doors now staffed until 10 minutes after start" className="grow" />
             <button className="btn sm" type="submit">Publish</button>
           </div>
         </form>
-      </section>
+      </Section>
 
       {data.published.length > 0 && (
-        <section id="invite" className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="inv">
-          <h3 id="inv">Invite someone by name</h3>
+        <Section id="invite" title="Invite someone by name">
           <InviteForm action={invite} hiddenFields={ids()} ministries={data.ministries} people={data.everyone} pathways={data.published} mentors={data.mentors} initialMinistry={ministry} />
-        </section>
+        </Section>
       )}
     </div>
   );
@@ -244,10 +234,10 @@ export function UpdateBanner({ churchSlug, u }: { churchSlug: string; u: { id: s
   return (
     <form action={acknowledgeUpdate} className="journey card pad" style={{ display: 'grid', gap: 'var(--mf-space-2)', borderColor: 'var(--mf-caution)' }}>
       {hidden('church', churchSlug)}{hidden('view', 'volunteer')}{hidden('update', u.id)}
-      <p className="eyebrow" style={{ color: 'var(--mf-caution)' }}>Procedure update · {u.ministry} · {u.on}</p>
+      <p className="eyebrow text-caution">Procedure update · {u.ministry} · {u.on}</p>
       <b>{u.title}</b>
       {u.record_id && <a className="small" href={`/knowledge/${u.record_id}?church=${churchSlug}`}>Read what it says now</a>}
-      <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>I’ve read this</button>
+      <button className="btn sm self-start" type="submit">I’ve read this</button>
     </form>
   );
 }
@@ -256,14 +246,12 @@ export function UpdateBanner({ churchSlug, u }: { churchSlug: string; u: { id: s
 export function NoteReadersCard({ churchSlug, readers }: { churchSlug: string; readers: string[] }) {
   const ROLES: [string, string][] = [['volunteer', 'The volunteer it’s about'], ['mentor', 'Their mentor'], ['ministry_leader', 'Their ministry leader'], ['staff', 'Staff'], ['church_admin', 'Church admins']];
   return (
-    <section id="notes" className="card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }} aria-labelledby="nr">
-      <h3 id="nr">Who reads mentor feedback</h3>
-      <p className="small muted">The person who wrote it always can. Choose who else does.</p>
-      <form action={setNoteReaders} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+    <Section id="notes" title="Who reads mentor feedback" intro={<>The person who wrote it always can. Choose who else does.</>}>
+      <form action={setNoteReaders} className="stack-sm">
         {hidden('church', churchSlug)}{hidden('view', 'admin')}
         {ROLES.map(([k, label]) => <label key={k} className="row small" style={{ fontWeight: 500, gap: 8, margin: 0 }}><input type="checkbox" name={k} defaultChecked={readers.includes(k)} /> {label}</label>)}
-        <button className="btn sm" type="submit" style={{ justifySelf: 'start' }}>Save</button>
+        <button className="btn sm self-start" type="submit">Save</button>
       </form>
-    </section>
+    </Section>
   );
 }

@@ -36,6 +36,7 @@ jobs:
         run: sha256sum -c reference/riverbend/SHA256 reference/design/SHA256
       - run: npm run test:db
       - run: npm run typecheck
+      - run: npm run check:ui
       - run: npm run build
 
   # Applies migrations to the hosted DEVELOPMENT database (fictional churches only) and proves isolation there.

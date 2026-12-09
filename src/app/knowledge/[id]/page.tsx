@@ -95,22 +95,22 @@ export default async function KnowledgePage({ params, searchParams }: {
           </div>
         </header>
         {sp.err && <p className="notice danger" role="alert">{sp.err}</p>}
-        {sp.ok && <p className="notice" role="status" style={{ background: 'var(--good-bg)', color: 'var(--good)' }}>{sp.ok}</p>}
+        {sp.ok && <p className="notice ok" role="status">{sp.ok}</p>}
 
         <section className="card pad" aria-labelledby="live">
-          <div className="row" style={{ justifyContent: 'space-between' }}>
+          <div className="row between">
             <h3 id="live">What volunteers see</h3>
             {live && <span className="tag t-good">Revision {live.revision}</span>}
           </div>
-          <div style={{ marginTop: 12 }}>
-            {live ? <><Content body={live.body} /><div style={{ marginTop: 12 }}><Trail r={live} /></div></>
+          <div className="mt-3">
+            {live ? <><Content body={live.body} /><div className="mt-3"><Trail r={live} /></div></>
               : <p className="empty">Nothing approved yet, so volunteers don’t see this document.</p>}
           </div>
         </section>
 
         {(rec.can_edit || rec.can_approve) && (
           <section className="card pad" aria-labelledby="used" style={{ display: 'grid', gap: 'var(--mf-space-3)', borderColor: open && published.length ? 'var(--mf-caution)' : undefined }}>
-            <div className="row" style={{ justifyContent: 'space-between' }}>
+            <div className="row between">
               <h3 id="used">Where this is taught</h3>
               {published.length > 0 && <span className="tag t-warn">{peopleNow} {peopleNow === 1 ? 'person is' : 'people are'} on these pathways now</span>}
             </div>
@@ -119,18 +119,18 @@ export default async function KnowledgePage({ params, searchParams }: {
                 {impact.map((i) => (
                   <li key={`${i.version_id}-${i.step_key}`} className="row" style={{ justifyContent: 'space-between', padding: 'var(--mf-space-2) 0', borderTop: '1px solid var(--mf-line)' }}>
                     <span><Link href={`/pathways/${i.pathway_id}?church=${church.slug}`}><b>{i.pathway}</b></Link> <span className="small muted">· version {i.version}{i.ministry ? ` · ${i.ministry}` : i.is_foundation ? ' · church-wide' : ''} · lesson “{i.step_title}”</span></span>
-                    <span className="row" style={{ gap: 6 }}><span className={`tag ${i.status === 'published' ? 't-good' : 't-n'}`}>{i.status === 'published' ? 'Published' : 'Draft'}</span>{i.people_on_it > 0 && <span className="tag t-n">{i.people_on_it} on it</span>}</span>
+                    <span className="row gap-2"><span className={`tag ${i.status === 'published' ? 't-good' : 't-n'}`}>{i.status === 'published' ? 'Published' : 'Draft'}</span>{i.people_on_it > 0 && <span className="tag t-n">{i.people_on_it} on it</span>}</span>
                   </li>
                 ))}
               </ul>
             ) : <p className="small muted">No pathway teaches this yet.</p>}
             {open && published.length > 0 && <p className="small">Approving the open revision changes what {peopleNow === 1 ? 'this person sees' : `these ${peopleNow} people see`} the next time they open the lesson. Anyone who already finished it will see it marked “Updated”.</p>}
             {!open && liveRevisionId && notifyTo.length > 0 && rec.can_edit && (
-              <form action={publishUpdate} style={{ display: 'grid', gap: 'var(--mf-space-2)', borderTop: '1px solid var(--mf-line)', paddingTop: 'var(--mf-space-3)' }}>
+              <form action={publishUpdate} className="stack-sm divided">
                 <input type="hidden" name="church" value={church.slug} /><input type="hidden" name="view" value="leader" /><input type="hidden" name="record" value={rec.id} />
-                <label htmlFor="upt" style={{ margin: 0 }}>Let the people serving know it changed</label>
+                <label htmlFor="upt" className="m0">Let the people serving know it changed</label>
                 <div className="row">
-                  <select name="for" aria-label="Ministry" style={{ width: 'auto' }}>{notifyTo.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
+                  <select name="for" aria-label="Ministry" className="w-auto">{notifyTo.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
                   <input id="upt" type="text" name="title" defaultValue={`Updated: ${rec.title}`} style={{ flex: '1 1 240px', width: 'auto' }} />
                   <button className="btn sm" type="submit">Publish update</button>
                 </div>
@@ -139,7 +139,7 @@ export default async function KnowledgePage({ params, searchParams }: {
           </section>
         )}
         {(canBuild || includes.length > 0) && rec.can_edit && !rec.archived && (
-          <section id="include" className="card pad" aria-labelledby="inch" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+          <section id="include" className="card pad stack" aria-labelledby="inch">
             <h3 id="inch">Include automatically</h3>
             <p className="small muted">Put this in every pathway, or every pathway in a ministry, at the stage you choose. Pathways built later get it too. People already on a pathway stay on their version until you move everyone.</p>
             {includes.map((i) => (
@@ -151,7 +151,7 @@ export default async function KnowledgePage({ params, searchParams }: {
             {canBuild && choices.length > 0 && (
               <form action={includeEverywhere} className="row" style={{ borderTop: includes.length ? '1px solid var(--mf-line)' : undefined, paddingTop: includes.length ? 'var(--mf-space-3)' : undefined }}>
                 {hidden('church', church.slug)}{hidden('record', rec.id)}
-                <select name="where" aria-label="Where to include it" defaultValue={choices.some((c) => c.value === preferred) ? preferred : choices[0].value} style={{ flex: '1 1 260px', width: 'auto' }}>
+                <select name="where" aria-label="Where to include it" defaultValue={choices.some((c) => c.value === preferred) ? preferred : choices[0].value} className="grow">
                   {choices.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
                 <button className="btn pri sm" type="submit">Include</button>
@@ -161,13 +161,13 @@ export default async function KnowledgePage({ params, searchParams }: {
           </section>
         )}
         {(rec.can_edit || rec.can_approve) && open && (
-          <section className="card pad" aria-labelledby="open" style={{ borderColor: open.status === 'in_review' ? 'var(--warn)' : undefined }}>
-            <div className="row" style={{ justifyContent: 'space-between' }}>
+          <section className="card pad" aria-labelledby="open" style={{ borderColor: open.status === 'in_review' ? 'var(--mf-caution)' : undefined }}>
+            <div className="row between">
               <h3 id="open">Revision {open.revision}{origin(open)}</h3>
               <span className={`tag ${STATUS[open.status][1]}`}>{STATUS[open.status][0]}</span>
             </div>
             {open.status === 'draft' && !rec.can_edit ? (
-              <p className="small muted" style={{ marginTop: 12 }}>A new draft is being written. You’ll be able to review it once it’s sent for review.</p>
+              <p className="small muted mt-3">A new draft is being written. You’ll be able to review it once it’s sent for review.</p>
             ) : open.status === 'draft' ? (
               <form action={saveDraft} style={{ display: 'grid', gap: 14, marginTop: 12 }}>
                 {ids(open)}
@@ -176,8 +176,8 @@ export default async function KnowledgePage({ params, searchParams }: {
                     <textarea id="text" name="text" defaultValue={open.body.text ?? ''} style={{ minHeight: 260 }} placeholder="Write it the way you’d explain it to a new volunteer on their first Sunday." /></div>
                 )}
                 <div style={{ maxWidth: 260 }}><label htmlFor="eff">In effect from</label>
-                  <input id="eff" type="date" name="effective_on" defaultValue={open.effective_on ?? ''} style={{ width: '100%', minHeight: 44, border: '1px solid var(--line2)', borderRadius: 8, padding: '8px 12px', background: 'var(--card)' }} />
-                  <p className="tiny muted" style={{ marginTop: 4 }}>Leave empty to start the day it’s approved.</p></div>
+                  <input id="eff" type="date" name="effective_on" defaultValue={open.effective_on ?? ''} style={{ width: '100%', minHeight: 44, border: '1px solid var(--mf-line-strong)', borderRadius: 8, padding: '8px 12px', background: 'var(--mf-raised)' }} />
+                  <p className="tiny muted mt-1">Leave empty to start the day it’s approved.</p></div>
                 <div className="row">
                   <button className="btn" name="intent" value="save" type="submit">Save draft</button>
                   <button className="btn pri" name="intent" value="submit" type="submit">Send for review</button>
@@ -185,12 +185,12 @@ export default async function KnowledgePage({ params, searchParams }: {
               </form>
             ) : (
               <>
-                <div style={{ marginTop: 12 }}><Content body={open.body} /></div>
-                <div style={{ marginTop: 12 }}><Trail r={open} /></div>
+                <div className="mt-3"><Content body={open.body} /></div>
+                <div className="mt-3"><Trail r={open} /></div>
                 {rec.can_approve ? (
-                  <form action={decide} style={{ display: 'grid', gap: 12, marginTop: 16, borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+                  <form action={decide} style={{ display: 'grid', gap: 12, marginTop: 16, borderTop: '1px solid var(--mf-line)', paddingTop: 16 }}>
                     {ids(open)}
-                    <div><label htmlFor="note">Note to the author (needed if you send it back)</label><textarea id="note" name="note" style={{ minHeight: 72 }} /></div>
+                    <div><label htmlFor="note">Note to the author (needed if you send it back)</label><textarea id="note" name="note" className="ta-short" /></div>
                     <div className="row">
                       <button className="btn pri" name="decision" value="approved" type="submit">Approve</button>
                       <button className="btn" name="decision" value="rejected" type="submit">Send back</button>
@@ -199,7 +199,7 @@ export default async function KnowledgePage({ params, searchParams }: {
                     <p className="tiny muted">You’re a named approver for {CATEGORY_WORDS[rec.category].toLowerCase()} documents. Approving puts your name on it; approved words can’t be edited afterwards.</p>
                   </form>
                 ) : (
-                  <div style={{ display: 'grid', gap: 12, marginTop: 16, borderTop: '1px solid var(--line)', paddingTop: 16 }}>
+                  <div style={{ display: 'grid', gap: 12, marginTop: 16, borderTop: '1px solid var(--mf-line)', paddingTop: 16 }}>
                     <p className="small">
                       {rec.approvers.length
                         ? <>Waiting for {rec.approvers.length === 1 ? 'the' : 'a'} named approver for {CATEGORY_WORDS[rec.category].toLowerCase()} documents: <b>{rec.approvers.join(', ')}</b>.</>
@@ -219,14 +219,14 @@ export default async function KnowledgePage({ params, searchParams }: {
 
         <section className="card" aria-labelledby="history">
           <div className="pad"><h3 id="history">Revision history</h3></div>
-          <div className="list" style={{ padding: '0 22px 12px' }}>
+          <div className="list px-pad">
             {revisions.filter((r) => r.id !== open?.id).map((r) => (
               <div key={r.id}>
-                <div className="row" style={{ justifyContent: 'space-between' }}>
+                <div className="row between">
                   <b>Revision {r.revision}</b><span className={`tag ${STATUS[r.status][1]}`}>{STATUS[r.status][0]}</span>
                 </div>
                 <Trail r={r} />
-                {r.decision_note && <p className="small" style={{ marginTop: 6 }}>“{r.decision_note}”</p>}
+                {r.decision_note && <p className="small mt-2">“{r.decision_note}”</p>}
               </div>
             ))}
             {revisions.length === (open ? 1 : 0) && <p className="muted small">No earlier revisions.</p>}

@@ -16,16 +16,16 @@ export function Invitation({ churchSlug, churchName, me, j, notes = [] }: { chur
   const personal = notes.find((n) => n.kind === 'invitation');
   const team = j.ministry ?? j.pathway;
   return (
-    <section className="journey card" style={{ overflow: 'hidden' }} aria-labelledby={`inv-${j.id}`}>
+    <section className="journey card clip" aria-labelledby={`inv-${j.id}`}>
       <div className="jhead">
         <p className="where">{churchName}</p>
         <h2 id={`inv-${j.id}`}>{me}, we would love to have you on the {team} team.</h2>
       </div>
       <div style={{ padding: 'var(--mf-space-5)', display: 'grid', gap: 'var(--mf-space-4)' }}>
-        {personal && <blockquote style={{ margin: 0, padding: 'var(--mf-space-3) var(--mf-space-4)', borderLeft: '3px solid var(--mf-accent)', background: 'var(--mf-raised)' }}><p>“{personal.body}”</p><p className="small muted" style={{ marginTop: 6 }}>{personal.by}</p></blockquote>}
+        {personal && <blockquote style={{ margin: 0, padding: 'var(--mf-space-3) var(--mf-space-4)', borderLeft: '3px solid var(--mf-accent)', background: 'var(--mf-raised)' }}><p>“{personal.body}”</p><p className="small muted mt-2">{personal.by}</p></blockquote>}
         {j.leader && <p>{j.leader} invited you to serve as {j.role ? `a ${j.role.toLowerCase()}` : 'part of the team'}{j.mentor ? `, with ${j.mentor} walking alongside you as your mentor` : ''}.</p>}
         <p className="muted">Six stages, at your pace, mostly on your phone. A mentor walks the last part with you. You can step back any time.</p>
-        <form action={respond} style={{ display: 'grid', gap: 'var(--mf-space-2)' }}>
+        <form action={respond} className="stack-sm">
           {hidden('church', churchSlug)}{hidden('enrollment', j.id)}
           <button className="btn pri go" name="response" value="accepted" type="submit">Yes, I’m in</button>
           <button className="btn" name="response" value="declined" type="submit">Not right now</button>
@@ -37,7 +37,7 @@ export function Invitation({ churchSlug, churchName, me, j, notes = [] }: { chur
 
 export function Declined({ churchSlug, j }: { churchSlug: string; j: Journey }) {
   return (
-    <section className="journey card pad" style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+    <section className="journey card pad stack">
       <h3>{j.answer === 'declined' ? `You said not right now to ${j.ministry ?? j.pathway}.` : `You’ve stepped back from ${j.ministry ?? j.pathway}.`}</h3>
       <p className="muted">That’s okay. {j.answer === 'stepped_back' ? 'Everything you’d done is kept. ' : ''}If you change your mind, you can pick it back up here.</p>
       <form action={respond}>{hidden('church', churchSlug)}{hidden('enrollment', j.id)}
@@ -105,7 +105,7 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false, no
       )}
       {!preview && j.steps.some((s) => s.updated) && (
         <div className="jnext" style={{ marginTop: 0, borderColor: 'var(--mf-caution)' }}>
-          <p className="eyebrow" style={{ color: 'var(--mf-caution)' }}>Updated since you did it</p>
+          <p className="eyebrow text-caution">Updated since you did it</p>
           {j.steps.filter((s) => s.updated).map((s) => <Link key={s.activity_key} className="jstep" href={stepHref(churchSlug, j.id, s.activity_key)}><span>{s.title}</span><span className="tag t-warn">Read again</span></Link>)}
         </div>
       )}

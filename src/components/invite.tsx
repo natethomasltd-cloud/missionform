@@ -28,7 +28,7 @@ export function InviteForm({ action, hiddenFields, ministries, people, pathways,
 
   if (!withPathways.length) return <p className="small muted">Publish a pathway for a ministry first. Then you can invite people onto it.</p>;
   return (
-    <form action={action} style={{ display: 'grid', gap: 'var(--mf-space-3)' }}>
+    <form action={action} className="stack">
       {hiddenFields}
       <div><label htmlFor="imin">Ministry</label>
         <select id="imin" value={ministry} onChange={(e) => pick(e.target.value)} required>
@@ -60,11 +60,11 @@ export function InviteForm({ action, hiddenFields, ministries, people, pathways,
               <option value="">No mentor yet</option>
               {team.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.load === 0 ? 'no one right now' : `walking with ${m.load}`}</option>)}
             </select>
-            {!team.length && <p className="tiny muted" style={{ marginTop: 4 }}>This ministry has no mentors yet. Give someone the mentor role in setup.</p>}
+            {!team.length && <p className="tiny muted mt-1">This ministry has no mentors yet. Give someone the mentor role in setup.</p>}
           </div>
           <div><label htmlFor="msg">A personal word (they’ll see it on their invitation)</label>
-            <textarea id="msg" name="message" placeholder="I noticed how you welcome people. I’d love to walk with you as you get started." style={{ minHeight: 72 }} /></div>
-          <button className="btn pri" type="submit" disabled={!chosen.length} style={{ justifySelf: 'start' }}>
+            <textarea id="msg" name="message" placeholder="I noticed how you welcome people. I’d love to walk with you as you get started." className="ta-short" /></div>
+          <button className="btn pri self-start" type="submit" disabled={!chosen.length}>
             {chosen.length > 1 ? `Send invitation to ${chosen.length} pathways` : 'Send invitation'}
           </button>
         </>

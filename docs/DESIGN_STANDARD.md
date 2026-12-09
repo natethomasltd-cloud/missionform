@@ -83,6 +83,8 @@ Proposed, awaiting the founder: MF-DES-001 governs the look; the prototype keeps
 
 **Since MF-016:** the prototype's names (`--teal`, `--card`, `--bg`...) are aliases onto `--mf-*` and the church accent (`--mf-accent`, `--mf-on-accent`, `--mf-accent-text`). Use the `--mf-*` names in anything new.
 
+**The shared design layer (2026-12-08).** `src/app/ui.css` holds the components every screen uses, matched to the references: the page header (orange eyebrow, one title, actions on the right), the section card (title left, context right, a rule under it, rows divided by rules), tags, buttons, notices, form rows and the main-plus-side page layout. `src/components/ui.tsx` has `PageHead` and `Section`. New screens use these, not inline styles. `npm run check:ui` runs in CI and fails on raw colours, on the prototype's old colour names, and when inline styles go above the ceiling in `scripts/ui-baseline.json` (lower the ceiling whenever you remove some; it never goes up).
+
 **Things in the reference pictures that are sample content, not rules**
 
 - *Path progress ("58% complete")* is worked out from finished steps when the screen is drawn. It is never stored and never compares people (MF-D-07).
