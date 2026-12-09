@@ -73,6 +73,14 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 
 **Bulk decisions are many single decisions** (MF-D-30). "Approve all" runs the same per-row update as the single Approve button, inside a savepoint each, so every row passes the same triggers, carries the same name and date, and one refusal doesn't undo the rest. Anything that deserves its own reading (safeguarding, emergency, unfilled blanks) is held back unless the person says otherwise.
 
+**Visibility follows the narrowest record** (0023, MF-D-33). Decide who sees a record at the level the decision is really about (a journey), not at a coarser level (a person). Everything tied to that record (progress, reflections, notes) inherits it through its policy, so one function, `can_see_enrollment()`, governs the lot. A privacy test matrix (`tests/db/privacy.test.js`) states each rule as a person who should and shouldn't see something.
+
+**Organization status is enforced at the identity function** (0023). Suspension is a generic before-write trigger on every church table, added by a loop and checked by a test that fails for any new table without it. Termination is enforced where every access check starts, `my_person_id()`, so no policy can forget it.
+
+**Fail closed on configuration** (0023). A missing security setting stops the app, as with a hosted database without its CA certificate; it never falls back to something weaker.
+
+**Every check a person would do by hand is a CI step.** Database rules (`npm run test:db`), design rules (`npm run check:ui`), dependency audit, end-to-end flows with an accessibility scan and screenshots (`npm run test:e2e`), and restore (`scripts/restore-rehearsal.sh`).
+
 ## 7. Database migrations and version control — *Proven*
 
 - Numbered SQL files, applied in order by `scripts/db-reset.sh`; never edited once merged to `main` (`0004` and `0005` change behaviour by replacing functions and policies in a new file).

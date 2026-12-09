@@ -6,3 +6,5 @@ node_modules/
 *.log
 *.tsbuildinfo
 __pycache__/
+test-results/
+playwright-report/

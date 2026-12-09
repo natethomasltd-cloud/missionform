@@ -8,6 +8,9 @@ import type { Session } from './session';
 const globalForPool = globalThis as unknown as { __mfPool?: pg.Pool };
 // Hosted databases are reached over TLS with the provider's CA verified (DATABASE_CA_CERT, PEM; public, not a
 // secret). Local Postgres has no TLS. There is no "skip verification" mode.
+// A hosted database without the CA is refused outright (fail closed), never reached in plain text.
+const dbHost = (() => { try { return new URL(process.env.DATABASE_URL?.trim() ?? '').hostname; } catch { return ''; } })();
+const tlsMissing = !!dbHost && !['localhost', '127.0.0.1', '::1'].includes(dbHost) && !process.env.DATABASE_CA_CERT?.trim();
 function ssl(): pg.PoolConfig['ssl'] {
   const ca = process.env.DATABASE_CA_CERT?.replace(/\\n/g, '\n').trim();
   return ca ? { ca, rejectUnauthorized: true } : undefined;
@@ -40,6 +43,7 @@ function plain(e: unknown): DbError {
 }
 
 export async function withUser<T>(session: Session, fn: (q: Query) => Promise<T>): Promise<T> {
+  if (tlsMissing) throw new DbError('DATABASE_CA_CERT is required for a hosted database. TLS is verified, never skipped.');
   const client = await pool.connect();
   try {
     await client.query('begin');
