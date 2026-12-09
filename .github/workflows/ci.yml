@@ -29,7 +29,7 @@ jobs:
       DATABASE_URL: postgresql://studio:studio@localhost:5432/missionform_test
       SESSION_SECRET: ci-only-not-a-secret-0123456789abcdef
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: sudo apt-get install -y -q postgresql-client
@@ -57,7 +57,7 @@ jobs:
     env:
       SESSION_SECRET: ci-only-not-a-secret-0123456789abcdef
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: sudo apt-get install -y -q postgresql-client
@@ -90,7 +90,7 @@ jobs:
       LINK_EMAIL: ${{ inputs.link_email }}
       LINK_AS: ${{ inputs.link_as }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
