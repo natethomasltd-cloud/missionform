@@ -68,6 +68,9 @@ test('archived history survives: an archived record keeps its revisions and its 
 }));
 
 test('erasing a whole church works only when the erase is declared, and only for that church', () => as('owner', async (q) => {
+  // 0024: only a church terminated longer ago than the retention period can be erased.
+  await q(`update churches set status = 'terminated' where id = $1`, [CHURCH.cedar]);
+  await q(`update churches set terminated_at = now() - interval '31 days' where id = $1`, [CHURCH.cedar]);
   const refused = await q.try(`delete from churches where id = $1`, [CHURCH.cedar]);
   assert.equal(refused.ok, false, 'an undeclared church delete must be refused');
   await q(`select set_config('missionform.erasing_church', $1, true)`, [CHURCH.riverbend]);

@@ -12,6 +12,7 @@ const TENANT = ['pathway_includes', 'church_logos', 'shadow_plans', 'journey_not
   'knowledge_records', 'knowledge_revisions', 'pathways', 'pathway_versions', 'enrollments', 'activity_events',
   'readiness_confirmations', 'integration_connections', 'external_ids', 'sync_runs'];
 const GLOBAL = {
+  church_erasures: 'a record that a terminated church was erased (0024): no personal data, no tenant rows, readable only by MissionForm itself',
   churches: 'the tenant itself; read only by members',
   templates: 'church_id null = MissionForm master, read-only to churches',
   template_versions: 'scoped through templates',

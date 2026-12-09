@@ -122,6 +122,16 @@ if (email || as) {
   log(`linked that account to the fictional person "${as}"`);
 }
 
+// ---------- The app's least-privileged login (0024) ----------
+// mf_app can only act as a signed-in person. Its password comes from the MF_APP_DB_PASSWORD secret, never the
+// repository; the app's DATABASE_URL uses it (on Supabase's pooler the user name is mf_app.<project ref>).
+if (process.env.MF_APP_DB_PASSWORD?.trim()) {
+  const pw = process.env.MF_APP_DB_PASSWORD.trim();
+  if (pw.length < 24) { console.error('MF_APP_DB_PASSWORD must be at least 24 characters.'); process.exit(1); }
+  await client.query(`alter role mf_app with login password ${client.escapeLiteral(pw)}`);
+  log('mf_app can log in (password from MF_APP_DB_PASSWORD)');
+} else log('MF_APP_DB_PASSWORD not set: mf_app stays unable to log in; the app still uses the connection it has');
+
 // ---------- Verification (rolled back) ----------
 await client.query('begin');
 try {
@@ -129,6 +139,17 @@ try {
     where n.nspname = 'public' and c.relkind = 'r' order by 1`)).rows;
   const noRls = tables.filter((t) => !t.rls).map((t) => t.relname);
   check(noRls.length === 0, `row-level security on all ${tables.length} public tables`, noRls.join(', '));
+
+  // Independent security review (0024): privileges are exactly the intended ones, even on Supabase.
+  const anonT = (await client.query(`select count(*)::int n from information_schema.role_table_grants where grantee in ('anon', 'PUBLIC') and table_schema = 'public'`)).rows[0].n;
+  check(anonT === 0, 'anon and everyone hold no table privileges');
+  const anonF = (await client.query(`select count(*)::int n from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')`)).rows[0].n;
+  check(anonF === 0, 'anon can call no function', `${anonF} callable`);
+  const wide = (await client.query(`select string_agg(table_name || ':' || privilege_type, ', ') s from information_schema.role_table_grants where grantee = 'authenticated' and table_schema = 'public'
+    and (privilege_type in ('DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER') or (privilege_type = 'UPDATE' and table_name in ('churches', 'enrollments', 'knowledge_approvers', 'integration_connections')))`)).rows[0].s;
+  check(!wide, 'signed-in people have no delete, and only column-level updates where intended', wide ?? '');
+  const app = (await client.query(`select rolsuper, rolbypassrls, rolinherit, (select count(*)::int from pg_class c where c.relowner = r.oid) owns from pg_roles r where rolname = 'mf_app'`)).rows[0];
+  check(!!app && !app.rolsuper && !app.rolbypassrls && !app.rolinherit && app.owns === 0, 'mf_app exists with no privileges of its own');
 
   const setUser = async (role, claims) => {
     await client.query(`set local role ${role}`);

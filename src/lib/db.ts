@@ -42,9 +42,26 @@ function plain(e: unknown): DbError {
   return new DbError(msg, err.code);
 }
 
+// The app's login must be able to act only as a signed-in person (0024, MF-D-35): never a superuser, never a role
+// that bypasses row-level security, never the owner of tables. Checked once per process. A production deployment
+// refuses to run on anything else; other environments log it until the login is switched to mf_app.
+let loginChecked: Promise<string | null> | null = null;
+async function privilegedLogin(client: pg.PoolClient): Promise<string | null> {
+  const { rows: [r] } = await client.query(`select session_user as login, r.rolsuper, r.rolbypassrls,
+      exists (select 1 from pg_class c where c.relowner = r.oid and c.relkind = 'r') as owns
+    from pg_roles r where r.rolname = session_user`);
+  return r && (r.rolsuper || r.rolbypassrls || r.owns) ? `the database login "${r.login}" is privileged (superuser, bypasses row-level security, or owns tables); use mf_app` : null;
+}
+
 export async function withUser<T>(session: Session, fn: (q: Query) => Promise<T>): Promise<T> {
   if (tlsMissing) throw new DbError('DATABASE_CA_CERT is required for a hosted database. TLS is verified, never skipped.');
   const client = await pool.connect();
+  loginChecked ??= privilegedLogin(client).then((problem) => {
+    if (problem && process.env.MF_ENVIRONMENT !== 'production') console.warn(`security: ${problem}`);
+    return problem;
+  }, () => null);
+  const problem = await loginChecked;
+  if (problem && process.env.MF_ENVIRONMENT === 'production') { client.release(); throw new DbError(`Refusing to run: ${problem}.`); }
   try {
     await client.query('begin');
     await client.query('set local role authenticated');
