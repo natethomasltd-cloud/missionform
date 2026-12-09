@@ -131,3 +131,16 @@ test('the volunteer asks for a shadow Sunday; only their mentor or a leader conf
   const [last] = await q(`select status, sunday::text from shadow_plans where enrollment_id = $1 order by at desc limit 1`, [e]);
   assert.deepEqual(last, { status: 'confirmed', sunday });
 }));
+
+test('mentor load counts who each mentor walks with now, for leaders only', () => as('owner', async (q) => {
+  const sign = async (sub, aal = 'aal2') => { await q(`set local role authenticated`); await q(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub, aal })]); };
+  await sign('00000000-0000-4000-8000-000000000002');   // Ben, First Impressions leader
+  const before = new Map((await q(`select * from mentor_load($1)`, [CHURCH.riverbend])).map((r) => [r.person_id, r.walking_with]));
+  await q(`select enroll('51000000-0000-4000-8000-000000000001', $1, $2)`, ['20000000-0000-4000-8000-000000000006', PERSON.maria]);
+  const after = new Map((await q(`select * from mentor_load($1)`, [CHURCH.riverbend])).map((r) => [r.person_id, r.walking_with]));
+  assert.equal(after.get(PERSON.maria), (before.get(PERSON.maria) ?? 0) + 1);
+  await sign('00000000-0000-4000-8000-000000000004', 'aal1');   // Jordan, a volunteer: nothing
+  assert.deepEqual(await q(`select * from mentor_load($1)`, [CHURCH.riverbend]), []);
+  await sign('00000000-0000-4000-8000-000000000005');   // Cedar Hill's admin: nothing of Riverbend
+  assert.deepEqual(await q(`select * from mentor_load($1)`, [CHURCH.riverbend]), []);
+}));

@@ -20,6 +20,8 @@ function plain(e: unknown): string {
   const s = m.match(/safeguarding isn't complete yet: (.*)/);
   if (s) return `Safeguarding isn’t complete yet (${s[1]}). Ready can wait; you can record “not yet” with a note.`;
   if (m.includes('first Sunday comes after')) return 'The first Sunday opens once a leader confirms they’re ready.';
+  if (m.includes('one ministry per invitation')) return 'Invite to one ministry’s pathways at a time.';
+  if (code === '23505' && /enrollments/.test((e as { constraint?: string })?.constraint ?? m)) return 'They’re already on one of those pathways.';
   if (code === '23505') return 'That’s already recorded.';
   if (code === '42501' || m.includes('row-level security')) return 'That isn’t yours to do here.';
   return 'That didn’t save. Try again, and if it keeps happening, tell your church admin.';
@@ -32,12 +34,19 @@ async function act(form: FormData, fn: (q: Query) => Promise<unknown>, ok: strin
 }
 
 export async function invite(form: FormData) {
-  const version = Id.parse(form.get('version')); const person = Id.parse(form.get('person'));
+  // One person, one or more pathways in one ministry, one mentor, one personal word: an invitation per pathway.
+  const versions = [...new Set(form.getAll('version').map((v) => Id.parse(v)))];
+  const person = Id.parse(form.get('person'));
   const mentor = form.get('mentor') ? Id.parse(form.get('mentor')) : null; const words = text(form, 'message');
+  if (!versions.length) go(back(form).path, 'err', 'Choose at least one pathway.');
   await act(form, async (q) => {
-    const [{ e }] = await q<{ e: string }>(`select enroll($1, $2, $3) as e`, [version, person, mentor]);
-    if (words) await q(`insert into journey_notes (church_id, enrollment_id, kind, body, written_by) select church_id, id, 'invitation', $2, my_person_id(church_id) from enrollments where id = $1`, [e, words]);
-  }, 'Invitation sent. They’ll see it next time they open MissionForm.', '#invite');
+    const [{ n }] = await q<{ n: number }>(`select count(distinct pathway_version_ministry(v))::int as n from unnest($1::uuid[]) v`, [versions]);
+    if (n > 1) throw new Error('one ministry per invitation');
+    for (const version of versions) {
+      const [{ e }] = await q<{ e: string }>(`select enroll($1, $2, $3) as e`, [version, person, mentor]);
+      if (words) await q(`insert into journey_notes (church_id, enrollment_id, kind, body, written_by) select church_id, id, 'invitation', $2, my_person_id(church_id) from enrollments where id = $1`, [e, words]);
+    }
+  }, versions.length > 1 ? `Invitations sent for ${versions.length} pathways. They’ll see them next time they open MissionForm.` : 'Invitation sent. They’ll see it next time they open MissionForm.', '#invite');
 }
 
 export async function writeFeedback(form: FormData) {
