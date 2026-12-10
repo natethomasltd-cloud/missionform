@@ -137,6 +137,8 @@ insert into planning_center_people (church_id, external_org_id, external_id, nam
 insert into planning_center_teams (church_id, external_org_id, external_id, name, positions, members, team_id) values
   ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-team-1', 'Band', '[{"id": "fic-pos-1", "name": "Vocalist"}]',
    '[{"person": "fic-2001", "position": "fic-pos-1"}]', '13000000-0000-4000-8000-000000000002');
+insert into planning_center_positions (church_id, external_org_id, external_id, team_external_id, name, serving_role_id) values
+  ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-pos-1', 'fic-team-1', 'Vocalist', '14000000-0000-4000-8000-000000000002');
 insert into servings (id, church_id, person_id, serving_role_id) values
   ('80000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007', '14000000-0000-4000-8000-000000000002');
 insert into pathway_queue_decisions (church_id, serving_id, decision, decided_by) values

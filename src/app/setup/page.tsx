@@ -9,12 +9,13 @@ import { PalettePicker } from '@/components/palette';
 import { AddMany, KeepPlace } from '@/components/add-many';
 import { planningCenterConnection } from '@/lib/planning-center';
 import { planningCenterImport } from '@/lib/pco-sync';
-import { addPerson, addThing, archiveThing, disconnectPlanningCenter, grantRole, ignorePlanningCenterTeam, linkPlanningCenterTeam, matchPlanningCenterPerson, notNowFromQueue, syncPlanningCenterNow, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
+import { LocalTime, PcoReview } from '@/components/pco-review';
+import { addPerson, addThing, archiveThing, disconnectPlanningCenter, grantRole, leaveOutPlanningCenterTeam, mapPlanningCenterPosition, notNowFromQueue, relinkPlanningCenterPerson, setPlanningCenterTeam, syncPlanningCenterNow, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
 
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
 const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
 
-export default async function Setup({ searchParams }: { searchParams: Promise<{ church?: string; err?: string; ok?: string; open?: string }> }) {
+export default async function Setup({ searchParams }: { searchParams: Promise<{ church?: string; err?: string; ok?: string; open?: string; review?: string }> }) {
   const session = await getSession();
   if (!session) redirect('/sign-in');
   const sp = await searchParams;
@@ -28,6 +29,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   const pco = await planningCenterConnection(session, church.id);
   const pcoLive = pco && pco.status !== 'revoked';
   const imp = pcoLive ? await planningCenterImport(session, church.id) : null;
+  const review = sp.review === 'positions' || sp.review === 'people' || sp.review === 'history' ? sp.review : null;
   const open = d.checklist.filter((c) => !c.done);
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
   const cs = hidden('church', church.slug);
@@ -79,71 +81,14 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
           </div>
           {imp && <>
             <p className="tiny muted">MissionForm only reads from Planning Center here: people from People, teams and positions from Services. Children aren’t brought in, and nobody is put on a pathway automatically.</p>
-
-            {imp.waiting.length > 0 && <div className="stack">
-              <p className="small m0"><b>Teams to link ({imp.waiting.length})</b></p>
-              <p className="tiny muted">Link each Planning Center team to a MissionForm team, or create it under a ministry. Leave out any you don’t need.</p>
-              <div className="rows">
-                {imp.waiting.map((t) => (
-                  <div key={t.external_id} className="struct-row">
-                    <span><b>{t.name}</b> <span className="tiny muted">{t.positions} position{t.positions === 1 ? '' : 's'} · {t.members} {t.members === 1 ? 'person' : 'people'}</span></span>
-                    <form action={linkPlanningCenterTeam} className="row">{cs}{hidden('external_id', t.external_id)}
-                      <select className="w-auto" name="team" aria-label={`MissionForm team for ${t.name}`} defaultValue="new">
-                        <option value="new">New team…</option>
-                        {imp.teams.map((m) => <option key={m.id} value={m.id}>{m.ministry} · {m.name}</option>)}
-                      </select>
-                      <select className="w-auto" name="ministry" aria-label={`Ministry for a new ${t.name} team`} defaultValue="">
-                        <option value="">Ministry (for a new team)</option>
-                        {imp.ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                      </select>
-                      <input className="w-auto" name="name" aria-label="New team name" defaultValue={t.name} maxLength={80} />
-                      <button className="btn sm pri" type="submit">Link</button>
-                    </form>
-                    <form action={ignorePlanningCenterTeam}>{cs}{hidden('external_id', t.external_id)}<button className="btn sm" type="submit">Leave out</button></form>
-                  </div>
-                ))}
-              </div>
-            </div>}
-
-            {imp.held.length > 0 && <div className="stack">
-              <p className="small m0"><b>People to match ({imp.held.length})</b></p>
-              <p className="tiny muted">Someone in MissionForm already has this name. MissionForm never matches on a name alone, so choose who they are.</p>
-              <div className="rows">
-                {imp.held.map((h) => (
-                  <form key={h.external_id} action={matchPlanningCenterPerson} className="struct-row">{cs}{hidden('external_id', h.external_id)}
-                    <b>{h.name}</b>
-                    <span className="row">
-                      <select className="w-auto" name="person" aria-label={`Who ${h.name} is in MissionForm`} defaultValue="new">
-                        <option value="new">Someone new</option>
-                        {imp.unlinkedPeople.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
-                      </select>
-                      <button className="btn sm" type="submit">Match</button>
-                    </span>
-                  </form>
-                ))}
-              </div>
-            </div>}
-
-            {imp.linked.length > 0 && <div className="stack">
-              <p className="small m0"><b>Linked teams</b></p>
-              <div className="rows">
-                {imp.linked.map((t) => <div key={t.external_id} className="struct-row"><span>{t.name}</span><span className="tiny muted">{t.ministry} · {t.team}</span></div>)}
-              </div>
-            </div>}
-
-            {imp.runs.length > 0 && <div className="stack">
-              <p className="small m0"><b>Sync history</b></p>
-              <div className="rows">
-                {imp.runs.map((r) => (
-                  <div key={r.id} className="struct-row">
-                    <span className="small">{new Date(r.started_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                    <span className="tiny">{r.outcome === 'failed'
-                      ? <span className="text-caution">Failed: {(r.reason ?? 'no reason recorded').replace(/\.$/, '')}. Use Sync now to try again.</span>
-                      : <span className="muted">{r.counts.people_seen ?? 0} people read · {r.counts.people_added ?? 0} added · {r.counts.servings_opened ?? 0} new on teams{r.outcome === 'partial' ? ' · waiting on you above' : ''}</span>}</span>
-                  </div>
-                ))}
-              </div>
-            </div>}
+            <p className="small m0">
+              {imp.people.filter((p) => p.person_id).length} people linked · {imp.teams.reduce((n, t) => n + t.positions.filter((x) => x.serving_role_id).length, 0)} positions mapped
+              {imp.runs[0] && <> · last sync <LocalTime iso={imp.runs[0].started_at} />{imp.runs[0].outcome === 'failed' && <span className="text-caution"> (failed)</span>}</>}
+            </p>
+            <div className="row">
+              <PcoReview church={church.slug} view={imp} initialTab={review} notice={{ ok: sp.ok, err: sp.err }}
+                actions={{ mapPosition: mapPlanningCenterPosition, setTeam: setPlanningCenterTeam, leaveOutTeam: leaveOutPlanningCenterTeam, relinkPerson: relinkPlanningCenterPerson }} />
+            </div>
           </>}
         </section>
 

@@ -79,11 +79,12 @@ test('linking a team brings its members in as already serving; they wait in the 
   assert.deepEqual((await q(`select person_name from pathways_queue($1)`, [CHURCH.riverbend])).map(r => r.person_name), ['Marcus Hale']);
   assert.equal((await q.try(`delete from pathway_queue_decisions`)).ok, false);
 
-  // The admin matches the held Lee Tran to the existing person; the next sync places him.
+  // The admin matches the held Lee Tran to the existing person; he's placed at once (0027).
   const [lee] = await q(`select id from people where display_name = 'Lee Tran' and church_id = $1`, [CHURCH.riverbend]);
   await q(`select match_planning_center_person($1, '206883610', $2)`, [CHURCH.riverbend, lee.id]);
+  assert.equal((await q(`select count(*)::int n from servings where person_id = $1 and ended_at is null`, [lee.id]))[0].n, 1);
   const { counts } = await sync(q, snapshot(PROD_MEMBERS));
-  assert.equal(counts.servings_opened, 1);
+  assert.equal(counts.servings_opened, 0);
   assert.equal(counts.people_added, 0, 'a second sync adds nobody twice');
   assert.equal(counts.background_checks, 0, 'an unchanged background check adds no new record');
 }));

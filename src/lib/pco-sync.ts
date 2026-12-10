@@ -147,31 +147,54 @@ export async function syncPlanningCenter(session: Session, churchId: string): Pr
 }
 
 // ── What setup shows ────────────────────────────────────────────────────────────────────────────────────────
+export type PcoPosition = { external_id: string; name: string; serving_role_id: string | null; left_out: boolean; people: number };
+export type PcoTeam = { external_id: string; name: string; team_id: string | null; ignored: boolean; positions: PcoPosition[] };
+export type PcoPerson = { external_id: string; name: string; person_id: string | null; person_name: string | null; held_reason: string | null; status: string };
 export type PcoImportView = {
   runs: { id: string; started_at: string; outcome: string | null; counts: Record<string, number>; reason: string | null }[];
-  waiting: { external_id: string; name: string; positions: number; members: number }[];
-  linked: { external_id: string; name: string; team: string; ministry: string }[];
-  held: { external_id: string; name: string }[];
+  teams: PcoTeam[];
+  people: PcoPerson[];
   unlinkedPeople: { id: string; display_name: string }[];
-  teams: { id: string; name: string; ministry: string }[];
+  roles: { id: string; name: string; team: string; ministry: string }[];
+  localTeams: { id: string; name: string; ministry: string }[];
   ministries: { id: string; name: string }[];
   queue: { serving_id: string; person_name: string; role_name: string; team_name: string }[];
+  toResolve: { positions: number; people: number };
 };
 
 export async function planningCenterImport(session: Session, churchId: string): Promise<PcoImportView> {
-  return withUser(session, async (q) => ({
-    runs: await q(`select id, started_at, outcome, counts, (select d->>'reason' from jsonb_array_elements(diagnostics) d where d ? 'reason' limit 1) as reason
-      from sync_runs where church_id = $1 and finished_at is not null order by started_at desc limit 5`, [churchId]),
-    waiting: await q(`select external_id, name, jsonb_array_length(positions)::int as positions, jsonb_array_length(members)::int as members
-      from planning_center_teams where church_id = $1 and team_id is null and ignored_at is null order by name`, [churchId]),
-    linked: await q(`select p.external_id, p.name, t.name as team, m.name as ministry from planning_center_teams p
-      join teams t on t.id = p.team_id join ministries m on m.id = t.ministry_id where p.church_id = $1 order by m.name, t.name`, [churchId]),
-    held: await q(`select external_id, name from planning_center_people where church_id = $1 and person_id is null and held_reason is not null order by name`, [churchId]),
-    unlinkedPeople: await q(`select p.id, p.display_name from people p where p.church_id = $1 and p.archived_at is null
-      and not exists (select 1 from external_ids x where x.church_id = p.church_id and x.local_table = 'people' and x.local_id = p.id) order by 2`, [churchId]),
-    teams: await q(`select t.id, t.name, m.name as ministry from teams t join ministries m on m.id = t.ministry_id
-      where t.church_id = $1 and t.archived_at is null and m.archived_at is null order by m.name, t.name`, [churchId]),
-    ministries: await q(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]),
-    queue: await q(`select serving_id, person_name, role_name, team_name from pathways_queue($1)`, [churchId]),
-  }));
+  return withUser(session, async (q) => {
+    const teams = await q<Omit<PcoTeam, 'positions'> & { positions: PcoPosition[] | null }>(`
+      select t.external_id, t.name, t.team_id, t.ignored_at is not null as ignored,
+        (select jsonb_agg(jsonb_build_object('external_id', p->>'id', 'name', coalesce(x.name, p->>'name'), 'serving_role_id', x.serving_role_id,
+                  'left_out', x.left_out_at is not null,
+                  'people', (select count(*) from jsonb_array_elements(t.members) m where m->>'position' = p->>'id')) order by p->>'name')
+           from jsonb_array_elements(t.positions) p
+           left join planning_center_positions x on x.church_id = t.church_id and x.external_org_id = t.external_org_id and x.external_id = p->>'id') as positions
+        from planning_center_teams t
+        join integration_connections c on c.church_id = t.church_id and c.provider = 'planning_center' and c.status <> 'revoked' and c.external_org_id = t.external_org_id
+       where t.church_id = $1 order by t.ignored_at is not null, t.name`, [churchId]);
+    const shaped = teams.map((t) => ({ ...t, positions: t.positions ?? [] }));
+    const people = await q<PcoPerson>(`select pp.external_id, pp.name, pp.person_id, p.display_name as person_name, pp.held_reason, pp.status
+        from planning_center_people pp left join people p on p.id = pp.person_id
+       where pp.church_id = $1 order by pp.held_reason = 'same_name' desc nulls last, pp.name`, [churchId]);
+    return {
+      runs: await q(`select id, started_at, outcome, counts, (select d->>'reason' from jsonb_array_elements(diagnostics) d where d ? 'reason' limit 1) as reason
+        from sync_runs where church_id = $1 and finished_at is not null order by started_at desc limit 8`, [churchId]),
+      teams: shaped,
+      people,
+      unlinkedPeople: await q(`select p.id, p.display_name from people p where p.church_id = $1 and p.archived_at is null
+        and not exists (select 1 from external_ids x where x.church_id = p.church_id and x.local_table = 'people' and x.local_id = p.id) order by 2`, [churchId]),
+      roles: await q(`select r.id, r.name, t.name as team, m.name as ministry from serving_roles r join teams t on t.id = r.team_id join ministries m on m.id = t.ministry_id
+        where r.church_id = $1 and r.archived_at is null and t.archived_at is null and m.archived_at is null order by m.name, t.name, r.name`, [churchId]),
+      localTeams: await q(`select t.id, t.name, m.name as ministry from teams t join ministries m on m.id = t.ministry_id
+        where t.church_id = $1 and t.archived_at is null and m.archived_at is null order by m.name, t.name`, [churchId]),
+      ministries: await q(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]),
+      queue: await q(`select serving_id, person_name, role_name, team_name from pathways_queue($1)`, [churchId]),
+      toResolve: {
+        positions: shaped.filter((t) => !t.ignored).reduce((n, t) => n + t.positions.filter((p) => !p.serving_role_id && !p.left_out).length, 0),
+        people: people.filter((p) => p.held_reason === 'same_name').length,
+      },
+    };
+  });
 }
