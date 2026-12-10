@@ -139,6 +139,10 @@ insert into planning_center_teams (church_id, external_org_id, external_id, name
    '[{"person": "fic-2001", "position": "fic-pos-1"}]', '13000000-0000-4000-8000-000000000002');
 insert into planning_center_positions (church_id, external_org_id, external_id, team_external_id, name, serving_role_id) values
   ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-pos-1', 'fic-team-1', 'Vocalist', '14000000-0000-4000-8000-000000000002');
+insert into planning_center_schedule (church_id, external_org_id, external_id, plan_external_id, plan_starts_at, person_external_id, team_external_id, position_name, status) values
+  ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-pp-1', 'fic-plan-1', now() + interval '3 days', 'fic-2001', 'fic-team-1', 'Vocalist', 'confirmed');
+insert into planning_center_campuses (church_id, external_org_id, external_id, name) values
+  ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-campus-1', 'Cedar Hill Main');
 insert into servings (id, church_id, person_id, serving_role_id) values
   ('80000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007', '14000000-0000-4000-8000-000000000002');
 insert into pathway_queue_decisions (church_id, serving_id, decision, decided_by) values

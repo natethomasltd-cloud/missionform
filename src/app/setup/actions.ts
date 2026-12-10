@@ -175,7 +175,7 @@ export async function syncPlanningCenterNow(form: FormData) {
 
 const PcoRef = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 // Review actions return to the dialog, on the tab they came from.
-const reviewAt = (form: FormData) => `&review=${z.enum(['positions', 'people', 'history']).catch('positions').parse(form.get('review'))}#pco`;
+const reviewAt = (form: FormData) => `&review=${z.enum(['positions', 'people', 'schedule', 'history']).catch('positions').parse(form.get('review'))}#pco`;
 
 export async function mapPlanningCenterPosition(form: FormData) {
   const ext = PcoRef.parse(form.get('external_id'));
@@ -184,6 +184,14 @@ export async function mapPlanningCenterPosition(form: FormData) {
   const role = choice === 'leave_out' ? null : Id.parse(choice);
   await act(form, (q, c) => q(`select map_planning_center_position($1, $2, $3)`, [c, ext, role]),
     role ? 'Position mapped. Its people now serve in that role.' : 'Position left out.', reviewAt(form));
+}
+
+export async function mapPlanningCenterCampus(form: FormData) {
+  const ext = PcoRef.parse(form.get('external_id'));
+  const choice = text(form, 'campus');
+  if (!choice) go(Slug.parse(form.get('church')), 'err', 'Choose a campus, or Leave out.', reviewAt(form));
+  const campus = choice === 'leave_out' ? null : Id.parse(choice);
+  await act(form, (q, c) => q(`select map_planning_center_campus($1, $2, $3)`, [c, ext, campus]), campus ? 'Campus mapped.' : 'Campus left out.', reviewAt(form));
 }
 
 export async function setPlanningCenterTeam(form: FormData) {

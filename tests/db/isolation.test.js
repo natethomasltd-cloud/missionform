@@ -11,7 +11,8 @@ after(end);
 const TENANT = ['pathway_includes', 'church_logos', 'shadow_plans', 'journey_notes', 'safeguarding_records', 'procedure_updates', 'update_acknowledgments', 'enrollment_responses', 'reflections', 'enrollment_moves', 'template_adoptions', 'knowledge_approvers', 'campuses', 'ministries', 'teams', 'serving_roles', 'people', 'church_memberships', 'audit_log',
   'knowledge_records', 'knowledge_revisions', 'pathways', 'pathway_versions', 'enrollments', 'activity_events',
   'readiness_confirmations', 'integration_connections', 'external_ids', 'sync_runs',
-  'planning_center_people', 'planning_center_teams', 'servings', 'pathway_queue_decisions', 'planning_center_positions'];
+  'planning_center_people', 'planning_center_teams', 'servings', 'pathway_queue_decisions', 'planning_center_positions',
+  'planning_center_schedule', 'planning_center_campuses'];
 const GLOBAL = {
   church_erasures: 'a record that a terminated church was erased (0024): no personal data, no tenant rows, readable only by MissionForm itself',
   churches: 'the tenant itself; read only by members',
@@ -103,7 +104,8 @@ test('a revoked membership loses access', async () => {
 // signed-in person in Riverbend, so if this holds for them it holds for everyone there.
 const KEY = { external_ids: ['external_org_id', 'external_type', 'external_id'],
   planning_center_people: ['external_org_id', 'external_id'], planning_center_teams: ['external_org_id', 'external_id'],
-  planning_center_positions: ['external_org_id', 'external_id'] };
+  planning_center_positions: ['external_org_id', 'external_id'], planning_center_schedule: ['external_org_id', 'external_id'],
+  planning_center_campuses: ['external_org_id', 'external_id'] };
 test('a church admin cannot insert, update or delete another church’s rows in any tenant table', async () => {
   const samples = {};
   await as('owner', async (q) => {
