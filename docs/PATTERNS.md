@@ -135,4 +135,23 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 
 ---
 
+## Planning Center architecture lessons for Vigilem Core
+
+When a finding changes a proposed Vigilem relationship or decision, update the [Vigilem architecture whiteboard](VIGILEM-WHITEBOARD.md) alongside its evidence here.
+
+Whenever MissionForm work reveals how Planning Center connects its products, update this section in the same pull request. Record observable behavior, the evidence, and the design decision it informs for Vigilem. Cite official documentation or a reproducible Riverbend test with fictional records. Label each observation **Documented**, **Observed**, or **Open**. Keep proposed Vigilem designs distinct from proven MissionForm patterns.
+
+| Investigate in Planning Center | Record for Vigilem |
+|---|---|
+| Follow the same person across People, Services and Groups. Record the identifiers each API returns, which fields follow the person, and which belong to a membership, team assignment or workflow card. Trace edits, duplicates, merges and removal from one team. | Decide which fields belong to a persistent person, a department membership, or an app-specific assignment. Use a firefighter serving two departments as the test case. Record who may change each field and what history survives departure. |
+| Map organization, campus, product, team, group, position and assignment as relationships. Identify which are shared, product-specific, optional or many-to-many. Check how product activation, roles and permissions affect visibility. | Map department, station, company, shift, role and qualification. Show how UnitID, AreaID and Proving Ground reference the same department membership while VISURA reports only what the viewer may see. |
+| Trace one API operation from church authorization through scopes, organization binding, token storage and renewal, resource lookup, read or write, response and audit record. Capture resource relationships, pagination, rate limits and versioning when encountered. | Define the department boundary for each call, the owning module, stable IDs, permission checks and how another module consumes the result. Document what happens after revocation or partial failure. |
+| Trace one workflow card from enrollment to step completion. Test each sync direction separately. Identify who owns the transition, how changes are detected, and what happens on retry, duplicate delivery, delay or conflicting edits. | Trace a probationary firefighter completing a Proving Ground qualification through to their Roster record and VISURA readiness view. Identify the authoritative record, downstream updates and evidence needed to explain or correct the result. |
+
+**Starting observation.** The Riverbend test workspace displayed a successful connection to the Planning Center organization named Vigilem Church while its MissionForm display name was Storyside. The founder deliberately chose all three names to identify the workspace, branding and external organization at a glance. Record tenant and provider organization identifiers separately from editable display names. The setup screen confirms authorization. Card creation, advancement and reverse synchronization each require separate evidence.
+
+**For each finding**, capture the question, source or test, observed identifiers and behavior, proposed Vigilem application, tradeoff, and next unresolved question. Keep credentials and personal data out of examples. Revisit earlier entries when later evidence changes a conclusion.
+
+---
+
 *Update this file when a pattern is proven, changed or retired, in the same pull request as the code. Keep entries short and point to the code and the test.*
