@@ -2,7 +2,8 @@ import Link from 'next/link';
 import type { Journey } from '@/lib/journey';
 import type { Note } from '@/lib/mentoring';
 import { whereIAm } from '@/lib/journey';
-import { respond } from '@/app/journey/actions';
+import { backgroundCheckSubmitted, respond } from '@/app/journey/actions';
+import { BackgroundGate } from './background-gate';
 import { sundayWords } from '@/lib/sundays';
 
 // The volunteer's phone journey (MF-016), from the prototype (reference/riverbend: sInvite, sHome) in the
@@ -61,8 +62,14 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false, no
         <div className="jbar" role="img" aria-label={`${w.done} of ${w.total} steps done`}><i style={{ width: `${w.percent}%` }} /></div>
         <p className="meta">{j.role ?? j.pathway} path · {w.done} of {w.total} steps done</p>
       </div>
+      {!preview && j.gate?.state === 'needed' && <BackgroundGate label={j.gate.label} url={j.gate.url} note={j.gate.note} church={churchSlug} enrollment={j.id} action={backgroundCheckSubmitted} />}
+      {!preview && j.gate?.state === 'submitted' && <p className="small muted">Background check: thanks for filling it out. Keep going; your shadow Sunday opens when it clears.</p>}
       <ol className="jlist">
+        {foundationsDone(w.stages) && (
+          <li><span className="jdot done" aria-hidden="true">✓</span><div><b>Foundations</b><p>Done{foundationsDate(w.stages) ? ` ${foundationsDate(w.stages)}` : ''}. These count for every role.</p></div></li>
+        )}
         {w.stages.map((st, i) => {
+          if (foundationsDone(w.stages) && st.key.startsWith('foundation:')) return null;   // shown as the one line above
           const done = st.steps.every((s) => s.state === 'done');
           const now = i === w.current;
           const left = st.steps.filter((s) => s.state !== 'done').length;
@@ -83,6 +90,7 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false, no
                           {s.state === 'done' && s.updated ? <span className="tag t-warn">Updated</span>
                             : s.state === 'done' ? <span className="tag t-good">Done</span>
                             : s.kind === 'shadow' && j.shadow?.status === 'confirmed' ? <span className="tag t-good">{sundayWords(j.shadow.sunday).replace(/^\w+, /, '')}</span>
+                            : s.kind === 'shadow' && j.gate && j.gate.state !== 'cleared' ? <span className="tag t-n">After your check clears</span>
                             : s.kind === 'shadow' ? <span className="tag t-teal">Pick a Sunday</span>
                             : s.recorder === 'mentor' ? <span className="tag t-teal">With {j.mentor ?? 'your mentor'}</span>
                             : s.recorder === 'leader' ? <span className="tag t-teal">With {j.leader ?? 'your leader'}</span>
@@ -146,4 +154,15 @@ export function JourneyPicker({ churchSlug, journeys, selected }: { churchSlug: 
       </div>
     </nav>
   );
+}
+
+// Church-wide foundations finished once count on every pathway: shown as one line, not stage by stage (MF-D-43).
+type Stage = ReturnType<typeof whereIAm>['stages'][number];
+function foundationsDone(stages: Stage[]) {
+  const f = stages.filter((st) => st.key.startsWith('foundation:'));
+  return f.length > 0 && f.every((st) => st.steps.every((s) => s.state === 'done'));
+}
+function foundationsDate(stages: Stage[]) {
+  const last = stages.filter((st) => st.key.startsWith('foundation:')).flatMap((st) => st.steps).map((s) => s.done_at).filter(Boolean).sort().at(-1);
+  return last ? new Date(last).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : null;
 }

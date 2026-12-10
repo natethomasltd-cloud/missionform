@@ -11,20 +11,26 @@ export type Journey = {
   id: string; pathway: string; ministry: string | null; role: string | null; answer: string | null;
   mentor: string | null; leader: string | null; ready: boolean; steps: Step[];
   shadow: { sunday: string; status: string } | null;   // latest shadow-Sunday request or answer
+  // 0032: a ministry that works with children asks for a background check, when the church has set a link.
+  gate: { state: 'needed' | 'submitted' | 'cleared'; label: string; url: string; note: string | null } | null;
 };
 const first = (n: string | null) => (n ? n.replace(' (fictional)', '').split(' ')[0] : null);
 
 export async function myJourneys(session: Session, churchId: string): Promise<{ me: string; journeys: Journey[] }> {
   return withUser(session, async (q) => {
     const [me] = await q<{ name: string }>(`select display_name as name from people where id = my_person_id($1)`, [churchId]);
-    const rows = await q<Omit<Journey, 'steps'>>(
+    const [link] = await q<{ label: string; url: string; note: string | null; state: 'needed' | 'submitted' | 'cleared' }>(
+      `select l.label, l.url, l.note, my_background_check($1) as state from church_links l
+        where l.church_id = $1 and l.kind = 'background_check' and l.removed_at is null`, [churchId]);
+    const rows = await q<Omit<Journey, 'steps' | 'gate'> & { gated: boolean }>(
       `select e.id, p.name as pathway, mi.name as ministry, r.name as role, enrollment_answer(e.id) as answer,
               m.display_name as mentor,
               (select pl.display_name from church_memberships cm join people pl on pl.id = cm.person_id
                 where cm.church_id = e.church_id and cm.role = 'ministry_leader' and cm.ministry_id = t.ministry_id and cm.revoked_at is null
                 order by cm.id limit 1) as leader,
               coalesce((select rc.decision = 'ready' from readiness_confirmations rc where rc.enrollment_id = e.id order by rc.at desc limit 1), false) as ready,
-              (select jsonb_build_object('sunday', sp.sunday::text, 'status', sp.status) from shadow_plans sp where sp.enrollment_id = e.id order by sp.at desc, sp.id desc limit 1) as shadow
+              (select jsonb_build_object('sunday', sp.sunday::text, 'status', sp.status) from shadow_plans sp where sp.enrollment_id = e.id order by sp.at desc, sp.id desc limit 1) as shadow,
+              enrollment_background_gate(e.id) as gated
          from enrollments e join pathway_versions v on v.id = e.pathway_version_id join pathways p on p.id = v.pathway_id
          left join serving_roles r on r.id = p.serving_role_id left join teams t on t.id = r.team_id left join ministries mi on mi.id = t.ministry_id
          left join people m on m.id = e.mentor_person_id
@@ -37,7 +43,8 @@ export async function myJourneys(session: Session, churchId: string): Promise<{ 
         `select g.*, (g.state = 'done' and c.record_id is not null
                       and greatest(c.approved_at, c.effective_on::timestamptz) > g.done_at) as updated
            from pathway_progress($1) g left join current_knowledge c on c.record_id = g.record_id`, [r.id]);
-      journeys.push({ ...r, mentor: first(r.mentor), leader: first(r.leader), steps });
+      const { gated, ...rest } = r;
+      journeys.push({ ...rest, mentor: first(r.mentor), leader: first(r.leader), steps, gate: gated && link ? link : null });
     }
     return { me: first(me?.name ?? null) ?? 'there', journeys };
   });

@@ -10,7 +10,7 @@ import { AddMany, KeepPlace } from '@/components/add-many';
 import { planningCenterConnection } from '@/lib/planning-center';
 import { planningCenterImport } from '@/lib/pco-sync';
 import { LocalTime, PcoReview } from '@/components/pco-review';
-import { addPerson, addThing, archiveThing, decideOutboxItem, disconnectPlanningCenter, grantRole, linkPathwayWorkflow, setPlanningCenterWrite, setShadowPosition, leaveOutPlanningCenterTeam, mapPlanningCenterCampus, mapPlanningCenterPosition, notNowFromQueue, relinkPlanningCenterPerson, setPlanningCenterTeam, syncPlanningCenterNow, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
+import { addPerson, addThing, archiveThing, addLink, decideOutboxItem, disconnectPlanningCenter, removeLink, grantRole, linkPathwayWorkflow, setPlanningCenterWrite, setShadowPosition, leaveOutPlanningCenterTeam, mapPlanningCenterCampus, mapPlanningCenterPosition, notNowFromQueue, relinkPlanningCenterPerson, setPlanningCenterTeam, syncPlanningCenterNow, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
 
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
 const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
@@ -90,6 +90,34 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                 actions={{ setWrite: setPlanningCenterWrite, linkPathway: linkPathwayWorkflow, setShadow: setShadowPosition, decideItem: decideOutboxItem, mapCampus: mapPlanningCenterCampus, mapPosition: mapPlanningCenterPosition, setTeam: setPlanningCenterTeam, leaveOutTeam: leaveOutPlanningCenterTeam, relinkPerson: relinkPlanningCenterPerson }} />
             </div>
           </>}
+        </section>
+
+        <section id="links" className="card pad stack" aria-labelledby="linksh">
+          <h3 id="linksh">Important links</h3>
+          <p className="small muted">The places your church sends people. A background check link turns on the check for ministries that work with children: people fill it out before they start, and pick a shadow Sunday once Planning Center shows it cleared.</p>
+          {d.links.length > 0 && <div className="rows">
+            {d.links.map((l) => (
+              <div key={l.id} className="struct-row">
+                <span><b>{l.label}</b>{l.kind === 'background_check' && l.label.toLowerCase() !== 'background check' && <span className="tag t-warn">Background check</span>}<br />
+                  <span className="tiny muted">{l.url}{l.kind === 'background_check' ? ` · wording approved by ${l.approved_by}, ${new Date(l.approved_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : ''}</span></span>
+                <form action={removeLink}>{cs}{hidden('link', l.id)}<button className="btn sm" type="submit">Remove</button></form>
+              </div>
+            ))}
+          </div>}
+          <form action={addLink} className="stack-sm">{cs}
+            <div className="row">
+              <select className="w-auto" name="kind" aria-label="Kind of link" defaultValue={d.links.some((l) => l.kind === 'background_check') ? 'other' : 'background_check'}>
+                <option value="background_check">Background check</option>
+                <option value="other">Other link</option>
+              </select>
+              <input className="w-auto" name="label" aria-label="Link name" placeholder="Name, e.g. Volunteer handbook" maxLength={80} />
+              <input name="url" type="url" aria-label="Link address" placeholder="https://" required maxLength={500} />
+            </div>
+            <label className="small" htmlFor="link-note"><b>For a background check: why we ask</b> <span className="muted">(people see this before they start; saving it is your approval of the wording)</span></label>
+            <textarea id="link-note" name="note" className="ta-short" maxLength={1200}
+              placeholder={`Everyone who serves with children at ${church.branding.displayName ?? church.name} completes a background check. It’s one of the ways we keep kids safe, and it protects you too. It takes about 10 minutes, and it’s private: only the people responsible for safety see the result.`} />
+            <div><button className="btn sm pri" type="submit">Save link</button></div>
+          </form>
         </section>
 
         {imp && imp.queue.length > 0 && <section id="queue" className="card pad stack" aria-labelledby="qh">

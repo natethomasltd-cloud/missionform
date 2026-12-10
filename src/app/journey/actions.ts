@@ -19,6 +19,7 @@ function plain(e: unknown): string {
   if (m.includes('isn\'t available yet')) return 'That step opens once you’ve finished what comes before it.';
   if (m.includes('already done')) return 'That step is already done.';
   if (m.includes('only their mentor') || m.includes('only a leader')) return 'This one is marked done with your mentor or leader, not on your own.';
+  if (m.startsWith('Before you start, fill out the background check') || m.startsWith('Your background check hasn’t cleared')) return m;
   if (code === '42501') return 'That isn’t yours to change.';
   return 'That didn’t save. Try again in a moment.';
 }
@@ -76,6 +77,17 @@ export async function saveReflection(form: FormData) {
       select church_id, id, $2, $3, my_person_id(church_id) from enrollments where id = $1`, [source, key, words]));
   } catch (err) { go(stepPath(slug, e, key), 'err', plain(err)); }
   go(stepPath(slug, e, key), 'ok', 'Saved. Your mentor can read it.');
+}
+
+// "I've filled it out" (0032): the person's own word; clearance still comes from Planning Center.
+export async function backgroundCheckSubmitted(form: FormData) {
+  const slug = Slug.parse(form.get('church')); const e = Id.parse(form.get('enrollment'));
+  const session = await requireSession();
+  try {
+    await withUser(session, (q) => q(`insert into background_check_submissions (church_id, person_id)
+      select church_id, my_person_id(church_id) from enrollments where id = $1`, [e]));
+  } catch (err) { go(home(slug, e), 'err', plain(err)); }
+  go(home(slug, e), 'ok', 'Thank you. You can start now. Your shadow Sunday opens once your check clears.');
 }
 
 export async function requestShadow(form: FormData) {

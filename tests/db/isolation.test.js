@@ -13,7 +13,8 @@ const TENANT = ['pathway_includes', 'church_logos', 'shadow_plans', 'journey_not
   'readiness_confirmations', 'integration_connections', 'external_ids', 'sync_runs',
   'planning_center_people', 'planning_center_teams', 'servings', 'pathway_queue_decisions', 'planning_center_positions',
   'planning_center_schedule', 'planning_center_campuses', 'planning_center_write_switches', 'planning_center_workflows',
-  'planning_center_pathway_links', 'planning_center_outbox', 'planning_center_cards', 'planning_center_shadow_entries'];
+  'planning_center_pathway_links', 'planning_center_outbox', 'planning_center_cards', 'planning_center_shadow_entries',
+  'church_links', 'background_check_submissions'];
 const GLOBAL = {
   church_erasures: 'a record that a terminated church was erased (0024): no personal data, no tenant rows, readable only by MissionForm itself',
   churches: 'the tenant itself; read only by members',
