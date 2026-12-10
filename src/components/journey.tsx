@@ -64,6 +64,8 @@ export function JourneyHome({ churchSlug, churchName, me, j, preview = false, no
       </div>
       {!preview && j.gate?.state === 'needed' && <BackgroundGate label={j.gate.label} url={j.gate.url} note={j.gate.note} church={churchSlug} enrollment={j.id} action={backgroundCheckSubmitted} />}
       {!preview && j.gate?.state === 'submitted' && <p className="small muted">Background check: thanks for filling it out. Keep going; your shadow Sunday opens when it clears.</p>}
+      {!preview && j.gate?.state === 'in_progress' && <p className="small muted">Background check: in progress. Keep going; your shadow Sunday opens when it clears.</p>}
+      {!preview && j.gate?.state === 'in_review' && <p className="small muted">Background check: our safeguarding lead is looking at it and will be in touch. Keep going with everything else.</p>}
       <ol className="jlist">
         {foundationsDone(w.stages) && (
           <li><span className="jdot done" aria-hidden="true">✓</span><div><b>Foundations</b><p>Done{foundationsDate(w.stages) ? ` ${foundationsDate(w.stages)}` : ''}. These count for every role.</p></div></li>

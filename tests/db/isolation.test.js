@@ -14,7 +14,7 @@ const TENANT = ['pathway_includes', 'church_logos', 'shadow_plans', 'journey_not
   'planning_center_people', 'planning_center_teams', 'servings', 'pathway_queue_decisions', 'planning_center_positions',
   'planning_center_schedule', 'planning_center_campuses', 'planning_center_write_switches', 'planning_center_workflows',
   'planning_center_pathway_links', 'planning_center_outbox', 'planning_center_cards', 'planning_center_shadow_entries',
-  'church_links', 'background_check_submissions'];
+  'church_links', 'background_check_submissions', 'safeguarding_leads', 'planning_center_background_checks'];
 const GLOBAL = {
   church_erasures: 'a record that a terminated church was erased (0024): no personal data, no tenant rows, readable only by MissionForm itself',
   churches: 'the tenant itself; read only by members',
@@ -108,7 +108,8 @@ const KEY = { external_ids: ['external_org_id', 'external_type', 'external_id'],
   planning_center_people: ['external_org_id', 'external_id'], planning_center_teams: ['external_org_id', 'external_id'],
   planning_center_positions: ['external_org_id', 'external_id'], planning_center_schedule: ['external_org_id', 'external_id'],
   planning_center_campuses: ['external_org_id', 'external_id'], planning_center_workflows: ['external_org_id', 'external_id'],
-  planning_center_pathway_links: ['pathway_id'], planning_center_cards: ['enrollment_id'], planning_center_shadow_entries: ['shadow_plan_id'] };
+  planning_center_pathway_links: ['pathway_id'], planning_center_cards: ['enrollment_id'], planning_center_shadow_entries: ['shadow_plan_id'],
+  planning_center_background_checks: ['external_org_id', 'person_external_id'] };
 test('a church admin cannot insert, update or delete another church’s rows in any tenant table', async () => {
   const samples = {};
   await as('owner', async (q) => {

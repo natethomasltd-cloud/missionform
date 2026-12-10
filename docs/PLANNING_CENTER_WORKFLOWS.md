@@ -43,6 +43,14 @@ Other gaps to carry into the build:
 - **Shadow Sundays (MF-D-42):** it finds that Sunday's plan for the team's service type, checks the roster, and adds the person in the team's shadow position as unconfirmed, with no notification prepared. A changed or cancelled Sunday is set to declined (`PATCH /services/v2/people/{person}/plan_people/{id}`), never deleted.
 - **Not yet verified live:** the write calls haven't run against the dev org from this code, because the build workspace can't reach Planning Center. The first real run shows its result per item under Writes.
 
+## Cards by stage (0034, MF-D-45)
+
+- Card created on acceptance (`enrollment_responses` trigger), never at invite.
+- `planning_center_pathway_links.stage_map` maps stage keys to step ids (by name by default). `step_map` is retired.
+- `pco_queue_cards(church, person)` queues one `create_card` per linked workflow and one `move_card` to the furthest step reached (idempotency key `move:<person>:<workflow>:<step>`). It runs on acceptance, on every completed activity, on linking a pathway and on switching cards on.
+- The worker's `moveCard` finds the one open card, promotes one step at a time, reads back after each, and stops for an admin if the card doesn't move forward or closes. Forward only.
+- Background checks: `GET /people/v2/background_checks?filter=current&include=person` (read-only), checked against the dev org 10 Dec 2026. Raw status lives in `planning_center_background_checks`, readable only by the safeguarding lead.
+
 ## Before building (MF-050) (kept as the original plan)
 
 1. Verify each row above against the fictional development organization (MF-019) and mark it in Studio OS's `PLANNING_CENTER_CAPABILITIES.md`.

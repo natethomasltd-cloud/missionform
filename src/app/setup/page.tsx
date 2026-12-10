@@ -10,7 +10,7 @@ import { AddMany, KeepPlace } from '@/components/add-many';
 import { planningCenterConnection } from '@/lib/planning-center';
 import { planningCenterImport } from '@/lib/pco-sync';
 import { LocalTime, PcoReview } from '@/components/pco-review';
-import { addPerson, addThing, archiveThing, addLink, decideOutboxItem, disconnectPlanningCenter, removeLink, grantRole, linkPathwayWorkflow, setPlanningCenterWrite, setShadowPosition, leaveOutPlanningCenterTeam, mapPlanningCenterCampus, mapPlanningCenterPosition, notNowFromQueue, relinkPlanningCenterPerson, setPlanningCenterTeam, syncPlanningCenterNow, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
+import { addPerson, addThing, archiveThing, addLink, decideOutboxItem, disconnectPlanningCenter, removeLink, grantRole, linkPathwayWorkflow, setPlanningCenterWrite, setShadowPosition, leaveOutPlanningCenterTeam, mapPlanningCenterCampus, mapPlanningCenterPosition, notNowFromQueue, relinkPlanningCenterPerson, setPlanningCenterTeam, syncPlanningCenterNow, launch, revokeRole, saveIdentity, setSafeguardingLead, updateThing, uploadLogo } from './actions';
 
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
 const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
@@ -308,6 +308,18 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
               <button className="btn sm self-start" type="submit">Give role</button>
             </form>
           </div>
+        </section>}
+
+        {tab === 'people' && <section id="safeguarding" className="card pad stack" aria-labelledby="sgh">
+          <h3 id="sgh">Safeguarding lead</h3>
+          <p className="small muted">The one person who sees a background check result that needs a person: one Planning Center marks for review or not clear. Everyone else, the volunteer included, sees only that it’s with the safeguarding lead.</p>
+          <form action={setSafeguardingLead} className="row">{cs}
+            <select name="person" aria-label="Safeguarding lead" defaultValue={d.safeguardingLead ?? ''} className="w-auto">
+              <option value="">Nobody named yet</option>
+              {d.people.filter((p) => p.roles.some((r) => ['church_admin', 'staff', 'ministry_leader'].includes(r.role))).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <button className="btn sm" type="submit">Save</button>
+          </form>
         </section>}
       </div>
     </ChurchShell>

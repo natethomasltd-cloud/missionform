@@ -102,6 +102,34 @@ async function promoteCard(api: Api, it: Item, known: Map<string, string>): Prom
   return { status: 'done', detail: 'Card moved to the next step.', result: { card: cardId, step: rel(after, 'current_step') } };
 }
 
+// 0034: move the person's card forward to the step for the furthest stage they've reached. Forward only: a card
+// already there or further is left alone. One promote at a time, each read back, so a card moved in Planning
+// Center in the meantime stops the move instead of being pushed past where someone put it.
+async function moveCard(api: Api, it: Item): Promise<Outcome> {
+  const { person, workflow, to_step } = it.payload;
+  const live = (await cardsFor(api, person, workflow)).filter(open);
+  if (live.length === 0) return it.attempts >= 5
+    ? { status: 'needs_admin', detail: 'There’s no open card for this person in this workflow. Retry after the card is created, or drop this item.' }
+    : { status: 'pending', detail: 'Waiting for the card to be created first.' };
+  if (live.length > 1) return { status: 'needs_admin', detail: `This person has ${live.length} open cards in this workflow. Remove the extra ones in Planning Center, then retry.` };
+  const steps = (await api.all(`/people/v2/workflows/${workflow}/steps`)).data;
+  const seq = (id: string | null) => Number(steps.find((s) => s.id === id)?.attributes.sequence ?? -1);
+  const target = seq(to_step);
+  if (target < 0) return { status: 'needs_admin', detail: 'That step is no longer in the workflow. Sync now and check the pathway’s stages, then retry.' };
+  const cardId = live[0].id;
+  let at = rel(live[0], 'current_step');
+  for (let n = 0; n < steps.length && seq(at) < target; n++) {
+    const before = seq(at);
+    await api.call('POST', `/people/v2/people/${person}/workflow_cards/${cardId}/promote`);
+    const now = (await api.call('GET', `/people/v2/people/${person}/workflow_cards/${cardId}?include=current_step`))!.data as Res;
+    if (!open(now)) return { status: 'needs_admin', detail: 'The card was completed or removed while moving it. MissionForm left it there.', result: { card: cardId, step: null } };
+    at = rel(now, 'current_step');
+    if (seq(at) <= before) return { status: 'needs_admin', detail: 'The card didn’t move forward as expected. MissionForm stopped and left it alone.', result: { card: cardId, step: at } };
+  }
+  return { status: 'done', detail: seq(at) === target ? 'Card moved to the stage the person has reached.' : 'The card was already at or past that step.',
+    result: { card: cardId, step: at } };
+}
+
 async function scheduleShadow(api: Api, it: Item): Promise<Outcome> {
   const { person, sunday, team, service_type: st, position, note } = it.payload;
   if (it.shadow) return { status: 'done', detail: 'Already on the plan.', result: { plan: it.shadow.plan_external_id, plan_person: it.shadow.plan_person_external_id } };
@@ -152,6 +180,7 @@ export async function workPlanningCenterOutbox(session: Session, churchId: strin
       else {
         try {
           out = it.kind === 'create_card' ? await createCard(api, it, known) : it.kind === 'promote_card' ? await promoteCard(api, it, known)
+            : it.kind === 'move_card' ? await moveCard(api, it)
             : it.kind === 'schedule_shadow' ? await scheduleShadow(api, it) : await declineShadow(api, it);
         } catch (e) {
           const msg = e instanceof Http ? e.message : 'Something went wrong reaching Planning Center.';

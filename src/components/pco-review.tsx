@@ -213,7 +213,7 @@ function groupRoles(roles: PcoImportView['roles']): [string, PcoImportView['role
 
 // MF-050: what MissionForm may write to Planning Center, how pathways line up with workflows, where shadows go,
 // and anything that stopped for an admin.
-const KIND: Record<string, string> = { create_card: 'Create workflow card', promote_card: 'Move workflow card', schedule_shadow: 'Schedule shadow Sunday', decline_shadow: 'Decline shadow Sunday' };
+const KIND: Record<string, string> = { create_card: 'Create workflow card', promote_card: 'Move workflow card', move_card: 'Move workflow card', schedule_shadow: 'Schedule shadow Sunday', decline_shadow: 'Decline shadow Sunday' };
 function Writes({ view, base, hidden, actions }: { view: PcoImportView; base: React.ReactNode; hidden: (n: string, v: string) => React.ReactNode;
   actions: { setWrite: Action; linkPathway: Action; setShadow: Action; decideItem: Action } }) {
   const w = view.writes;
@@ -230,7 +230,7 @@ function Writes({ view, base, hidden, actions }: { view: PcoImportView; base: Re
       <h3 className="m0">What MissionForm may write</h3>
       <div className="rows">
         <Switch kind="workflow_cards" on={w.on.workflow_cards} title="Workflow cards"
-          body="Inviting someone to a linked pathway creates their card; finishing a linked step moves it on." />
+          body="Accepting an invitation to a linked pathway creates the person’s card; reaching a new stage moves it forward." />
         <Switch kind="shadow_schedule" on={w.on.shadow_schedule} title="Shadow Sundays"
           body="When a mentor confirms a shadow Sunday, the volunteer goes on that Sunday’s plan in the team’s shadow position." />
       </div>
@@ -257,7 +257,12 @@ function Writes({ view, base, hidden, actions }: { view: PcoImportView; base: Re
     <section className="card pad stack" aria-label="Pathways and workflows">
       <h3 className="m0">Pathways and workflows</h3>
       {w.workflows.length === 0 && <p className="tiny muted m0">No workflows came through the last sync. Build them in Planning Center People, then Sync now.</p>}
-      {w.workflows.length > 0 && w.pathways.map((p) => <PathwayLink key={p.id} p={p} workflows={w.workflows} base={base} hidden={hidden} action={actions.linkPathway} />)}
+      {w.workflows.length > 0 && groupByMinistry(w.pathways).map(([ministry, list]) => (
+        <div key={ministry} className="stack-sm">
+          <p className="tiny muted m0"><b>{ministry}</b> · {list.filter((p) => p.workflow).length} of {list.length} linked</p>
+          {list.map((p) => <PathwayLink key={p.id} p={p} workflows={w.workflows} base={base} hidden={hidden} action={actions.linkPathway} />)}
+        </div>
+      ))}
     </section>
 
     <section className="card pad stack" aria-label="Shadow positions">
@@ -281,33 +286,48 @@ function Writes({ view, base, hidden, actions }: { view: PcoImportView; base: Re
   </>;
 }
 
+function groupByMinistry(pathways: PcoImportView['writes']['pathways']) {
+  const m = new Map<string, PcoImportView['writes']['pathways']>();
+  for (const p of pathways) m.set(p.ministry, [...(m.get(p.ministry) ?? []), p]);
+  return [...m.entries()];
+}
+
+// Each MissionForm stage points at the Planning Center step its card should sit on. A new link matches by name.
 function PathwayLink({ p, workflows, base, hidden, action }: { p: PcoImportView['writes']['pathways'][number]; workflows: PcoImportView['writes']['workflows'];
   base: React.ReactNode; hidden: (n: string, v: string) => React.ReactNode; action: Action }) {
   const [wf, setWf] = useState(p.workflow ?? 'none');
+  const [open, setOpen] = useState(false);
   const steps = workflows.find((x) => x.external_id === wf)?.steps ?? [];
-  const byStep = Object.fromEntries(Object.entries(p.step_map).map(([act, step]) => [step, act]));
+  const byName = (name: string) => steps.find((st) => st.name.trim().toLowerCase() === name.trim().toLowerCase())?.id ?? '';
+  const pick = (key: string, name: string) => (wf === p.workflow ? p.stage_map[key] ?? '' : byName(name));
+  const matched = p.stages.filter((st) => pick(st.key, st.name)).length;
   return (
     <form action={action} className="stack-sm struct-direct">{base}{hidden('pathway', p.id)}
       <div className="row">
         <b>{p.name}</b>
+        {p.workflow && <span className="tag t-good">Linked</span>}
         <select className="w-auto" name="workflow" aria-label={`Planning Center workflow for ${p.name}`} value={wf} onChange={(e) => setWf(e.target.value)}>
           <option value="none">Not linked</option>
           {workflows.map((x) => <option key={x.external_id} value={x.external_id}>{x.name}</option>)}
         </select>
         <button className="btn sm" type="submit">Save</button>
       </div>
-      {wf !== 'none' && steps.length > 1 && <div className="stack-sm">
-        <p className="tiny muted m0">For each Planning Center step, the MissionForm step that moves the card on from it. Leave a step blank to move it in Planning Center yourself.</p>
-        {steps.slice(0, -1).map((st) => (
-          <label key={st.id} className="row small">
-            <span>{st.name} →</span>
-            <select className="w-auto" name={`step_${st.id}`} defaultValue={byStep[st.id] ?? ''} aria-label={`MissionForm step that finishes ${st.name}`}>
-              <option value="">Moved in Planning Center</option>
-              {p.activities.map((a) => <option key={a.key} value={a.key}>{a.title || a.key}</option>)}
-            </select>
-          </label>
-        ))}
-      </div>}
+      {wf !== 'none' && p.stages.length > 0 && <>
+        <button type="button" className="btn sm quiet w-auto self-start" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {matched} of {p.stages.length} stages line up with a step{open ? ' · hide' : ' · change'}</button>
+        <div className="stack-sm" hidden={!open}>
+          <p className="tiny muted m0">Where the card sits while someone is on each stage. It only ever moves forward.</p>
+          {p.stages.map((st) => (
+            <label key={`${wf}:${st.key}`} className="row small">
+              <span>{st.name} →</span>
+              <select className="w-auto" name={`stage_${st.key}`} defaultValue={pick(st.key, st.name)} aria-label={`Planning Center step for ${st.name}`}>
+                <option value="">Don’t move the card</option>
+                {steps.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+            </label>
+          ))}
+        </div>
+      </>}
     </form>
   );
 }

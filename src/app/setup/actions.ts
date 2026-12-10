@@ -264,16 +264,14 @@ export async function linkPathwayWorkflow(form: FormData) {
   const pathway = Id.parse(form.get('pathway'));
   const wf = text(form, 'workflow');
   const workflow = wf && wf !== 'none' ? PcoRef.parse(wf) : null;
-  // step_<planning center step id> = the MissionForm activity that moves the card on from that step
+  // stage_<MissionForm stage key> = the Planning Center step the card sits on during that stage
   const map: Record<string, string> = {};
   for (const [k, v] of form.entries()) {
-    if (!k.startsWith('step_') || !v) continue;
-    const step = PcoRef.parse(k.slice(5)); const activity = z.string().regex(/^[a-z0-9_-]{1,60}$/).parse(String(v));
-    if (map[activity]) goTab(form, 'err', 'Each MissionForm step can move the card on from one Planning Center step only.', reviewAt(form));
-    map[activity] = step;
+    if (!k.startsWith('stage_') || !v) continue;
+    map[z.string().regex(/^[a-z0-9_-]{1,60}$/).parse(k.slice(6))] = PcoRef.parse(String(v));
   }
   await act(form, (q, c) => q(`select link_pathway_workflow($1, $2, $3, $4)`, [c, pathway, workflow, JSON.stringify(map)]),
-    workflow ? 'Pathway linked to the workflow.' : 'Pathway unlinked from Planning Center.', reviewAt(form));
+    workflow ? 'Pathway linked. Anyone already on it gets their card.' : 'Pathway unlinked from Planning Center.', reviewAt(form));
 }
 
 export async function setShadowPosition(form: FormData) {
@@ -294,4 +292,12 @@ export async function notNowFromQueue(form: FormData) {
   const serving = Id.parse(form.get('serving'));
   await act(form, (q, c) => q(`insert into pathway_queue_decisions (church_id, serving_id, decision, decided_by)
     values ($1, $2, 'not_now', my_person_id($1))`, [c, serving]), 'Taken off the pathways queue.', '#queue');
+}
+
+// 0034: name the safeguarding lead (an admin, staff member or ministry leader), or nobody.
+export async function setSafeguardingLead(form: FormData) {
+  const raw = text(form, 'person');
+  const person = raw ? Id.parse(raw) : null;
+  await act(form, (q, c) => q(`select set_safeguarding_lead($1, $2)`, [c, person]),
+    person ? 'Safeguarding lead saved.' : 'No safeguarding lead named.');
 }
