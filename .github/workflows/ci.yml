@@ -8,7 +8,7 @@ on:
         description: Email of a Supabase Auth user (already invited and confirmed) to link to a fictional person
         required: false
       link_as:
-        description: Which fictional person (dana, ben, maria, jordan, elena, sam)
+        description: Which fictional person (dana, ben, maria, jordan, elena, sam, or a Riverbend person's exact name)
         required: false
 permissions:
   contents: read
