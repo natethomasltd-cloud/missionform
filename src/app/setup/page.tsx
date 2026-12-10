@@ -15,7 +15,7 @@ import { addPerson, addThing, archiveThing, addLink, decideOutboxItem, disconnec
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
 const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
 
-export default async function Setup({ searchParams }: { searchParams: Promise<{ church?: string; err?: string; ok?: string; open?: string; review?: string }> }) {
+export default async function Setup({ searchParams }: { searchParams: Promise<{ church?: string; err?: string; ok?: string; open?: string; review?: string; tab?: string }> }) {
   const session = await getSession();
   if (!session) redirect('/sign-in');
   const sp = await searchParams;
@@ -32,7 +32,12 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   const review = sp.review === 'positions' || sp.review === 'people' || sp.review === 'schedule' || sp.review === 'writes' || sp.review === 'history' ? sp.review : null;
   const open = d.checklist.filter((c) => !c.done);
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
-  const cs = hidden('church', church.slug);
+  // Setup is in tabs; every form says which tab it's on, so the action brings the admin back to it.
+  const TABS = [['launch', 'Launch'], ['church', 'Church'], ['ministries', 'Ministries'], ['people', 'People'], ['connections', 'Connections']] as const;
+  type Tab = typeof TABS[number][0];
+  const tab: Tab = TABS.some(([k]) => k === sp.tab) ? sp.tab as Tab
+    : review ? 'connections' : sp.open ? 'ministries' : d.church.status === 'live' ? 'ministries' : 'launch';
+  const cs = <>{hidden('church', church.slug)}{hidden('tab', tab)}</>;
   const Remove = ({ table, id, label, open, text = 'Remove' }: { table: string; id: string; label: string; open?: string; text?: string }) => (
     <form action={archiveThing}>{cs}{hidden('table', table)}{hidden('id', id)}{open && hidden('open', open)}<button className="btn sm" type="submit" aria-label={`Remove ${label}`}>{text}</button></form>
   );
@@ -47,10 +52,19 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
           <p className="eyebrow">Set up {church.branding.displayName ?? church.name}</p>
           <h2 className="h">{d.church.status === 'live' ? 'Your church is live' : open.length ? `${open.length} ${open.length === 1 ? 'thing' : 'things'} before you launch` : 'Ready to launch'}</h2>
         </header>
-        {sp.err && <p className="notice danger" role="alert">{sp.err}</p>}
-        {sp.ok && <p className="notice ok" role="status">{sp.ok}</p>}
+        <nav className="tabs setup-tabs" aria-label="Setup">
+          {TABS.map(([k, label]) => (
+            <a key={k} href={`/setup?church=${church.slug}&tab=${k}`} aria-current={tab === k ? 'page' : undefined}>
+              {label}{k === 'launch' && d.church.status !== 'live' && open.length > 0 && <span className="tag t-warn">{open.length}</span>}
+              {k === 'connections' && imp && (imp.toResolve.positions + imp.toResolve.people + imp.toResolve.campuses + imp.toResolve.writes) > 0 &&
+                <span className="tag t-warn">{imp.toResolve.positions + imp.toResolve.people + imp.toResolve.campuses + imp.toResolve.writes}</span>}
+            </a>
+          ))}
+        </nav>
+        {sp.err && !review && <p className="notice danger" role="alert">{sp.err}</p>}
+        {sp.ok && !review && <p className="notice ok" role="status">{sp.ok}</p>}
 
-        <section className="card pad stack" aria-labelledby="check">
+        {tab === 'launch' && <section className="card pad stack" aria-labelledby="check">
           <h3 id="check">Launch checklist</h3>
           <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {d.checklist.map((c) => (
@@ -67,9 +81,9 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
             </form>
           )}
           <p className="small">Templates, pathways and named approvers live on the <Link href={`/?church=${church.slug}&view=admin`}>Administrator</Link> page.</p>
-        </section>
+        </section>}
 
-        <section id="pco" className="card pad stack" aria-labelledby="pcoh">
+        {tab === 'connections' && <section id="pco" className="card pad stack" aria-labelledby="pcoh">
           <h3 id="pcoh">Planning Center</h3>
           {pcoLive
             ? <p className="small">Connected to <b>{pco?.external_org_name ?? 'your Planning Center organization'}</b>{pco?.status === 'needs_reauth' ? '. Planning Center needs you to connect again.' : '.'}</p>
@@ -90,9 +104,9 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                 actions={{ setWrite: setPlanningCenterWrite, linkPathway: linkPathwayWorkflow, setShadow: setShadowPosition, decideItem: decideOutboxItem, mapCampus: mapPlanningCenterCampus, mapPosition: mapPlanningCenterPosition, setTeam: setPlanningCenterTeam, leaveOutTeam: leaveOutPlanningCenterTeam, relinkPerson: relinkPlanningCenterPerson }} />
             </div>
           </>}
-        </section>
+        </section>}
 
-        <section id="links" className="card pad stack" aria-labelledby="linksh">
+        {tab === 'connections' && <section id="links" className="card pad stack" aria-labelledby="linksh">
           <h3 id="linksh">Important links</h3>
           <p className="small muted">The places your church sends people. A background check link turns on the check for ministries that work with children: people fill it out before they start, and pick a shadow Sunday once Planning Center shows it cleared.</p>
           {d.links.length > 0 && <div className="rows">
@@ -118,9 +132,9 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
               placeholder={`Everyone who serves with children at ${church.branding.displayName ?? church.name} completes a background check. It’s one of the ways we keep kids safe, and it protects you too. It takes about 10 minutes, and it’s private: only the people responsible for safety see the result.`} />
             <div><button className="btn sm pri" type="submit">Save link</button></div>
           </form>
-        </section>
+        </section>}
 
-        {imp && imp.queue.length > 0 && <section id="queue" className="card pad stack" aria-labelledby="qh">
+        {tab === 'people' && imp && imp.queue.length > 0 && <section id="queue" className="card pad stack" aria-labelledby="qh">
           <h3 id="qh">Pathways queue</h3>
           <p className="small muted">Already serving, with no pathway for their role yet. Invite them from the leader page, or take them off the queue.</p>
           <div className="rows">
@@ -133,7 +147,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
           </div>
         </section>}
 
-        <section id="identity" className="card pad stack-lg" aria-labelledby="idh">
+        {tab === 'church' && <section id="identity" className="card pad stack-lg" aria-labelledby="idh">
           <h3 id="idh">Name, mission and look</h3>
           <form action={uploadLogo} className="row items-end">{cs}
             <div className="church-mark" style={{ width: 64, height: 64 }} aria-hidden="true">{church.logo ? <img src={church.logo} alt="" /> : (church.branding.displayName ?? church.name).slice(0, 1)}</div>
@@ -150,10 +164,10 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
             <PalettePicker logoUrl={church.logo} primary={(d.church.branding.primary ?? '#FF5C28').toUpperCase()} accent={d.church.branding.accent?.toUpperCase() ?? null} />
             <button className="btn pri self-start" type="submit">Save name, mission and colours</button>
           </form>
-        </section>
+        </section>}
 
         <KeepPlace>
-        <section id="structure" className="card pad stack-lg" aria-labelledby="sth">
+        {tab === 'ministries' && <section id="structure" className="card pad stack-lg" aria-labelledby="sth">
           <h3 id="sth">Campuses, ministries, teams and roles</h3>
 
           <div className="struct-block">
@@ -260,10 +274,10 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
               <button className="btn sm" type="submit">Add ministry</button>
             </form>
           </div>
-        </section>
+        </section>}
         </KeepPlace>
 
-        <section id="people" className="card pad stack" aria-labelledby="pph">
+        {tab === 'people' && <section id="people" className="card pad stack" aria-labelledby="pph">
           <h3 id="pph">People and roles</h3>
           <p className="small muted">Add the people who lead, mentor and serve, and what they do. Sign-in accounts are linked when invitations go out (that needs an email sender).</p>
           <div className="rows">{d.people.map((p) => (
@@ -294,7 +308,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
               <button className="btn sm self-start" type="submit">Give role</button>
             </form>
           </div>
-        </section>
+        </section>}
       </div>
     </ChurchShell>
   );

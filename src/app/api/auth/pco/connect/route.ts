@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   const slug = request.nextUrl.searchParams.get('church');
   const churches = await myChurches(session);
   const church = churches.find((c) => c.slug === slug) ?? (slug ? undefined : churches[0]);
-  const back = (msg: string) => NextResponse.redirect(`${origin}/setup?${new URLSearchParams({ ...(church ? { church: church.slug } : {}), err: msg })}`);
+  const back = (msg: string) => NextResponse.redirect(`${origin}/setup?${new URLSearchParams({ ...(church ? { church: church.slug } : {}), tab: 'connections', err: msg })}`);
   if (!church) return NextResponse.redirect(`${origin}/`);
   if (!(await isChurchAdmin(session, church.id))) return back('Only a church admin, signed in with a second factor, can connect Planning Center.');
 

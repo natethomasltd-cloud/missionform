@@ -122,3 +122,7 @@ details.more[open]>summary::before{content:"− "}
 .struct-direct{display:grid;gap:var(--mf-space-2);padding:var(--mf-space-3);border:1px solid var(--mf-line);border-radius:var(--mf-radius);background:var(--mf-sunken)}
 
 .mf-dialog.mf-dialog-narrow{width:min(520px,calc(100vw - 24px))}
+
+/* Setup tabs: page-level, inside the content column. */
+.setup-tabs{padding:0;background:none;gap:var(--mf-space-1);flex-wrap:nowrap;overflow-x:auto}
+.setup-tabs a{gap:var(--mf-space-2)}
