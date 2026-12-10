@@ -115,3 +115,6 @@ details.more[open]>summary::before{content:"− "}
 .mf-tab:focus-visible{outline:3px solid var(--mf-focus);outline-offset:-3px}
 .mf-dialog-body{padding:var(--mf-space-5);overflow-y:auto}
 @media (max-width:640px){.mf-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.mf-dialog-body{padding:var(--mf-space-4)}}
+
+/* A ministry's own roles (MF-D-39), above its teams. */
+.struct-direct{display:grid;gap:var(--mf-space-2);padding:var(--mf-space-3);border:1px solid var(--mf-line);border-radius:var(--mf-radius);background:var(--mf-sunken)}

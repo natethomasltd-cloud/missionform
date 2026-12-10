@@ -88,7 +88,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
                   <div className="list mt-2">
                     {ministries.map((m) => (
                       <div key={m.id} className="row between">
-                        <span><b>{m.name}</b> <span className="muted small">· {m.teams} {m.teams === 1 ? 'team' : 'teams'}</span></span>
+                        <span><b>{m.name}</b>{m.teams > 0 && <span className="muted small"> · {m.teams} {m.teams === 1 ? 'team' : 'teams'}</span>}</span>
                         {m.safeguarding && <span className="tag t-warn">Safeguarding required</span>}
                       </div>
                     ))}
