@@ -2,6 +2,8 @@ import type { Person } from '@/lib/mentoring';
 import { sundayWords } from '@/lib/sundays';
 import { InviteForm } from './invite';
 import { Section } from './ui';
+import { LocalTime } from './pco-review';
+import type { Scheduled } from '@/lib/mentoring';
 import { acknowledgeUpdate, answerShadow, changeMentor, invite, markSafeguarding, publishUpdate, recordConversation, setNoteReaders, writeEncouragement, writeFeedback } from '@/app/leading/actions';
 
 // Mentor and ministry leader views (MF-017), from the prototype (reference/riverbend: vMentor, vLeader) in the
@@ -62,6 +64,7 @@ export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentee
 }
 
 type LeaderData = {
+  scheduled: Scheduled[];
   ministries: { id: string; name: string; leader: string | null; safeguarding: boolean }[];
   people: Person[]; updates: { id: string; title: string; ministry: string; ministry_id: string; on: string; read: string[] }[];
   mentors: { id: string; name: string; ministry_id: string | null; load: number }[]; everyone: { id: string; name: string; ministry_ids: string[] }[];
@@ -116,6 +119,8 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
           );
         })}</div> : <p className="empty">No one is waiting. Mentors will suggest people here.</p>}
       </Section>
+
+      {data.scheduled.length > 0 && <ScheduledToServe rows={data.scheduled} />}
 
       <Section id="lanes" title="Who you’re preparing" meta={`${serving.length} on a pathway`}>
         <div className="lane">
@@ -252,6 +257,43 @@ export function NoteReadersCard({ churchSlug, readers }: { churchSlug: string; r
         {ROLES.map(([k, label]) => <label key={k} className="row small" style={{ fontWeight: 500, gap: 8, margin: 0 }}><input type="checkbox" name={k} defaultChecked={readers.includes(k)} /> {label}</label>)}
         <button className="btn sm self-start" type="submit">Save</button>
       </form>
+    </Section>
+  );
+}
+
+// MF-032: who Planning Center has scheduled, and where each person is with that role. Plain states in a fixed
+// order (date, ministry, role, name), never a score or a ranking.
+const READINESS: Record<Scheduled['readiness'], [string, string]> = {
+  ready: ['Ready', 't-good'], not_yet: ['Not yet', 't-warn'], on_pathway: ['On the pathway', 't-n'], no_pathway: ['No pathway yet', 't-warn'],
+};
+const ANSWER: Record<Scheduled['schedule_status'], string> = { confirmed: 'Confirmed', unconfirmed: 'Not answered', declined: 'Declined' };
+
+function ScheduledToServe({ rows }: { rows: Scheduled[] }) {
+  const days = [...new Map(rows.map((r) => [r.starts_at.slice(0, 10), r.starts_at])).values()];
+  const needs = rows.filter((r) => r.readiness !== 'ready' && r.schedule_status !== 'declined').length;
+  return (
+    <Section id="scheduled" title="Scheduled to serve" meta={needs ? `${needs} not ready yet` : 'Everyone ready'}
+      intro={<>From Planning Center, the next four weeks: where each person is with the role they’re scheduled in. Ready means you or another leader said so after a conversation.</>}>
+      {days.map((d) => (
+        <div key={d} className="stack-sm">
+          <p className="eyebrow m0"><LocalTime iso={d} date /></p>
+          <div className="rows">
+            {rows.filter((r) => r.starts_at.slice(0, 10) === d.slice(0, 10)).map((r) => {
+              const [label, tone] = READINESS[r.readiness];
+              return (
+                <div key={`${r.person_id}-${r.role_name}`} className="person">
+                  <Avatar name={r.person_name} />
+                  <div><b>{r.person_name}</b><div className="small muted">{r.role_name}, {r.ministry_name} · {ANSWER[r.schedule_status]}</div></div>
+                  <span className="row">
+                    {r.safeguarding_open && <span className="tag t-bad">Safeguarding not complete</span>}
+                    <span className={`tag ${tone}`}>{label}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </Section>
   );
 }
