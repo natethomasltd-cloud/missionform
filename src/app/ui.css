@@ -113,7 +113,9 @@ details.more[open]>summary::before{content:"− "}
   border-bottom:3px solid transparent;color:var(--mf-muted);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .mf-tab.on{color:var(--mf-ink);border-bottom-color:var(--mf-orange)}
 .mf-tab:focus-visible{outline:3px solid var(--mf-focus);outline-offset:-3px}
-.mf-dialog-body{padding:var(--mf-space-5);overflow-y:auto}
+.mf-dialog-body{padding:var(--mf-space-5);overflow-y:auto;flex:1 1 auto;min-height:0}
+/* The header and tabs never shrink: the body scrolls under them, however long it is. */
+.mf-dialog-head,.mf-dialog-tabs{flex:none}
 @media (max-width:640px){.mf-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.mf-dialog-body{padding:var(--mf-space-4)}}
 
 /* A ministry's own roles (MF-D-39), above its teams. */
