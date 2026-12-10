@@ -55,7 +55,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 
 | Prototype | Where it lives | Status |
 |---|---|---|
-| `PEOPLE` (name, ministry, mentor, title) | `people`, `church_memberships`, `enrollments.mentor_person_id`; later matched to Planning Center People by ID (MF-021) | Built |
+| `PEOPLE` (name, ministry, mentor, title) | `people`, `church_memberships`, `enrollments.mentor_person_id`; matched to Planning Center People by ID by the import (MF-021, 0026) | Built |
 | `MIN` (ministry, role name, leader, needs safeguarding) | `ministries`, `teams`, `serving_roles`, ministry roles in `church_memberships` | Built, except the safeguarding flag (MF-017) |
 | `STAGES` (six stages with descriptions) | Pathway definition JSON (`pathway_versions.definition`) | Built |
 | Step types: welcome, lesson, mentor, shadow, reflect, convo, first, refresh, lead, custom | Activity `kind` in the definition; who records it comes from `activity_recorder()` | Built for recording; screens per type are MF-016 |
@@ -65,7 +65,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | `ref` (reflections), `sc` (situation answers, unscored) | `reflections` (append-only, the person’s own words); situation answers are never stored | Built (MF-016) |
 | `fb` (mentor feedback, ready suggestion), `notes` | `journey_notes` (invitation, feedback, encouragement; append-only; feedback readers set by the church) | Built (MF-017) |
 | `confirmed` | `readiness_confirmations` (append-only, named person and date) | Built (MF-017) |
-| `safe` (background, policy, training) | Not yet modelled; background status read from Planning Center, never stored as our own check | MF-017, MF-021 |
+| `safe` (background, policy, training) | `safeguarding_records` (source `planning_center`), filled by the import when Planning Center's flag changes; never our own check | Built (MF-017, MF-021) |
 | `acks`, `updates` | `procedure_updates` (optionally naming the changed document), `update_acknowledgments` | Built (MF-017, MF-022) |
 | `shadow` date | `shadow_plans` (volunteer asks, mentor confirms; append-only); later checked against Planning Center Services schedules | Built (MF-017); MF-021 |
 | `leadInterest` | The pathway's "interested in leading" step, done | Built (MF-017) |
@@ -82,7 +82,7 @@ The prototype has five tabs. "The journey" is a guided tour for founder review; 
 | "Every change keeps a revision history." | Immutable approved revisions; new revision supersedes | Built |
 | "Required for this pathway (not configurable). Set by elder-approved policy." | Safeguarding is required by the ministry, outside the pathway, so no pathway edit can remove it | Built (MF-017) |
 | "Lessons finished do not change these." (safeguarding separate from learning) | `guard_readiness()`: ready refused until all three items are complete; lessons never touch them | Built (MF-017) |
-| "Status comes from Planning Center background checks." Never stored or re-run here | `safeguarding_records`: background checks only with source Planning Center, never by a person | Built in the database (MF-017); filled by the sync in MF-021 |
+| "Status comes from Planning Center background checks." Never stored or re-run here | `safeguarding_records`: background checks only with source Planning Center, never by a person | Built (MF-017); filled by the Planning Center import (MF-021, 0026) |
 | "Six stages, at your pace." "You can step back any time." | Stages and order built; stepping back is an answer, kept, and starting again keeps what was done | Built (MF-016) |
 | "Turning a step off removes it for everyone on that pathway." | People stay on the version they started; admins may move everyone, recorded in `enrollment_moves` | Built (MF-015) |
 | One church's data never seen by another | Row-level security, tested on every deploy | Built |

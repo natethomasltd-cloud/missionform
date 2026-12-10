@@ -10,8 +10,8 @@ import { sealTokens } from './token-vault';
 const BASE = 'https://api.planningcenteronline.com';
 // openid: the organization's ID and name come back from /oauth/userinfo, so the connection is keyed to the
 // right organization. people: workflows and cards live in the People API (MF-D-36). Reading Services teams
-// and schedules (MF-021) will add `services`, and each church reconnects once.
-export const PCO_SCOPES = ['openid', 'people'] as const;
+// and schedules (MF-021) needs `services`; a church connected before it reconnects once.
+export const PCO_SCOPES = ['openid', 'people', 'services'] as const;
 const USER_AGENT = 'MissionForm (Planning Center integration)';
 
 export const PCO_STATE_COOKIE = 'mf_pco_oauth';

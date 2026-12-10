@@ -8,7 +8,8 @@ import { ChurchShell, perspectivesFor } from '@/components/shell';
 import { PalettePicker } from '@/components/palette';
 import { AddMany, KeepPlace } from '@/components/add-many';
 import { planningCenterConnection } from '@/lib/planning-center';
-import { addPerson, addThing, archiveThing, disconnectPlanningCenter, grantRole, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
+import { planningCenterImport } from '@/lib/pco-sync';
+import { addPerson, addThing, archiveThing, disconnectPlanningCenter, grantRole, ignorePlanningCenterTeam, linkPlanningCenterTeam, matchPlanningCenterPerson, notNowFromQueue, syncPlanningCenterNow, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
 
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
 const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
@@ -26,6 +27,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   const d = await setupData(session, church.id);
   const pco = await planningCenterConnection(session, church.id);
   const pcoLive = pco && pco.status !== 'revoked';
+  const imp = pcoLive ? await planningCenterImport(session, church.id) : null;
   const open = d.checklist.filter((c) => !c.done);
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
   const cs = hidden('church', church.slug);
@@ -69,12 +71,94 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
           <h3 id="pcoh">Planning Center</h3>
           {pcoLive
             ? <p className="small">Connected to <b>{pco?.external_org_name ?? 'your Planning Center organization'}</b>{pco?.status === 'needs_reauth' ? '. Planning Center needs you to connect again.' : '.'}</p>
-            : <p className="small muted">Not connected. Connecting lets MissionForm match people by their Planning Center record and keep your workflows up to date.</p>}
+            : <p className="small muted">Not connected. Connecting lets MissionForm bring in your people and teams, matched by their Planning Center record, and keep your workflows up to date.</p>}
           <div className="row">
+            {pcoLive && pco?.status === 'active' && <form action={syncPlanningCenterNow}>{cs}<button className="btn sm pri" type="submit">Sync now</button></form>}
             <a className={`btn ${pcoLive ? 'sm' : 'pri'}`} href={`/api/auth/pco/connect?church=${church.slug}`}>{pcoLive ? 'Connect again' : 'Connect Planning Center'}</a>
             {pcoLive && <form action={disconnectPlanningCenter}>{cs}<button className="btn sm" type="submit">Disconnect</button></form>}
           </div>
+          {imp && <>
+            <p className="tiny muted">MissionForm only reads from Planning Center here: people from People, teams and positions from Services. Children aren’t brought in, and nobody is put on a pathway automatically.</p>
+
+            {imp.waiting.length > 0 && <div className="stack">
+              <p className="small m0"><b>Teams to link ({imp.waiting.length})</b></p>
+              <p className="tiny muted">Link each Planning Center team to a MissionForm team, or create it under a ministry. Leave out any you don’t need.</p>
+              <div className="rows">
+                {imp.waiting.map((t) => (
+                  <div key={t.external_id} className="struct-row">
+                    <span><b>{t.name}</b> <span className="tiny muted">{t.positions} position{t.positions === 1 ? '' : 's'} · {t.members} {t.members === 1 ? 'person' : 'people'}</span></span>
+                    <form action={linkPlanningCenterTeam} className="row">{cs}{hidden('external_id', t.external_id)}
+                      <select className="w-auto" name="team" aria-label={`MissionForm team for ${t.name}`} defaultValue="new">
+                        <option value="new">New team…</option>
+                        {imp.teams.map((m) => <option key={m.id} value={m.id}>{m.ministry} · {m.name}</option>)}
+                      </select>
+                      <select className="w-auto" name="ministry" aria-label={`Ministry for a new ${t.name} team`} defaultValue="">
+                        <option value="">Ministry (for a new team)</option>
+                        {imp.ministries.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                      </select>
+                      <input className="w-auto" name="name" aria-label="New team name" defaultValue={t.name} maxLength={80} />
+                      <button className="btn sm pri" type="submit">Link</button>
+                    </form>
+                    <form action={ignorePlanningCenterTeam}>{cs}{hidden('external_id', t.external_id)}<button className="btn sm" type="submit">Leave out</button></form>
+                  </div>
+                ))}
+              </div>
+            </div>}
+
+            {imp.held.length > 0 && <div className="stack">
+              <p className="small m0"><b>People to match ({imp.held.length})</b></p>
+              <p className="tiny muted">Someone in MissionForm already has this name. MissionForm never matches on a name alone, so choose who they are.</p>
+              <div className="rows">
+                {imp.held.map((h) => (
+                  <form key={h.external_id} action={matchPlanningCenterPerson} className="struct-row">{cs}{hidden('external_id', h.external_id)}
+                    <b>{h.name}</b>
+                    <span className="row">
+                      <select className="w-auto" name="person" aria-label={`Who ${h.name} is in MissionForm`} defaultValue="new">
+                        <option value="new">Someone new</option>
+                        {imp.unlinkedPeople.map((p) => <option key={p.id} value={p.id}>{p.display_name}</option>)}
+                      </select>
+                      <button className="btn sm" type="submit">Match</button>
+                    </span>
+                  </form>
+                ))}
+              </div>
+            </div>}
+
+            {imp.linked.length > 0 && <div className="stack">
+              <p className="small m0"><b>Linked teams</b></p>
+              <div className="rows">
+                {imp.linked.map((t) => <div key={t.external_id} className="struct-row"><span>{t.name}</span><span className="tiny muted">{t.ministry} · {t.team}</span></div>)}
+              </div>
+            </div>}
+
+            {imp.runs.length > 0 && <div className="stack">
+              <p className="small m0"><b>Sync history</b></p>
+              <div className="rows">
+                {imp.runs.map((r) => (
+                  <div key={r.id} className="struct-row">
+                    <span className="small">{new Date(r.started_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                    <span className="tiny">{r.outcome === 'failed'
+                      ? <span className="text-caution">Failed: {(r.reason ?? 'no reason recorded').replace(/\.$/, '')}. Use Sync now to try again.</span>
+                      : <span className="muted">{r.counts.people_seen ?? 0} people read · {r.counts.people_added ?? 0} added · {r.counts.servings_opened ?? 0} new on teams{r.outcome === 'partial' ? ' · waiting on you above' : ''}</span>}</span>
+                  </div>
+                ))}
+              </div>
+            </div>}
+          </>}
         </section>
+
+        {imp && imp.queue.length > 0 && <section id="queue" className="card pad stack" aria-labelledby="qh">
+          <h3 id="qh">Pathways queue</h3>
+          <p className="small muted">Already serving, with no pathway for their role yet. Invite them from the leader page, or take them off the queue.</p>
+          <div className="rows">
+            {imp.queue.map((x) => (
+              <div key={x.serving_id} className="struct-row">
+                <span><b>{x.person_name}</b> <span className="tiny muted">{x.team_name} · {x.role_name}</span></span>
+                <form action={notNowFromQueue}>{cs}{hidden('serving', x.serving_id)}<button className="btn sm" type="submit">Not now</button></form>
+              </div>
+            ))}
+          </div>
+        </section>}
 
         <section id="identity" className="card pad stack-lg" aria-labelledby="idh">
           <h3 id="idh">Name, mission and look</h3>
