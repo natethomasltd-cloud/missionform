@@ -144,14 +144,17 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
           <div className="struct-block">
             <p className="eyebrow">Ministries</p>
             {d.ministries.map((m) => {
-              const teams = d.teams.filter((t) => t.ministry_id === m.id);
-              const roleCount = d.roles.filter((r) => teams.some((t) => t.id === r.team_id)).length;
+              const all = d.teams.filter((t) => t.ministry_id === m.id);
+              const own = all.find((t) => t.direct);
+              const teams = all.filter((t) => !t.direct);
+              const ownRoles = own ? d.roles.filter((r) => r.team_id === own.id) : [];
+              const roleCount = d.roles.filter((r) => all.some((t) => t.id === r.team_id)).length;
               const expanded = sp.open === m.id || teams.some((t) => t.id === sp.open);
               return (
                 <details key={m.id} id={`m-${m.id}`} className="struct-item" open={expanded}>
                   <summary>
                     <span className="struct-title"><b>{m.name}</b>{m.safeguarding && <span className="tag t-warn">Works with children</span>}</span>
-                    <span className="small muted">{teams.length} {teams.length === 1 ? 'team' : 'teams'} · {roleCount} {roleCount === 1 ? 'role' : 'roles'} · <span className="struct-edit">Edit</span></span>
+                    <span className="small muted">{teams.length ? `${teams.length} ${teams.length === 1 ? 'team' : 'teams'} · ` : ''}{roleCount} {roleCount === 1 ? 'role' : 'roles'} · <span className="struct-edit">Edit</span></span>
                   </summary>
                   <div className="struct-body">
                     <form action={updateThing} className="struct-form">{cs}{hidden('table', 'ministries')}{hidden('id', m.id)}{hidden('open', m.id)}
@@ -160,6 +163,23 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                       <button className="btn sm" type="submit">Save</button>
                     </form>
 
+                    <div className="struct-direct">
+                      <p className="small m0"><b>Roles in {m.name}</b></p>
+                      {ownRoles.map((r) => (
+                        <div key={r.id} className="struct-row">
+                          <form action={updateThing} className="struct-form">{cs}{hidden('table', 'serving_roles')}{hidden('id', r.id)}{hidden('open', m.id)}
+                            <input type="text" name="name" defaultValue={r.name} aria-label={`Role name: ${r.name}`} required /><button className="btn sm" type="submit">Save</button></form>
+                          <Remove table="serving_roles" id={r.id} label={r.name} open={m.id} />
+                        </div>
+                      ))}
+                      {!ownRoles.length && <p className="tiny muted m0">{teams.length
+                        ? `Roles that belong to ${m.name} as a whole, not one of its teams.`
+                        : `A ministry can just have roles, like Café host. Add teams below only if ${m.name} has parts, like Online and In the Room.`}</p>}
+                      <AddMany key={`${m.id}-own-${ownRoles.length}`} action={addThing} keep={`role-m-${m.id}`} noun="role" plural="roles"
+                        placeholder="Add a role, e.g. Café host" label={`New role in ${m.name}`}>{cs}{hidden('kind', 'role')}{hidden('parent', m.id)}{hidden('direct', '1')}</AddMany>
+                    </div>
+
+                    {teams.length > 0 && <p className="small m0"><b>Teams</b></p>}
                     {teams.map((t) => {
                       const roles = d.roles.filter((r) => r.team_id === t.id);
                       return (
@@ -194,7 +214,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
                       );
                     })}
                     <AddMany key={`${m.id}-${teams.length}`} action={addThing} keep={`team-${m.id}`} noun="team" plural="teams"
-                      placeholder={`Add a team to ${m.name}, e.g. Sunday greeters`} label={`New team in ${m.name}`}>
+                      placeholder={`Add a team to ${m.name}, e.g. Online`} label={`New team in ${m.name}`}>
                       {cs}{hidden('kind', 'team')}{hidden('parent', m.id)}
                       {d.campuses.length > 0 && <select name="campus" aria-label="Campus" defaultValue=""><option value="">Every campus</option>{d.campuses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>}
                     </AddMany>

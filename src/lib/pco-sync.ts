@@ -155,8 +155,8 @@ export type PcoImportView = {
   teams: PcoTeam[];
   people: PcoPerson[];
   unlinkedPeople: { id: string; display_name: string }[];
-  roles: { id: string; name: string; team: string; ministry: string }[];
-  localTeams: { id: string; name: string; ministry: string }[];
+  roles: { id: string; name: string; team: string; ministry: string; direct: boolean }[];
+  localTeams: { id: string; name: string; ministry: string; direct: boolean }[];
   ministries: { id: string; name: string }[];
   queue: { serving_id: string; person_name: string; role_name: string; team_name: string }[];
   toResolve: { positions: number; people: number };
@@ -185,9 +185,9 @@ export async function planningCenterImport(session: Session, churchId: string): 
       people,
       unlinkedPeople: await q(`select p.id, p.display_name from people p where p.church_id = $1 and p.archived_at is null
         and not exists (select 1 from external_ids x where x.church_id = p.church_id and x.local_table = 'people' and x.local_id = p.id) order by 2`, [churchId]),
-      roles: await q(`select r.id, r.name, t.name as team, m.name as ministry from serving_roles r join teams t on t.id = r.team_id join ministries m on m.id = t.ministry_id
+      roles: await q(`select r.id, r.name, t.name as team, m.name as ministry, t.direct from serving_roles r join teams t on t.id = r.team_id join ministries m on m.id = t.ministry_id
         where r.church_id = $1 and r.archived_at is null and t.archived_at is null and m.archived_at is null order by m.name, t.name, r.name`, [churchId]),
-      localTeams: await q(`select t.id, t.name, m.name as ministry from teams t join ministries m on m.id = t.ministry_id
+      localTeams: await q(`select t.id, t.name, m.name as ministry, t.direct from teams t join ministries m on m.id = t.ministry_id
         where t.church_id = $1 and t.archived_at is null and m.archived_at is null order by m.name, t.name`, [churchId]),
       ministries: await q(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]),
       queue: await q(`select serving_id, person_name, role_name, team_name from pathways_queue($1)`, [churchId]),

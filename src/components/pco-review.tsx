@@ -142,7 +142,7 @@ function DefaultTeam({ team, view, base, hidden, action }: {
       <label className="small" htmlFor={`def-${team.external_id}`}>Default team</label>
       <select id={`def-${team.external_id}`} className="w-auto" name="team" value={choice} onChange={(e) => setChoice(e.target.value)}>
         <option value="none">None</option>
-        {view.localTeams.map((m) => <option key={m.id} value={m.id}>{m.ministry} · {m.name}</option>)}
+        {view.localTeams.map((m) => <option key={m.id} value={m.id}>{m.direct ? `${m.ministry} (its own roles)` : `${m.ministry} · ${m.name}`}</option>)}
         <option value="new">New team…</option>
       </select>
       {choice === 'new' && <>
@@ -166,6 +166,6 @@ export function LocalTime({ iso }: { iso: string }) {
 
 function groupRoles(roles: PcoImportView['roles']): [string, PcoImportView['roles']][] {
   const m = new Map<string, PcoImportView['roles']>();
-  for (const r of roles) { const g = `${r.ministry} · ${r.team}`; m.set(g, [...(m.get(g) ?? []), r]); }
+  for (const r of roles) { const g = r.direct ? r.ministry : `${r.ministry} · ${r.team}`; m.set(g, [...(m.get(g) ?? []), r]); }
   return [...m.entries()];
 }

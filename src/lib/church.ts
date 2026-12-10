@@ -30,7 +30,7 @@ export async function churchHome(session: Session, churchId: string) {
         where p.church_id = $1 and p.id = my_person_id($1) group by p.display_name`, [churchId]);
     const ministries = await q<Ministry>(
       `select mi.id, mi.name, mi.safeguarding, count(t.id)::int as teams
-         from ministries mi left join teams t on t.ministry_id = mi.id and t.archived_at is null
+         from ministries mi left join teams t on t.ministry_id = mi.id and t.archived_at is null and not t.direct
         where mi.church_id = $1 and mi.archived_at is null group by mi.id order by mi.name`, [churchId]);
     // Only what is approved and already in effect: the same view volunteers read from.
     const knowledge = await q<{ id: string; title: string; category: string; revision: number }>(

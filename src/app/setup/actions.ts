@@ -77,6 +77,11 @@ export async function addThing(form: FormData) {
   if (!names.length) go(Slug.parse(form.get('church')), 'err', 'Give it a name.', '', parent ?? '');
   const campus = form.get('campus') ? Id.parse(form.get('campus')) : null;
   const created: string[] = []; const skipped: string[] = [];
+  // A role goes on a team, or straight into a ministry (MF-D-39): then onto the ministry's hidden direct team.
+  const direct = kind === 'role' && form.get('direct') === '1';
+  let roleTeam: string | undefined;
+  const teamFor = async (q: Query, c: string) => direct
+    ? (await q<{ t: string }>(`select ministry_direct_team($1, $2) as t`, [c, parent]))[0].t : parent!;
   await act(form, async (q, c) => {
     // A name already in the same place (same team, same ministry, the church) is skipped, not added twice.
     const existing = new Set((await q<{ name: string }>(
@@ -84,14 +89,14 @@ export async function addThing(form: FormData) {
       : kind === 'ministry' ? `select name from ministries where church_id = $1 and archived_at is null`
       : kind === 'team' ? `select name from teams where church_id = $1 and ministry_id = $2 and archived_at is null`
       : `select name from serving_roles where church_id = $1 and team_id = $2 and archived_at is null`,
-      kind === 'team' || kind === 'role' ? [c, parent] : [c])).map((r) => r.name.toLowerCase()));
+      kind === 'team' ? [c, parent] : kind === 'role' ? [c, (roleTeam = await teamFor(q, c))] : [c])).map((r) => r.name.toLowerCase()));
     for (const name of names) {
       if (existing.has(name.toLowerCase())) { skipped.push(name); continue; }
       const one = async (sql: string, p: unknown[]) => { created.push((await q<{ id: string }>(sql, p))[0].id); };
       if (kind === 'campus') await one(`insert into campuses (church_id, name) values ($1, $2) returning id`, [c, name]);
       else if (kind === 'ministry') await one(`insert into ministries (church_id, name, safeguarding) values ($1, $2, $3) returning id`, [c, name, form.get('safeguarding') === 'on']);
       else if (kind === 'team') await one(`insert into teams (church_id, ministry_id, campus_id, name) values ($1, $2, $3, $4) returning id`, [c, parent, campus, name]);
-      else await one(`insert into serving_roles (church_id, team_id, name) values ($1, $2, $3) returning id`, [c, parent, name]);
+      else await one(`insert into serving_roles (church_id, team_id, name) values ($1, $2, $3) returning id`, [c, roleTeam, name]);
     }
     if (!created.length) throw Object.assign(new Error('exists'), { code: '23505' });
   }, () => `Added ${list(names.filter((n) => !skipped.includes(n)))}.` + (skipped.length ? ` ${list(skipped)} ${skipped.length === 1 ? 'was' : 'were'} already there.` : '')
