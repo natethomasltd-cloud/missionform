@@ -75,6 +75,9 @@ export async function mentorView(session: Session, churchId: string) {
   });
 }
 
+export type Scheduled = { starts_at: string; plan_title: string | null; person_id: string; person_name: string; role_name: string; ministry_name: string;
+  schedule_status: 'confirmed' | 'unconfirmed' | 'declined'; readiness: 'ready' | 'not_yet' | 'on_pathway' | 'no_pathway'; decided_at: string | null; safeguarding_open: boolean };
+
 export async function leaderDashboard(session: Session, churchId: string, ministry: string | null) {
   return withUser(session, async (q) => {
     const ministries = await q<{ id: string; name: string; leader: string | null; safeguarding: boolean }>(
@@ -109,7 +112,11 @@ export async function leaderDashboard(session: Session, churchId: string, minist
           and has_ministry_role($1, pathway_version_ministry(v.id), array['church_admin','staff','ministry_leader'])
           and v.version = (select max(v2.version) from pathway_versions v2 where v2.pathway_id = v.pathway_id and v2.status = 'published')
         order by p.name`, [churchId]);
+    // Who Planning Center has scheduled in the next four weeks, and where each is with that role (MF-032, 0030).
+    const scheduled = await q<Scheduled>(`select starts_at::text, plan_title, person_id, person_name, role_name, ministry_name, schedule_status, readiness,
+        decided_at::text, safeguarding_open from scheduled_readiness($1, $2, 28)`, [churchId, ministry]);
     return {
+      scheduled: scheduled.map((r) => ({ ...r, person_name: clean(r.person_name) })),
       ministries: ministries.map((m) => ({ ...m, leader: m.leader ? firstName(m.leader) : null })),
       people: list, updates: updates.map((u) => ({ ...u, on: day(u.on), read: u.read.map(firstName) })),
       mentors: mentors.map((m) => ({ ...m, name: clean(m.name), load: load.get(m.id) ?? 0 })), everyone: everyone.map((p) => ({ ...p, name: clean(p.name) })), published,
