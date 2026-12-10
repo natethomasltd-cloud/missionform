@@ -85,6 +85,8 @@ async function all(get: (p: string) => Promise<Doc>, path: string): Promise<Doc>
   return out;
 }
 
+// Planning Center writes a plan person's status as C, U or D (or spelled out).
+const STATUS: Record<string, string> = { c: 'confirmed', confirmed: 'confirmed', u: 'unconfirmed', unconfirmed: 'unconfirmed', d: 'declined', declined: 'declined' };
 const one = (r: Resource, rel: string) => { const d = r.relationships?.[rel]?.data; return Array.isArray(d) ? d[0]?.id : d?.id; };
 const many = (r: Resource, rel: string) => { const d = r.relationships?.[rel]?.data; return Array.isArray(d) ? d.map((x) => x.id) : d ? [d.id] : []; };
 
@@ -93,6 +95,7 @@ async function snapshot(get: (p: string) => Promise<Doc>) {
   const people = await all(get, '/people/v2/people?fields[Person]=first_name,last_name,child,status,passed_background_check');
   const teamsDoc = await all(get, '/services/v2/teams?include=team_positions,service_types');
   const positionsById = new Map((teamsDoc.included ?? []).filter((r) => r.type === 'TeamPosition').map((p) => [p.id, String(p.attributes.name ?? '')]));
+  const serviceTypes = new Map((teamsDoc.included ?? []).filter((r) => r.type === 'ServiceType').map((t) => [t.id, String(t.attributes.name ?? '')]));
   const teams = [];
   for (const t of teamsDoc.data) {
     if (t.attributes.archived_at) continue;
@@ -107,7 +110,32 @@ async function snapshot(get: (p: string) => Promise<Doc>) {
     }
     teams.push({ id: t.id, name: String(t.attributes.name ?? ''), positions, members });
   }
+  // Schedules: who is on each plan in the next 8 weeks (MF-D-40). Upcoming only; no history is kept.
+  const windowStart = new Date();
+  const windowEnd = new Date(windowStart.getTime() + 56 * 86400_000);
+  const schedule: Record<string, unknown>[] = [];
+  for (const [st, stName] of serviceTypes) {
+    const plans = await all(get, `/services/v2/service_types/${st}/plans?filter=future&order=sort_date`);
+    for (const plan of plans.data) {
+      const starts = new Date(String(plan.attributes.sort_date ?? ''));
+      if (Number.isNaN(starts.getTime()) || starts >= windowEnd) continue;
+      const roster = await all(get, `/services/v2/service_types/${st}/plans/${plan.id}/team_members?include=person,team`);
+      for (const m of roster.data) {
+        const status = STATUS[String(m.attributes.status ?? '').toLowerCase()];
+        const person = one(m, 'person');
+        if (!status || !person) continue;
+        schedule.push({ id: m.id, plan: plan.id, starts_at: starts.toISOString(), title: plan.attributes.title ?? plan.attributes.dates ?? null,
+          service_type: stName, person, team: one(m, 'team') ?? null, position: String(m.attributes.team_position_name ?? ''), status });
+      }
+    }
+  }
+  // Campuses may not be turned on for a church; none is not an error.
+  let campuses: { id: string; name: string }[] = [];
+  try { campuses = (await all(get, '/people/v2/campuses')).data.map((c) => ({ id: c.id, name: String(c.attributes.name ?? 'Campus') })); }
+  catch (e) { if (!(e instanceof PcoError) || (e.status !== 403 && e.status !== 404)) throw e; }
+
   return {
+    window_start: windowStart.toISOString(), window_end: windowEnd.toISOString(), campuses, schedule,
     people: people.data.map((p) => ({ id: p.id, first_name: p.attributes.first_name, last_name: p.attributes.last_name,
       child: p.attributes.child === true, status: p.attributes.status ?? 'active', passed_background_check: p.attributes.passed_background_check ?? null })),
     teams,
@@ -129,7 +157,9 @@ export async function syncPlanningCenter(session: Session, churchId: string): Pr
       const [r] = await q<{ run: string }>(`select start_planning_center_sync($1) as run`, [churchId]);
       const [{ counts }] = await q<{ counts: Record<string, number> }>(`select apply_planning_center_snapshot($1, $2, $3, $4) as counts`,
         [churchId, r.run, JSON.stringify(snap), JSON.stringify(diagnostics)]);
-      return counts;
+      const [{ s }] = await q<{ s: Record<string, number> }>(`select apply_planning_center_schedule($1, $2, $3) as s`,
+        [churchId, r.run, JSON.stringify({ window_start: snap.window_start, window_end: snap.window_end, campuses: snap.campuses, schedule: snap.schedule })]);
+      return { ...counts, scheduled: s.scheduled, campuses_seen: s.campuses };
     });
     return { ok: true, counts };
   } catch (e) {
@@ -159,7 +189,11 @@ export type PcoImportView = {
   localTeams: { id: string; name: string; ministry: string; direct: boolean }[];
   ministries: { id: string; name: string }[];
   queue: { serving_id: string; person_name: string; role_name: string; team_name: string }[];
-  toResolve: { positions: number; people: number };
+  upcoming: { starts_at: string; plan_title: string | null; service_type: string | null; person_id: string | null; person_name: string;
+    serving_role_id: string | null; role_name: string | null; position_name: string; status: string }[];
+  campuses: { external_id: string; name: string; campus_id: string | null; left_out: boolean }[];
+  localCampuses: { id: string; name: string }[];
+  toResolve: { positions: number; people: number; campuses: number };
 };
 
 export async function planningCenterImport(session: Session, churchId: string): Promise<PcoImportView> {
@@ -175,6 +209,8 @@ export async function planningCenterImport(session: Session, churchId: string): 
         join integration_connections c on c.church_id = t.church_id and c.provider = 'planning_center' and c.status <> 'revoked' and c.external_org_id = t.external_org_id
        where t.church_id = $1 order by t.ignored_at is not null, t.name`, [churchId]);
     const shaped = teams.map((t) => ({ ...t, positions: t.positions ?? [] }));
+    const campuses = await q<{ external_id: string; name: string; campus_id: string | null; left_out: boolean }>(
+      `select external_id, name, campus_id, left_out_at is not null as left_out from planning_center_campuses where church_id = $1 order by name`, [churchId]);
     const people = await q<PcoPerson>(`select pp.external_id, pp.name, pp.person_id, p.display_name as person_name, pp.held_reason, pp.status
         from planning_center_people pp left join people p on p.id = pp.person_id
        where pp.church_id = $1 order by pp.held_reason = 'same_name' desc nulls last, pp.name`, [churchId]);
@@ -191,7 +227,11 @@ export async function planningCenterImport(session: Session, churchId: string): 
         where t.church_id = $1 and t.archived_at is null and m.archived_at is null order by m.name, t.name`, [churchId]),
       ministries: await q(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]),
       queue: await q(`select serving_id, person_name, role_name, team_name from pathways_queue($1)`, [churchId]),
+      upcoming: await q(`select * from planning_center_upcoming($1, 56)`, [churchId]),
+      campuses,
+      localCampuses: await q(`select id, name from campuses where church_id = $1 and archived_at is null order by name`, [churchId]),
       toResolve: {
+        campuses: campuses.filter((c) => !c.campus_id && !c.left_out).length,
         positions: shaped.filter((t) => !t.ignored).reduce((n, t) => n + t.positions.filter((p) => !p.serving_role_id && !p.left_out).length, 0),
         people: people.filter((p) => p.held_reason === 'same_name').length,
       },

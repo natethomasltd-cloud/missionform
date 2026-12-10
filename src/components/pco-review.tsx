@@ -5,13 +5,13 @@ import type { PcoImportView } from '@/lib/pco-sync';
 // MF-021 review (MF-D-38): every Planning Center import choice, in one dialog, changeable at any time.
 // Each row is its own small form posting to a server action; the action returns here on the same tab.
 type Action = (form: FormData) => Promise<void>;
-type Tab = 'positions' | 'people' | 'history';
+type Tab = 'positions' | 'people' | 'schedule' | 'history';
 type Props = {
   church: string;
   view: PcoImportView;
   initialTab: Tab | null;
   notice?: { ok?: string; err?: string };
-  actions: { mapPosition: Action; setTeam: Action; leaveOutTeam: Action; relinkPerson: Action };
+  actions: { mapCampus: Action; mapPosition: Action; setTeam: Action; leaveOutTeam: Action; relinkPerson: Action };
 };
 
 export function PcoReview({ church, view, initialTab, notice, actions }: Props) {
@@ -19,7 +19,7 @@ export function PcoReview({ church, view, initialTab, notice, actions }: Props) 
   const [tab, setTab] = useState<Tab>(initialTab ?? (view.toResolve.positions || !view.toResolve.people ? 'positions' : 'people'));
   useEffect(() => { if (initialTab) ref.current?.showModal(); }, [initialTab]);
   const open = (t?: Tab) => { if (t) setTab(t); ref.current?.showModal(); };
-  const resolve = view.toResolve.positions + view.toResolve.people;
+  const resolve = view.toResolve.positions + view.toResolve.people + view.toResolve.campuses;
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
   const base = <>{hidden('church', church)}{hidden('review', tab)}</>;
   const byGroup = groupRoles(view.roles);
@@ -36,10 +36,10 @@ export function PcoReview({ church, view, initialTab, notice, actions }: Props) 
           <form method="dialog"><button className="btn sm" aria-label="Close">Close</button></form>
         </div>
         <div className="tabs mf-dialog-tabs" role="tablist" aria-label="What to review">
-          {(['positions', 'people', 'history'] as Tab[]).map((t) => (
+          {(['positions', 'people', 'schedule', 'history'] as Tab[]).map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} className={`mf-tab${tab === t ? ' on' : ''}`} onClick={() => setTab(t)}>
-              {t === 'positions' ? 'Teams and positions' : t === 'people' ? 'People' : 'Sync history'}
-              {t === 'positions' && view.toResolve.positions > 0 && <span className="tag t-warn">{view.toResolve.positions}</span>}
+              {t === 'positions' ? 'Teams and positions' : t === 'people' ? 'People' : t === 'schedule' ? 'Upcoming' : 'Sync history'}
+              {t === 'positions' && view.toResolve.positions + view.toResolve.campuses > 0 && <span className="tag t-warn">{view.toResolve.positions + view.toResolve.campuses}</span>}
               {t === 'people' && view.toResolve.people > 0 && <span className="tag t-warn">{view.toResolve.people}</span>}
             </button>
           ))}
@@ -50,6 +50,24 @@ export function PcoReview({ church, view, initialTab, notice, actions }: Props) 
           {initialTab && notice?.ok && <p className="notice ok m0" role="status">{notice.ok}</p>}
           {tab === 'positions' && <>
             <p className="small muted m0">Point each Planning Center position at the MissionForm role its people serve in. A team’s default fills any position you haven’t mapped. Change any of it later.</p>
+            {view.campuses.length > 0 && <section className="card pad stack" aria-label="Planning Center campuses">
+              <h3 className="m0">Campuses</h3>
+              <div className="rows">
+                {view.campuses.map((c) => (
+                  <form key={c.external_id} action={actions.mapCampus} className="struct-row">{base}{hidden('external_id', c.external_id)}
+                    <span><b>{c.name}</b>{' '}{!c.campus_id && !c.left_out && <span className="tag t-warn">Needs a campus</span>}{c.left_out && <span className="tag t-n">Left out</span>}</span>
+                    <span className="row">
+                      <select className="w-auto" name="campus" aria-label={`MissionForm campus for ${c.name}`} defaultValue={c.left_out ? 'leave_out' : c.campus_id ?? ''}>
+                        <option value="" disabled>Choose a campus…</option>
+                        {view.localCampuses.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                        <option value="leave_out">Leave out</option>
+                      </select>
+                      <button className="btn sm" type="submit">Save</button>
+                    </span>
+                  </form>
+                ))}
+              </div>
+            </section>}
             {view.teams.length === 0 && <p className="empty">Nothing yet. Sync with Planning Center first.</p>}
             {view.teams.map((t) => (
               <section key={t.external_id} className={`card pad stack${t.ignored ? ' muted' : ''}`} aria-label={`Planning Center team ${t.name}`}>
@@ -115,6 +133,26 @@ export function PcoReview({ church, view, initialTab, notice, actions }: Props) 
             </div>
           </>}
 
+          {tab === 'schedule' && <>
+            <p className="small muted m0">Who Planning Center has scheduled in the next 8 weeks, in MissionForm’s terms. Readiness comes next: whether each person is ready for the role they’re scheduled in.</p>
+            {view.upcoming.length === 0 && <p className="empty">Nobody is scheduled in the next 8 weeks, or there hasn’t been a sync since schedules were added. Sync now to check.</p>}
+            <div className="rows">
+              {view.upcoming.map((u, i) => (
+                <div key={i} className="struct-row">
+                  <span>
+                    <span className="small"><LocalTime iso={u.starts_at} date /></span>{' '}
+                    <b>{u.person_name}</b> <span className="tiny muted">{u.role_name ?? u.position_name}</span>{' '}
+                    {!u.serving_role_id && <span className="tag t-warn">Position not mapped</span>}
+                    {!u.person_id && <span className="tag t-warn">Not linked</span>}
+                  </span>
+                  <span className={`tag ${u.status === 'confirmed' ? 't-good' : u.status === 'declined' ? 't-bad' : 't-warn'}`}>
+                    {u.status === 'confirmed' ? 'Confirmed' : u.status === 'declined' ? 'Declined' : 'Not answered'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </>}
+
           {tab === 'history' && <div className="rows">
             {view.runs.length === 0 && <p className="empty">No syncs yet.</p>}
             {view.runs.map((r) => (
@@ -122,7 +160,7 @@ export function PcoReview({ church, view, initialTab, notice, actions }: Props) 
                 <span className="small"><LocalTime iso={r.started_at} /></span>
                 <span className="tiny">{r.outcome === 'failed'
                   ? <span className="text-caution">Failed: {(r.reason ?? 'no reason recorded').replace(/\.$/, '')}.</span>
-                  : <span className="muted">{r.counts.people_seen ?? 0} people read · {r.counts.people_added ?? 0} added · {r.counts.servings_opened ?? 0} new on teams · {r.counts.servings_ended ?? 0} ended</span>}</span>
+                  : <span className="muted">{r.counts.people_seen ?? 0} people read · {r.counts.people_added ?? 0} added · {r.counts.servings_opened ?? 0} new on teams · {r.counts.servings_ended ?? 0} ended{r.counts.scheduled != null ? ` · ${r.counts.scheduled} scheduled` : ''}</span>}</span>
               </div>
             ))}
           </div>}
@@ -158,9 +196,9 @@ function DefaultTeam({ team, view, base, hidden, action }: {
 }
 
 // The viewer's own time zone, not the server's.
-export function LocalTime({ iso }: { iso: string }) {
-  const [text, setText] = useState(() => new Date(iso).toISOString().slice(0, 16).replace('T', ' ') + ' UTC');
-  useEffect(() => { setText(new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })); }, [iso]);
+export function LocalTime({ iso, date }: { iso: string; date?: boolean }) {
+  const [text, setText] = useState(() => new Date(iso).toISOString().slice(0, date ? 10 : 16).replace('T', ' ') + (date ? '' : ' UTC'));
+  useEffect(() => { setText(new Date(iso).toLocaleString(undefined, date ? { weekday: 'short', month: 'short', day: 'numeric' } : { dateStyle: 'medium', timeStyle: 'short' })); }, [iso, date]);
   return <time dateTime={iso}>{text}</time>;
 }
 

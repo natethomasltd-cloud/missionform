@@ -10,7 +10,7 @@ import { AddMany, KeepPlace } from '@/components/add-many';
 import { planningCenterConnection } from '@/lib/planning-center';
 import { planningCenterImport } from '@/lib/pco-sync';
 import { LocalTime, PcoReview } from '@/components/pco-review';
-import { addPerson, addThing, archiveThing, disconnectPlanningCenter, grantRole, leaveOutPlanningCenterTeam, mapPlanningCenterPosition, notNowFromQueue, relinkPlanningCenterPerson, setPlanningCenterTeam, syncPlanningCenterNow, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
+import { addPerson, addThing, archiveThing, disconnectPlanningCenter, grantRole, leaveOutPlanningCenterTeam, mapPlanningCenterCampus, mapPlanningCenterPosition, notNowFromQueue, relinkPlanningCenterPerson, setPlanningCenterTeam, syncPlanningCenterNow, launch, revokeRole, saveIdentity, updateThing, uploadLogo } from './actions';
 
 // The implementation center (MF-018): everything a church admin needs to set up and launch, without engineering.
 const ROLE: Record<string, string> = { church_admin: 'Church admin', staff: 'Staff', ministry_leader: 'Ministry leader', mentor: 'Mentor', volunteer: 'Volunteer' };
@@ -29,7 +29,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
   const pco = await planningCenterConnection(session, church.id);
   const pcoLive = pco && pco.status !== 'revoked';
   const imp = pcoLive ? await planningCenterImport(session, church.id) : null;
-  const review = sp.review === 'positions' || sp.review === 'people' || sp.review === 'history' ? sp.review : null;
+  const review = sp.review === 'positions' || sp.review === 'people' || sp.review === 'schedule' || sp.review === 'history' ? sp.review : null;
   const open = d.checklist.filter((c) => !c.done);
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
   const cs = hidden('church', church.slug);
@@ -87,7 +87,7 @@ export default async function Setup({ searchParams }: { searchParams: Promise<{ 
             </p>
             <div className="row">
               <PcoReview church={church.slug} view={imp} initialTab={review} notice={{ ok: sp.ok, err: sp.err }}
-                actions={{ mapPosition: mapPlanningCenterPosition, setTeam: setPlanningCenterTeam, leaveOutTeam: leaveOutPlanningCenterTeam, relinkPerson: relinkPlanningCenterPerson }} />
+                actions={{ mapCampus: mapPlanningCenterCampus, mapPosition: mapPlanningCenterPosition, setTeam: setPlanningCenterTeam, leaveOutTeam: leaveOutPlanningCenterTeam, relinkPerson: relinkPlanningCenterPerson }} />
             </div>
           </>}
         </section>
