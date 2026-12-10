@@ -115,7 +115,11 @@ export async function leaderDashboard(session: Session, churchId: string, minist
     // Who Planning Center has scheduled in the next four weeks, and where each is with that role (MF-032, 0030).
     const scheduled = await q<Scheduled>(`select starts_at::text, plan_title, person_id, person_name, role_name, ministry_name, schedule_status, readiness,
         decided_at::text, safeguarding_open from scheduled_readiness($1, $2, 28)`, [churchId, ministry]);
+    // Only for the safeguarding lead (0034): background checks that need a person. Empty for anyone else.
+    const checks = await q<{ person_id: string | null; name: string; status: string; status_at: string | null }>(
+      `select person_id, name, status, status_at::text from background_checks_for_lead($1)`, [churchId]);
     return {
+      backgroundChecks: checks.map((c) => ({ ...c, name: clean(c.name) })),
       scheduled: scheduled.map((r) => ({ ...r, person_name: clean(r.person_name) })),
       ministries: ministries.map((m) => ({ ...m, leader: m.leader ? firstName(m.leader) : null })),
       people: list, updates: updates.map((u) => ({ ...u, on: day(u.on), read: u.read.map(firstName) })),

@@ -99,6 +99,12 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 
 **Retention before erasure** (0024). Deleting a tenant waits out a retention period after termination, can only be done by MissionForm's own connection, and leaves a permanent, personal-data-free record of what was erased and when.
 
+**Switching a sync on catches up** (0034, `pco_catch_up`). Turning a write on, or linking a record to a target, queues what the current state already implies, not only what happens next. Otherwise the first live test fails silently because the triggering event came before the switch. Test: `tests/db/planning-center-stages.test.js`.
+
+**Move to a target state, forward only, one checked step at a time** (0034, `moveCard`). Queue "be at step X" (idempotent per X), not "move one step"; the worker reads where the record is, does nothing if it's already there or past, and reads back after every step, stopping for an admin if it didn't move as expected.
+
+**A sensitive result is readable by one named person, enforced by the database** (0034, `planning_center_background_checks`). Everyone else gets a derived state that says who has it ("with the safeguarding lead"), never the result. Admins included.
+
 ## 7. Database migrations and version control — *Proven*
 
 - Numbered SQL files, applied in order by `scripts/db-reset.sh`; never edited once merged to `main` (`0004` and `0005` change behaviour by replacing functions and policies in a new file).

@@ -16,7 +16,9 @@ const sign = async (q, who, aal = 'aal2') => {
   await q(`set local role authenticated`);
   await q(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: USERS[who], role: 'authenticated', aal })]);
 };
-const outbox = (q) => q(`select kind, status, payload, detail from planning_center_outbox where church_id = $1 order by created_at`, [C]);
+// Sam's rows only: switching cards on also catches up seed volunteers who already accepted.
+const outbox = (q) => q(`select o.kind, o.status, o.payload, o.detail from planning_center_outbox o join enrollments e on e.id = o.enrollment_id
+  where o.church_id = $1 and e.person_id = $2 order by o.created_at`, [C, SAM]);
 
 // Riverbend connected to the dev org; Sam linked to a Planning Center person; Greeters mapped with a shadow position.
 async function setup(q, { cards = true, shadows = true, linkSam = true } = {}) {
@@ -28,19 +30,20 @@ async function setup(q, { cards = true, shadows = true, linkSam = true } = {}) {
     people: [{ id: 'pco-sam', first_name: 'Sam', last_name: 'PC' }],
     teams: [{ id: 'greet', name: 'Greeters', positions: [{ id: 'g', name: 'Greeter' }, { id: 'gs', name: 'Greeter (shadow)' }], members: [] }] })]);
   await q(`select apply_planning_center_workflows($1, $2, $3)`, [C, JSON.stringify([{ id: 'wf1', name: 'New greeters',
-    steps: [{ id: 'st1', name: 'Welcome', sequence: 1 }, { id: 'st2', name: 'Shadow', sequence: 2 }] }]), JSON.stringify({ greet: 'svc1' })]);
+    steps: [{ id: 'st1', name: 'Belong', sequence: 1 }, { id: 'st2', name: 'Understand', sequence: 2 }, { id: 'st3', name: 'Equip', sequence: 3 }] }]), JSON.stringify({ greet: 'svc1' })]);
   await q(`select map_planning_center_position($1, 'g', $2)`, [C, GREETER]);
   await q(`select map_planning_center_position($1, 'gs', null)`, [C]);
   await q(`select set_planning_center_shadow_position($1, 'greet', 'Greeter (shadow)')`, [C]);
-  await q(`select link_pathway_workflow($1, $2, 'wf1', '{"welcome": "st1"}')`, [C, GREETER_PATHWAY]);   // only "welcome" moves the card
+  await q(`select link_pathway_workflow($1, $2, 'wf1', null)`, [C, GREETER_PATHWAY]);   // stages matched to steps by name
   if (linkSam) await q(`select relink_planning_center_person($1, 'pco-sam', $2)`, [C, SAM]);
   if (cards) await q(`select set_planning_center_write($1, 'workflow_cards', true)`, [C]);
   if (shadows) await q(`select set_planning_center_write($1, 'shadow_schedule', true)`, [C]);
 }
-async function enrollSam(q) {
+async function enrollSam(q, { accept = true } = {}) {
   await sign(q, 'ben');
   const [{ id }] = await q(`insert into enrollments (church_id, person_id, pathway_version_id, mentor_person_id) values ($1, $2, $3, $4) returning id`,
     [C, SAM, ID.greeterV1, PERSON.maria]);
+  if (!accept) return id;
   await sign(q, 'sam', 'aal1');
   await q(`insert into enrollment_responses (church_id, enrollment_id, response, responded_by) values ($1, $2, 'accepted', $3)`, [C, id, SAM]);
   return id;
@@ -54,16 +57,18 @@ test('nothing is queued until the church switches writes on', () => as('owner', 
   assert.deepEqual(await outbox(q), []);
 }));
 
-test('enrolling in a linked pathway queues one card; completing a mapped step queues one promote', () => as('owner', async (q) => {
+test('an invitation queues nothing; accepting it queues one card; more steps on the first stage queue nothing more', () => as('owner', async (q) => {
   await setup(q, { shadows: false });
-  const e = await enrollSam(q);
+  const e = await enrollSam(q, { accept: false });
+  await sign(q, 'dana');
+  assert.deepEqual(await outbox(q), [], 'the card waits for the person’s yes');
+  await sign(q, 'sam', 'aal1');
+  await q(`insert into enrollment_responses (church_id, enrollment_id, response, responded_by) values ($1, $2, 'accepted', $3)`, [C, e, SAM]);
   await q(`insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values ($1, $2, 'welcome', 'completed', $3)`, [C, e, SAM]);
-  await q.try(`insert into activity_events (church_id, enrollment_id, activity_key, kind, recorded_by) values ($1, $2, 'welcome', 'acknowledged', $3)`, [C, e, SAM]);
   await sign(q, 'dana');
   const rows = await outbox(q);
-  assert.deepEqual(rows.map((r) => [r.kind, r.status, r.payload.person, r.payload.workflow, r.payload.from_step ?? null]),
-    [['create_card', 'pending', 'pco-sam', 'wf1', null], ['promote_card', 'pending', 'pco-sam', 'wf1', 'st1']],
-    'one card, one promote: another event on the same step queues nothing more');
+  assert.deepEqual(rows.map((r) => [r.kind, r.status, r.payload.person, r.payload.workflow]), [['create_card', 'pending', 'pco-sam', 'wf1']],
+    'the Greeter pathway has only Belong, the first step, where a new card already starts');
 }));
 
 test('a person not linked to Planning Center waits for an admin, who links them and retries', () => as('owner', async (q) => {
@@ -72,7 +77,7 @@ test('a person not linked to Planning Center waits for an admin, who links them 
   await sign(q, 'dana');
   let [row] = await outbox(q);
   assert.equal(row.status, 'needs_admin'); assert.match(row.detail, /isn’t linked/);
-  const [o] = await q(`select id from planning_center_outbox where church_id = $1`, [C]);
+  const [o] = await q(`select o.id from planning_center_outbox o join enrollments e on e.id = o.enrollment_id where o.church_id = $1 and e.person_id = $2`, [C, SAM]);
   assert.equal((await q.try(`select planning_center_outbox_decide($1, $2, true)`, [C, o.id])).ok, false, 'retrying before the cause is fixed says why');
   await q(`select relink_planning_center_person($1, 'pco-sam', $2)`, [C, SAM]);
   await q(`select planning_center_outbox_decide($1, $2, true)`, [C, o.id]);

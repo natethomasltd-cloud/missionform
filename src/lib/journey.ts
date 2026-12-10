@@ -12,14 +12,14 @@ export type Journey = {
   mentor: string | null; leader: string | null; ready: boolean; steps: Step[];
   shadow: { sunday: string; status: string } | null;   // latest shadow-Sunday request or answer
   // 0032: a ministry that works with children asks for a background check, when the church has set a link.
-  gate: { state: 'needed' | 'submitted' | 'cleared'; label: string; url: string; note: string | null } | null;
+  gate: { state: 'needed' | 'submitted' | 'in_progress' | 'in_review' | 'cleared'; label: string; url: string; note: string | null } | null;
 };
 const first = (n: string | null) => (n ? n.replace(' (fictional)', '').split(' ')[0] : null);
 
 export async function myJourneys(session: Session, churchId: string): Promise<{ me: string; journeys: Journey[] }> {
   return withUser(session, async (q) => {
     const [me] = await q<{ name: string }>(`select display_name as name from people where id = my_person_id($1)`, [churchId]);
-    const [link] = await q<{ label: string; url: string; note: string | null; state: 'needed' | 'submitted' | 'cleared' }>(
+    const [link] = await q<{ label: string; url: string; note: string | null; state: 'needed' | 'submitted' | 'in_progress' | 'in_review' | 'cleared' }>(
       `select l.label, l.url, l.note, my_background_check($1) as state from church_links l
         where l.church_id = $1 and l.kind = 'background_check' and l.removed_at is null`, [churchId]);
     const rows = await q<Omit<Journey, 'steps' | 'gate'> & { gated: boolean }>(

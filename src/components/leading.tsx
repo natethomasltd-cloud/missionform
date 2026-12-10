@@ -65,6 +65,7 @@ export function MentorView({ churchSlug, mentees }: { churchSlug: string; mentee
 
 type LeaderData = {
   scheduled: Scheduled[];
+  backgroundChecks: { person_id: string | null; name: string; status: string; status_at: string | null }[];
   ministries: { id: string; name: string; leader: string | null; safeguarding: boolean }[];
   people: Person[]; updates: { id: string; title: string; ministry: string; ministry_id: string; on: string; read: string[] }[];
   mentors: { id: string; name: string; ministry_id: string | null; load: number }[]; everyone: { id: string; name: string; ministry_ids: string[] }[];
@@ -120,6 +121,7 @@ export function LeaderView({ churchSlug, ministry, data }: { churchSlug: string;
         })}</div> : <p className="empty">No one is waiting. Mentors will suggest people here.</p>}
       </Section>
 
+      {data.backgroundChecks.length > 0 && <BackgroundChecks rows={data.backgroundChecks} />}
       {data.scheduled.length > 0 && <ScheduledToServe rows={data.scheduled} />}
 
       <Section id="lanes" title="Who you’re preparing" meta={`${serving.length} on a pathway`}>
@@ -257,6 +259,25 @@ export function NoteReadersCard({ churchSlug, readers }: { churchSlug: string; r
         {ROLES.map(([k, label]) => <label key={k} className="row small" style={{ fontWeight: 500, gap: 8, margin: 0 }}><input type="checkbox" name={k} defaultChecked={readers.includes(k)} /> {label}</label>)}
         <button className="btn sm self-start" type="submit">Save</button>
       </form>
+    </Section>
+  );
+}
+
+// 0034: for the safeguarding lead only. Planning Center's own words for the result; follow up there.
+const CHECK: Record<string, [string, string]> = { needs_review: ['Needs review', 't-warn'], complete_not_clear: ['Not clear', 't-bad'], manual_not_clear: ['Not clear', 't-bad'] };
+function BackgroundChecks({ rows }: { rows: { person_id: string | null; name: string; status: string; status_at: string | null }[] }) {
+  return (
+    <Section id="background-checks" title="Background checks that need you" meta={`${rows.length}`}
+      intro={<>Only you see these, as the church’s safeguarding lead. Everyone else, the person included, sees that it’s with you. Follow up in Planning Center.</>}>
+      <div className="rows">
+        {rows.map((r) => { const [label, tone] = CHECK[r.status] ?? [r.status, 't-n']; return (
+          <div key={`${r.person_id ?? r.name}`} className="person">
+            <Avatar name={r.name} />
+            <div><b>{r.name}</b>{r.status_at && <div className="small muted"><LocalTime iso={r.status_at} date /></div>}</div>
+            <span className={`tag ${tone}`}>{label}</span>
+          </div>
+        ); })}
+      </div>
     </Section>
   );
 }

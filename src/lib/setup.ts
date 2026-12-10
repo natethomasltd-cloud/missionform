@@ -23,6 +23,8 @@ export async function setupData(session: Session, churchId: string) {
       `select l.id, l.kind, l.label, l.url, l.note, replace(p.display_name, ' (fictional)', '') as approved_by, l.approved_at::text
          from church_links l join people p on p.id = l.approved_by where l.church_id = $1 and l.removed_at is null order by l.kind, l.label`, [churchId]);
     const [{ admin }] = await q<{ admin: boolean }>(`select has_role($1, array['church_admin']) as admin`, [churchId]);
-    return { church, checklist, campuses, ministries, teams, roles, people, links, admin };
+    // The safeguarding lead (0034): who reads background check results that need a person.
+    const [lead] = await q<{ person_id: string | null }>(`select person_id from safeguarding_leads where church_id = $1 order by at desc, id desc limit 1`, [churchId]);
+    return { church, checklist, campuses, ministries, teams, roles, people, links, admin, safeguardingLead: lead?.person_id ?? null };
   });
 }

@@ -146,10 +146,22 @@ async function snapshot(get: (p: string) => Promise<Doc>) {
         .map((x) => ({ id: x.id, name: String(x.attributes.name ?? 'Step'), sequence: Number(x.attributes.sequence ?? 0) })).sort((a, b) => a.sequence - b.sequence) }));
   } catch (e) { if (!(e instanceof PcoError) || (e.status !== 403 && e.status !== 404)) throw e; }
 
+  // Background checks: each person's current check with its full status (0034). Read-only; none is not an error.
+  const backgroundChecks: { person: string; status: string; at: string | null }[] = [];
+  try {
+    const bc = await all(get, '/people/v2/background_checks?filter=current&include=person');
+    for (const b of bc.data) {
+      const person = one(b, 'person');
+      if (person && b.attributes.status) backgroundChecks.push({ person, status: String(b.attributes.status), at: (b.attributes.status_updated_at as string | null) ?? null });
+    }
+  } catch (e) { if (!(e instanceof PcoError) || (e.status !== 403 && e.status !== 404)) throw e; }
+  const hasCheck = new Set(backgroundChecks.map((b) => b.person));
+
   return {
+    background_checks: backgroundChecks,
     window_start: windowStart.toISOString(), window_end: windowEnd.toISOString(), campuses, schedule, workflows, team_service_types: teamServiceTypes,
     people: people.data.map((p) => ({ id: p.id, first_name: p.attributes.first_name, last_name: p.attributes.last_name,
-      child: p.attributes.child === true, status: p.attributes.status ?? 'active', passed_background_check: p.attributes.passed_background_check ?? null })),
+      child: p.attributes.child === true, status: p.attributes.status ?? 'active', passed_background_check: hasCheck.has(p.id) ? null : p.attributes.passed_background_check ?? null })),
     teams,
   };
 }
@@ -172,6 +184,7 @@ export async function syncPlanningCenter(session: Session, churchId: string): Pr
       const [{ s }] = await q<{ s: Record<string, number> }>(`select apply_planning_center_schedule($1, $2, $3) as s`,
         [churchId, r.run, JSON.stringify({ window_start: snap.window_start, window_end: snap.window_end, campuses: snap.campuses, schedule: snap.schedule })]);
       await q(`select apply_planning_center_workflows($1, $2, $3)`, [churchId, JSON.stringify(snap.workflows), JSON.stringify(snap.team_service_types)]);
+      await q(`select apply_planning_center_background_checks($1, $2)`, [churchId, JSON.stringify(snap.background_checks)]);
       return { ...counts, scheduled: s.scheduled, campuses_seen: s.campuses };
     });
     return { ok: true, counts };
@@ -210,7 +223,7 @@ export type PcoImportView = {
   writes: {
     on: { workflow_cards: boolean; shadow_schedule: boolean };
     workflows: { external_id: string; name: string; steps: { id: string; name: string; sequence: number }[] }[];
-    pathways: { id: string; name: string; activities: { key: string; title: string }[]; workflow: string | null; step_map: Record<string, string> }[];
+    pathways: { id: string; name: string; ministry: string; stages: { key: string; name: string }[]; workflow: string | null; stage_map: Record<string, string> }[];
     items: { id: string; kind: string; status: string; detail: string | null; created_at: string; person: string | null }[];
   };
 };
@@ -253,12 +266,15 @@ export async function planningCenterImport(session: Session, churchId: string): 
         on: (await q<{ workflow_cards: boolean; shadow_schedule: boolean }>(`select pco_write_on($1, 'workflow_cards') as workflow_cards, pco_write_on($1, 'shadow_schedule') as shadow_schedule`, [churchId]))[0],
         workflows: await q(`select w.external_id, w.name, w.steps from planning_center_workflows w join integration_connections c on c.church_id = w.church_id
           and c.provider = 'planning_center' and c.status <> 'revoked' and c.external_org_id = w.external_org_id where w.church_id = $1 order by w.name`, [churchId]),
-        pathways: await q(`select p.id, p.name, coalesce(l.workflow_external_id, null) as workflow, coalesce(l.step_map, '{}') as step_map,
-            coalesce((select jsonb_agg(jsonb_build_object('key', a->>'key', 'title', a->>'title'))
-                        from pathway_versions v cross join jsonb_array_elements(v.definition->'stages') st cross join jsonb_array_elements(st->'activities') a
-                       where v.id = (select v2.id from pathway_versions v2 where v2.pathway_id = p.id and v2.status = 'published' order by v2.version desc limit 1)), '[]') as activities
-          from pathways p left join planning_center_pathway_links l on l.church_id = p.church_id and l.pathway_id = p.id
-         where p.church_id = $1 and p.archived_at is null and not p.is_foundation order by p.name`, [churchId]),
+        // Grouped by ministry, linked ones first in each.
+        pathways: await q(`select p.id, p.name, coalesce(m.name, 'Other') as ministry, l.workflow_external_id as workflow, coalesce(l.stage_map, '{}') as stage_map,
+            coalesce((select jsonb_agg(jsonb_build_object('key', s.stage_key, 'name', s.stage_name) order by s.pos)
+                        from pathway_stage_list((select v2.id from pathway_versions v2 where v2.pathway_id = p.id and v2.status = 'published' order by v2.version desc limit 1)) s), '[]') as stages
+          from pathways p
+          left join serving_roles r on r.id = p.serving_role_id left join teams t on t.id = r.team_id left join ministries m on m.id = t.ministry_id
+          left join planning_center_pathway_links l on l.church_id = p.church_id and l.pathway_id = p.id
+         where p.church_id = $1 and p.archived_at is null and not p.is_foundation
+         order by coalesce(m.name, 'Other'), l.workflow_external_id is null, p.name`, [churchId]),
         items: await q(`select o.id, o.kind, o.status, o.detail, o.created_at, pe.display_name as person from planning_center_outbox o
             left join enrollments e on e.id = o.enrollment_id left join people pe on pe.id = e.person_id
            where o.church_id = $1 and (o.status <> 'done' or o.done_at > now() - interval '14 days') order by (o.status = 'needs_admin') desc, o.created_at desc limit 30`, [churchId]),
