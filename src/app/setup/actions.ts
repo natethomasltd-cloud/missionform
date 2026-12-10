@@ -21,6 +21,7 @@ function plain(e: unknown): string {
   const code = (e as { code?: string })?.code; const m = e instanceof Error ? e.message : String(e);
   const w = m.match(/launch is waiting on: (.*)/); if (w) return `Launch is waiting on: ${w[1]}.`;
   if (m.includes('isn\'t in setup')) return 'This church has already launched.';
+  if (code === '23505' && m.includes('church_links_one_background_check')) return 'There’s already a background check link. Remove it first, then add the new one.';
   if (code === '23505') return 'That already exists.';
   if (code === '23514') return 'That file type or size isn’t allowed. Use a PNG, JPG or WebP under 512 KB.';
   if (code === '42501' || m.includes('row-level security')) return 'Only a church admin with two-step sign-in can change setup.';
@@ -228,6 +229,24 @@ export async function relinkPlanningCenterPerson(form: FormData) {
     const [r] = await q<{ r: { merged: boolean } }>(`select relink_planning_center_person($1, $2, $3) as r`, [c, ext, person]);
     merged = r.r.merged;
   }, () => person ? (merged ? 'Linked, and the duplicate was merged away.' : 'Linked.') : (merged ? 'Made a new person; the old record was archived.' : 'Made a new person and linked them.'), reviewAt(form));
+}
+
+// ── Important links (0032) ──────────────────────────────────────────────────────────────────────────────────
+// Saving a background check link's words is the admin's named, dated approval of that safeguarding text.
+export async function addLink(form: FormData) {
+  const kind = z.enum(['background_check', 'other']).parse(form.get('kind'));
+  const label = text(form, 'label', 80) || (kind === 'background_check' ? 'Background check' : '');
+  const url = String(form.get('url') ?? '').trim();
+  if (!/^https:\/\/\S+$/.test(url) || url.length > 500) go(Slug.parse(form.get('church')), 'err', 'The link needs to start with https:// and have no spaces.', '#links');
+  if (!label) go(Slug.parse(form.get('church')), 'err', 'Give the link a name.', '#links');
+  const note = kind === 'background_check' ? String(form.get('note') ?? '').trim().slice(0, 1200) || null : null;
+  await act(form, (q, c) => q(`insert into church_links (church_id, kind, label, url, note, approved_by) values ($1, $2, $3, $4, $5, my_person_id($1))`,
+    [c, kind, label, url, note]), kind === 'background_check' ? 'Background check link saved, with your approval of the wording.' : 'Link saved.', '#links');
+}
+
+export async function removeLink(form: FormData) {
+  const id = Id.parse(form.get('link'));
+  await act(form, (q, c) => q(`update church_links set removed_at = now() where id = $1 and church_id = $2 and removed_at is null`, [id, c]), 'Link removed.', '#links');
 }
 
 // ── Planning Center writes (MF-050) ─────────────────────────────────────────────────────────────────────────

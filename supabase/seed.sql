@@ -155,6 +155,10 @@ insert into planning_center_outbox (church_id, kind, idempotency_key, enrollment
   ('10000000-0000-4000-8000-000000000002', 'create_card', 'card:seed', '60000000-0000-4000-8000-000000000002', '{}', 'dropped');
 insert into planning_center_cards (church_id, enrollment_id, external_org_id, person_external_id, workflow_external_id, card_external_id) values
   ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-2001', 'fic-wf-1', 'fic-card-1');
+insert into church_links (church_id, kind, label, url, approved_by) values
+  ('10000000-0000-4000-8000-000000000002', 'other', 'Cedar Hill volunteer handbook', 'https://example.com/cedar-handbook', '20000000-0000-4000-8000-000000000005');
+insert into background_check_submissions (church_id, person_id) values
+  ('10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007');
 insert into servings (id, church_id, person_id, serving_role_id) values
   ('80000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007', '14000000-0000-4000-8000-000000000002');
 insert into pathway_queue_decisions (church_id, serving_id, decision, decided_by) values

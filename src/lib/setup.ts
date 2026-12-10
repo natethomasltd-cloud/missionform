@@ -19,7 +19,10 @@ export async function setupData(session: Session, churchId: string) {
                           from church_memberships m left join ministries mi on mi.id = m.ministry_id
                          where m.person_id = p.id and m.revoked_at is null), '[]') as roles
          from people p where p.church_id = $1 and p.archived_at is null order by p.display_name`, [churchId]);
+    const links = await q<{ id: string; kind: 'background_check' | 'other'; label: string; url: string; note: string | null; approved_by: string; approved_at: string }>(
+      `select l.id, l.kind, l.label, l.url, l.note, replace(p.display_name, ' (fictional)', '') as approved_by, l.approved_at::text
+         from church_links l join people p on p.id = l.approved_by where l.church_id = $1 and l.removed_at is null order by l.kind, l.label`, [churchId]);
     const [{ admin }] = await q<{ admin: boolean }>(`select has_role($1, array['church_admin']) as admin`, [churchId]);
-    return { church, checklist, campuses, ministries, teams, roles, people, admin };
+    return { church, checklist, campuses, ministries, teams, roles, people, links, admin };
   });
 }
