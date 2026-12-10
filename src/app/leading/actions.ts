@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { withUser, type Query } from '@/lib/db';
 import { requireSession } from '@/lib/session';
+import { after } from 'next/server';
+import { workPlanningCenterOutbox } from '@/lib/pco-writes';
 
 // Mentor and leader actions (MF-017). Each states what the person did; the database decides whether it was theirs to do.
 const Id = z.string().uuid();
@@ -30,6 +32,12 @@ async function act(form: FormData, fn: (q: Query) => Promise<unknown>, ok: strin
   const { path } = back(form);
   const session = await requireSession();
   try { await withUser(session, fn); } catch (e) { go(path, 'err', plain(e), anchor); }
+  // Planning Center writes the change queued (MF-050) go out after the response, so nobody waits on them.
+  const slug = String(form.get('church') ?? '');
+  after(async () => {
+    const [c] = await withUser(session, (q) => q<{ id: string }>(`select id from churches where slug = $1`, [slug])).catch(() => []);
+    if (c) await workPlanningCenterOutbox(session, c.id);
+  });
   go(path, 'ok', ok, anchor);
 }
 

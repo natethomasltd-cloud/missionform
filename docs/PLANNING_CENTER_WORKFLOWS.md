@@ -35,7 +35,15 @@ Other gaps to carry into the build:
 - **Removed cards.** A removed card is restored by an admin's choice, never replaced by a new one automatically.
 - **Planning Center changes.** Moves made in Planning Center flow back through webhooks or the read sync (MF-031). Until then, the guard catches them as drift.
 
-## Before building (MF-050)
+## Built (MF-050, 0031)
+
+- **Switches:** `planning_center_write_switches`, append-only, one per kind (`workflow_cards`, `shadow_schedule`). Off by default; a church admin switches each on in Review import → Writes.
+- **Outbox:** triggers on `enrollments`, `activity_events` and `shadow_plans` write `planning_center_outbox` rows in the same transaction, with idempotency keys (`card:<enrollment>`, `promote:<enrollment>:<step>`, `shadow:<shadow plan>`, `unshadow:<shadow plan>`). `src/lib/pco-writes.ts` works them after leader, mentor and admin requests (Next.js `after()`), at most 10 at a time.
+- **Cards:** before creating, it lists the person's cards in the workflow. One open card is reused, none is created, and anything else waits for an admin. A promote re-reads the card and moves it only from the step mapped to the MissionForm step. A card already past that step is fine; anywhere else is drift and waits for an admin.
+- **Shadow Sundays (MF-D-42):** it finds that Sunday's plan for the team's service type, checks the roster, and adds the person in the team's shadow position as unconfirmed, with no notification prepared. A changed or cancelled Sunday is set to declined (`PATCH /services/v2/people/{person}/plan_people/{id}`), never deleted.
+- **Not yet verified live:** the write calls haven't run against the dev org from this code, because the build workspace can't reach Planning Center. The first real run shows its result per item under Writes.
+
+## Before building (MF-050) (kept as the original plan)
 
 1. Verify each row above against the fictional development organization (MF-019) and mark it in Studio OS's `PLANNING_CENTER_CAPABILITIES.md`.
 2. A migration that allows write runs (`sync_runs.direction`) and adds the card map (church, enrollment, Planning Center person, workflow, card, expected step) with row-level security and isolation tests.

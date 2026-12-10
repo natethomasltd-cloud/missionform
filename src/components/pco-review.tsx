@@ -5,13 +5,13 @@ import type { PcoImportView } from '@/lib/pco-sync';
 // MF-021 review (MF-D-38): every Planning Center import choice, in one dialog, changeable at any time.
 // Each row is its own small form posting to a server action; the action returns here on the same tab.
 type Action = (form: FormData) => Promise<void>;
-type Tab = 'positions' | 'people' | 'schedule' | 'history';
+type Tab = 'positions' | 'people' | 'schedule' | 'writes' | 'history';
 type Props = {
   church: string;
   view: PcoImportView;
   initialTab: Tab | null;
   notice?: { ok?: string; err?: string };
-  actions: { mapCampus: Action; mapPosition: Action; setTeam: Action; leaveOutTeam: Action; relinkPerson: Action };
+  actions: { setWrite: Action; linkPathway: Action; setShadow: Action; decideItem: Action; mapCampus: Action; mapPosition: Action; setTeam: Action; leaveOutTeam: Action; relinkPerson: Action };
 };
 
 export function PcoReview({ church, view, initialTab, notice, actions }: Props) {
@@ -19,7 +19,7 @@ export function PcoReview({ church, view, initialTab, notice, actions }: Props) 
   const [tab, setTab] = useState<Tab>(initialTab ?? (view.toResolve.positions || !view.toResolve.people ? 'positions' : 'people'));
   useEffect(() => { if (initialTab) ref.current?.showModal(); }, [initialTab]);
   const open = (t?: Tab) => { if (t) setTab(t); ref.current?.showModal(); };
-  const resolve = view.toResolve.positions + view.toResolve.people + view.toResolve.campuses;
+  const resolve = view.toResolve.positions + view.toResolve.people + view.toResolve.campuses + view.toResolve.writes;
   const hidden = (n: string, v: string) => <input type="hidden" name={n} value={v} />;
   const base = <>{hidden('church', church)}{hidden('review', tab)}</>;
   const byGroup = groupRoles(view.roles);
@@ -36,11 +36,12 @@ export function PcoReview({ church, view, initialTab, notice, actions }: Props) 
           <form method="dialog"><button className="btn sm" aria-label="Close">Close</button></form>
         </div>
         <div className="tabs mf-dialog-tabs" role="tablist" aria-label="What to review">
-          {(['positions', 'people', 'schedule', 'history'] as Tab[]).map((t) => (
+          {(['positions', 'people', 'schedule', 'writes', 'history'] as Tab[]).map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} className={`mf-tab${tab === t ? ' on' : ''}`} onClick={() => setTab(t)}>
-              {t === 'positions' ? 'Teams and positions' : t === 'people' ? 'People' : t === 'schedule' ? 'Upcoming' : 'Sync history'}
+              {t === 'positions' ? 'Teams and positions' : t === 'people' ? 'People' : t === 'schedule' ? 'Upcoming' : t === 'writes' ? 'Writes' : 'Sync history'}
               {t === 'positions' && view.toResolve.positions + view.toResolve.campuses > 0 && <span className="tag t-warn">{view.toResolve.positions + view.toResolve.campuses}</span>}
               {t === 'people' && view.toResolve.people > 0 && <span className="tag t-warn">{view.toResolve.people}</span>}
+              {t === 'writes' && view.toResolve.writes > 0 && <span className="tag t-warn">{view.toResolve.writes}</span>}
             </button>
           ))}
         </div>
@@ -153,6 +154,8 @@ export function PcoReview({ church, view, initialTab, notice, actions }: Props) 
             </div>
           </>}
 
+          {tab === 'writes' && <Writes view={view} base={base} hidden={hidden} actions={actions} />}
+
           {tab === 'history' && <div className="rows">
             {view.runs.length === 0 && <p className="empty">No syncs yet.</p>}
             {view.runs.map((r) => (
@@ -206,4 +209,105 @@ function groupRoles(roles: PcoImportView['roles']): [string, PcoImportView['role
   const m = new Map<string, PcoImportView['roles']>();
   for (const r of roles) { const g = r.direct ? r.ministry : `${r.ministry} · ${r.team}`; m.set(g, [...(m.get(g) ?? []), r]); }
   return [...m.entries()];
+}
+
+// MF-050: what MissionForm may write to Planning Center, how pathways line up with workflows, where shadows go,
+// and anything that stopped for an admin.
+const KIND: Record<string, string> = { create_card: 'Create workflow card', promote_card: 'Move workflow card', schedule_shadow: 'Schedule shadow Sunday', decline_shadow: 'Decline shadow Sunday' };
+function Writes({ view, base, hidden, actions }: { view: PcoImportView; base: React.ReactNode; hidden: (n: string, v: string) => React.ReactNode;
+  actions: { setWrite: Action; linkPathway: Action; setShadow: Action; decideItem: Action } }) {
+  const w = view.writes;
+  const Switch = ({ kind, on, title, body }: { kind: string; on: boolean; title: string; body: string }) => (
+    <form action={actions.setWrite} className="struct-row">{base}{hidden('kind', kind)}{hidden('on', on ? '0' : '1')}
+      <span><b>{title}</b> <span className={`tag ${on ? 't-good' : 't-n'}`}>{on ? 'On' : 'Off'}</span><br /><span className="tiny muted">{body}</span></span>
+      <button className={`btn sm${on ? '' : ' pri'}`} type="submit">{on ? 'Switch off' : 'Switch on'}</button>
+    </form>
+  );
+  const teams = view.teams.filter((t) => !t.ignored && t.positions.some((p) => p.serving_role_id));
+  return <>
+    <p className="small muted m0">MissionForm writes to Planning Center only what you switch on here. It never deletes anything there: a card it made stays, and a shadow Sunday that changes is marked declined.</p>
+    <section className="card pad stack" aria-label="What MissionForm may write">
+      <h3 className="m0">What MissionForm may write</h3>
+      <div className="rows">
+        <Switch kind="workflow_cards" on={w.on.workflow_cards} title="Workflow cards"
+          body="Inviting someone to a linked pathway creates their card; finishing a linked step moves it on." />
+        <Switch kind="shadow_schedule" on={w.on.shadow_schedule} title="Shadow Sundays"
+          body="When a mentor confirms a shadow Sunday, the volunteer goes on that Sunday’s plan in the team’s shadow position." />
+      </div>
+    </section>
+
+    {w.items.length > 0 && <section className="card pad stack" aria-label="Recent writes">
+      <h3 className="m0">Recent writes</h3>
+      <div className="rows">
+        {w.items.map((i) => (
+          <div key={i.id} className="struct-row">
+            <span><b>{KIND[i.kind] ?? i.kind}</b>{i.person && <span className="tiny muted"> · {i.person.replace(' (fictional)', '')}</span>}{' '}
+              <span className={`tag ${i.status === 'done' ? 't-good' : i.status === 'needs_admin' ? 't-warn' : 't-n'}`}>
+                {i.status === 'done' ? 'Done' : i.status === 'needs_admin' ? 'Needs you' : i.status === 'dropped' ? 'Dropped' : 'Waiting to go out'}</span>
+              {i.detail && <><br /><span className="tiny muted">{i.detail}</span></>}</span>
+            {i.status === 'needs_admin' && <span className="row">
+              <form action={actions.decideItem}>{base}{hidden('item', i.id)}{hidden('retry', '1')}<button className="btn sm pri" type="submit">Retry</button></form>
+              <form action={actions.decideItem}>{base}{hidden('item', i.id)}{hidden('retry', '0')}<button className="btn sm" type="submit">Drop</button></form>
+            </span>}
+          </div>
+        ))}
+      </div>
+    </section>}
+
+    <section className="card pad stack" aria-label="Pathways and workflows">
+      <h3 className="m0">Pathways and workflows</h3>
+      {w.workflows.length === 0 && <p className="tiny muted m0">No workflows came through the last sync. Build them in Planning Center People, then Sync now.</p>}
+      {w.workflows.length > 0 && w.pathways.map((p) => <PathwayLink key={p.id} p={p} workflows={w.workflows} base={base} hidden={hidden} action={actions.linkPathway} />)}
+    </section>
+
+    <section className="card pad stack" aria-label="Shadow positions">
+      <h3 className="m0">Shadow positions</h3>
+      <p className="tiny muted m0">A separate position on each team, so a shadow never fills a real spot. Create it in Planning Center, Sync now, then pick it here.</p>
+      <div className="rows">
+        {teams.map((t) => (
+          <form key={t.external_id} action={actions.setShadow} className="struct-row">{base}{hidden('external_id', t.external_id)}
+            <span><b>{t.name}</b>{!t.shadow_position && <span className="tiny muted"> · not set</span>}</span>
+            <span className="row">
+              <select className="w-auto" name="position" aria-label={`Shadow position on ${t.name}`} defaultValue={t.shadow_position ?? 'none'}>
+                <option value="none">None</option>
+                {t.positions.map((x) => <option key={x.external_id} value={x.name}>{x.name}</option>)}
+              </select>
+              <button className="btn sm" type="submit">Save</button>
+            </span>
+          </form>
+        ))}
+      </div>
+    </section>
+  </>;
+}
+
+function PathwayLink({ p, workflows, base, hidden, action }: { p: PcoImportView['writes']['pathways'][number]; workflows: PcoImportView['writes']['workflows'];
+  base: React.ReactNode; hidden: (n: string, v: string) => React.ReactNode; action: Action }) {
+  const [wf, setWf] = useState(p.workflow ?? 'none');
+  const steps = workflows.find((x) => x.external_id === wf)?.steps ?? [];
+  const byStep = Object.fromEntries(Object.entries(p.step_map).map(([act, step]) => [step, act]));
+  return (
+    <form action={action} className="stack-sm struct-direct">{base}{hidden('pathway', p.id)}
+      <div className="row">
+        <b>{p.name}</b>
+        <select className="w-auto" name="workflow" aria-label={`Planning Center workflow for ${p.name}`} value={wf} onChange={(e) => setWf(e.target.value)}>
+          <option value="none">Not linked</option>
+          {workflows.map((x) => <option key={x.external_id} value={x.external_id}>{x.name}</option>)}
+        </select>
+        <button className="btn sm" type="submit">Save</button>
+      </div>
+      {wf !== 'none' && steps.length > 1 && <div className="stack-sm">
+        <p className="tiny muted m0">For each Planning Center step, the MissionForm step that moves the card on from it. Leave a step blank to move it in Planning Center yourself.</p>
+        {steps.slice(0, -1).map((st) => (
+          <label key={st.id} className="row small">
+            <span>{st.name} →</span>
+            <select className="w-auto" name={`step_${st.id}`} defaultValue={byStep[st.id] ?? ''} aria-label={`MissionForm step that finishes ${st.name}`}>
+              <option value="">Moved in Planning Center</option>
+              {p.activities.map((a) => <option key={a.key} value={a.key}>{a.title || a.key}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>}
+    </form>
+  );
 }
