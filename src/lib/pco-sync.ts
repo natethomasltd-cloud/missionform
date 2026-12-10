@@ -97,6 +97,7 @@ async function snapshot(get: (p: string) => Promise<Doc>) {
   const positionsById = new Map((teamsDoc.included ?? []).filter((r) => r.type === 'TeamPosition').map((p) => [p.id, String(p.attributes.name ?? '')]));
   const serviceTypes = new Map((teamsDoc.included ?? []).filter((r) => r.type === 'ServiceType').map((t) => [t.id, String(t.attributes.name ?? '')]));
   const teams = [];
+  const teamServiceTypes: Record<string, string> = {};
   for (const t of teamsDoc.data) {
     if (t.attributes.archived_at) continue;
     const positions = many(t, 'team_positions').map((id) => ({ id, name: positionsById.get(id) ?? 'Position' }));
@@ -109,6 +110,7 @@ async function snapshot(get: (p: string) => Promise<Doc>) {
       }
     }
     teams.push({ id: t.id, name: String(t.attributes.name ?? ''), positions, members });
+    if (serviceType) teamServiceTypes[t.id] = serviceType;
   }
   // Schedules: who is on each plan in the next 8 weeks (MF-D-40). Upcoming only; no history is kept.
   const windowStart = new Date();
@@ -134,8 +136,18 @@ async function snapshot(get: (p: string) => Promise<Doc>) {
   try { campuses = (await all(get, '/people/v2/campuses')).data.map((c) => ({ id: c.id, name: String(c.attributes.name ?? 'Campus') })); }
   catch (e) { if (!(e instanceof PcoError) || (e.status !== 403 && e.status !== 404)) throw e; }
 
+  // Workflows and their steps, for linking pathways (MF-050). A connection that can't see workflows isn't an error.
+  let workflows: { id: string; name: string; steps: { id: string; name: string; sequence: number }[] }[] = [];
+  try {
+    const wf = await all(get, '/people/v2/workflows?include=steps');
+    const steps = new Map((wf.included ?? []).filter((r) => r.type === 'WorkflowStep').map((r) => [r.id, r]));
+    workflows = wf.data.filter((w) => !w.attributes.archived_at).map((w) => ({ id: w.id, name: String(w.attributes.name ?? 'Workflow'),
+      steps: many(w, 'steps').map((id) => steps.get(id)).filter((x): x is Resource => !!x)
+        .map((x) => ({ id: x.id, name: String(x.attributes.name ?? 'Step'), sequence: Number(x.attributes.sequence ?? 0) })).sort((a, b) => a.sequence - b.sequence) }));
+  } catch (e) { if (!(e instanceof PcoError) || (e.status !== 403 && e.status !== 404)) throw e; }
+
   return {
-    window_start: windowStart.toISOString(), window_end: windowEnd.toISOString(), campuses, schedule,
+    window_start: windowStart.toISOString(), window_end: windowEnd.toISOString(), campuses, schedule, workflows, team_service_types: teamServiceTypes,
     people: people.data.map((p) => ({ id: p.id, first_name: p.attributes.first_name, last_name: p.attributes.last_name,
       child: p.attributes.child === true, status: p.attributes.status ?? 'active', passed_background_check: p.attributes.passed_background_check ?? null })),
     teams,
@@ -159,6 +171,7 @@ export async function syncPlanningCenter(session: Session, churchId: string): Pr
         [churchId, r.run, JSON.stringify(snap), JSON.stringify(diagnostics)]);
       const [{ s }] = await q<{ s: Record<string, number> }>(`select apply_planning_center_schedule($1, $2, $3) as s`,
         [churchId, r.run, JSON.stringify({ window_start: snap.window_start, window_end: snap.window_end, campuses: snap.campuses, schedule: snap.schedule })]);
+      await q(`select apply_planning_center_workflows($1, $2, $3)`, [churchId, JSON.stringify(snap.workflows), JSON.stringify(snap.team_service_types)]);
       return { ...counts, scheduled: s.scheduled, campuses_seen: s.campuses };
     });
     return { ok: true, counts };
@@ -178,7 +191,7 @@ export async function syncPlanningCenter(session: Session, churchId: string): Pr
 
 // ── What setup shows ────────────────────────────────────────────────────────────────────────────────────────
 export type PcoPosition = { external_id: string; name: string; serving_role_id: string | null; left_out: boolean; people: number };
-export type PcoTeam = { external_id: string; name: string; team_id: string | null; ignored: boolean; positions: PcoPosition[] };
+export type PcoTeam = { external_id: string; name: string; team_id: string | null; ignored: boolean; shadow_position: string | null; positions: PcoPosition[] };
 export type PcoPerson = { external_id: string; name: string; person_id: string | null; person_name: string | null; held_reason: string | null; status: string };
 export type PcoImportView = {
   runs: { id: string; started_at: string; outcome: string | null; counts: Record<string, number>; reason: string | null }[];
@@ -193,13 +206,19 @@ export type PcoImportView = {
     serving_role_id: string | null; role_name: string | null; position_name: string; status: string }[];
   campuses: { external_id: string; name: string; campus_id: string | null; left_out: boolean }[];
   localCampuses: { id: string; name: string }[];
-  toResolve: { positions: number; people: number; campuses: number };
+  toResolve: { positions: number; people: number; campuses: number; writes: number };
+  writes: {
+    on: { workflow_cards: boolean; shadow_schedule: boolean };
+    workflows: { external_id: string; name: string; steps: { id: string; name: string; sequence: number }[] }[];
+    pathways: { id: string; name: string; activities: { key: string; title: string }[]; workflow: string | null; step_map: Record<string, string> }[];
+    items: { id: string; kind: string; status: string; detail: string | null; created_at: string; person: string | null }[];
+  };
 };
 
 export async function planningCenterImport(session: Session, churchId: string): Promise<PcoImportView> {
-  return withUser(session, async (q) => {
+  const v: PcoImportView = await withUser(session, async (q): Promise<PcoImportView> => {
     const teams = await q<Omit<PcoTeam, 'positions'> & { positions: PcoPosition[] | null }>(`
-      select t.external_id, t.name, t.team_id, t.ignored_at is not null as ignored,
+      select t.external_id, t.name, t.team_id, t.ignored_at is not null as ignored, t.shadow_position,
         (select jsonb_agg(jsonb_build_object('external_id', p->>'id', 'name', coalesce(x.name, p->>'name'), 'serving_role_id', x.serving_role_id,
                   'left_out', x.left_out_at is not null,
                   'people', (select count(*) from jsonb_array_elements(t.members) m where m->>'position' = p->>'id')) order by p->>'name')
@@ -230,11 +249,28 @@ export async function planningCenterImport(session: Session, churchId: string): 
       upcoming: await q(`select * from planning_center_upcoming($1, 56)`, [churchId]),
       campuses,
       localCampuses: await q(`select id, name from campuses where church_id = $1 and archived_at is null order by name`, [churchId]),
+      writes: {
+        on: (await q<{ workflow_cards: boolean; shadow_schedule: boolean }>(`select pco_write_on($1, 'workflow_cards') as workflow_cards, pco_write_on($1, 'shadow_schedule') as shadow_schedule`, [churchId]))[0],
+        workflows: await q(`select w.external_id, w.name, w.steps from planning_center_workflows w join integration_connections c on c.church_id = w.church_id
+          and c.provider = 'planning_center' and c.status <> 'revoked' and c.external_org_id = w.external_org_id where w.church_id = $1 order by w.name`, [churchId]),
+        pathways: await q(`select p.id, p.name, coalesce(l.workflow_external_id, null) as workflow, coalesce(l.step_map, '{}') as step_map,
+            coalesce((select jsonb_agg(jsonb_build_object('key', a->>'key', 'title', a->>'title'))
+                        from pathway_versions v cross join jsonb_array_elements(v.definition->'stages') st cross join jsonb_array_elements(st->'activities') a
+                       where v.id = (select v2.id from pathway_versions v2 where v2.pathway_id = p.id and v2.status = 'published' order by v2.version desc limit 1)), '[]') as activities
+          from pathways p left join planning_center_pathway_links l on l.church_id = p.church_id and l.pathway_id = p.id
+         where p.church_id = $1 and p.archived_at is null and not p.is_foundation order by p.name`, [churchId]),
+        items: await q(`select o.id, o.kind, o.status, o.detail, o.created_at, pe.display_name as person from planning_center_outbox o
+            left join enrollments e on e.id = o.enrollment_id left join people pe on pe.id = e.person_id
+           where o.church_id = $1 and (o.status <> 'done' or o.done_at > now() - interval '14 days') order by (o.status = 'needs_admin') desc, o.created_at desc limit 30`, [churchId]),
+      },
       toResolve: {
+        writes: 0,
         campuses: campuses.filter((c) => !c.campus_id && !c.left_out).length,
         positions: shaped.filter((t) => !t.ignored).reduce((n, t) => n + t.positions.filter((p) => !p.serving_role_id && !p.left_out).length, 0),
         people: people.filter((p) => p.held_reason === 'same_name').length,
       },
     };
   });
+  v.toResolve.writes = v.writes.items.filter((x) => x.status === 'needs_admin').length;
+  return v;
 }

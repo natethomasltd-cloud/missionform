@@ -10,6 +10,8 @@ import { TemplatesCard } from '@/components/templates';
 import { PathwaysAdminCard } from '@/components/pathways';
 import { pathwaysAdmin } from '@/lib/pathways';
 import { leaderDashboard, mentorView, volunteerExtras } from '@/lib/mentoring';
+import { after } from 'next/server';
+import { workPlanningCenterOutbox } from '@/lib/pco-writes';
 import { LeaderView, MentorView, NoteReadersCard, UpdateBanner } from '@/components/leading';
 import { withUser } from '@/lib/db';
 import { myJourneys } from '@/lib/journey';
@@ -53,6 +55,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const pw = view === 'admin' ? await pathwaysAdmin(session, church.id) : null;
   const ministry = sp.ministry && /^[0-9a-f-]{36}$/.test(sp.ministry) ? sp.ministry : null;
   const lead = view === 'leader' ? await leaderDashboard(session, church.id, ministry) : null;
+  // Leaders and mentors carry queued Planning Center writes out (MF-050), after the page is sent.
+  if (view === 'leader' || view === 'mentor') after(() => workPlanningCenterOutbox(session, church.id));
   const mentees = view === 'mentor' ? await mentorView(session, church.id) : null;
   const mine = view === 'volunteer' ? await myJourneys(session, church.id) : null;
   const extras = mine ? await volunteerExtras(session, church.id, mine.journeys.map((j) => j.id)) : null;

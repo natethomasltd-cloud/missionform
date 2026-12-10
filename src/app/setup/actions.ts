@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { withUser, type Query } from '@/lib/db';
 import { requireSession } from '@/lib/session';
 import { syncPlanningCenter } from '@/lib/pco-sync';
+import { after } from 'next/server';
+import { workPlanningCenterOutbox } from '@/lib/pco-writes';
 
 // Implementation center (MF-018). Each action says what the admin did; row-level security (church admins with a
 // second factor) and the database's own checks decide whether it stands.
@@ -23,7 +25,7 @@ function plain(e: unknown): string {
   if (code === '23514') return 'That file type or size isn’t allowed. Use a PNG, JPG or WebP under 512 KB.';
   if (code === '42501' || m.includes('row-level security')) return 'Only a church admin with two-step sign-in can change setup.';
   // The Planning Center import's own messages are written for the admin; show them as they are.
-  if (/^(Choose |Give the new team|That (Planning Center|MissionForm team|team|person|role)|Planning Center isn|Only a church admin)/.test(m)) return m;
+  if (/^(Choose |Give the new team|That (Planning Center|MissionForm team|team|person|role|pathway|item)|Planning Center isn|Only a church admin|This person still|No shadow position)/.test(m)) return m;
   return 'That didn’t save. Try again.';
 }
 // open: the ministry or team to show expanded afterwards, so the next step (add a team, add a role) is right there.
@@ -31,13 +33,16 @@ async function act(form: FormData, fn: (q: Query, church: string) => Promise<unk
   const slug = Slug.parse(form.get('church'));
   const session = await requireSession();
   const back = form.get('open') ? Id.parse(form.get('open')) : '';
+  let churchId = '';
   try {
     await withUser(session, async (q) => {
       const [c] = await q<{ id: string }>(`select id from churches where slug = $1`, [slug]);
       if (!c) throw Object.assign(new Error('not allowed'), { code: '42501' });
+      churchId = c.id;
       await fn(q, c.id);
     });
   } catch (e) { go(slug, 'err', plain(e), anchor, back); }
+  if (churchId) after(() => workPlanningCenterOutbox(session, churchId));
   go(slug, 'ok', typeof ok === 'function' ? ok() : ok, anchor, (typeof open === 'function' ? open() : open) || back);
 }
 
@@ -175,7 +180,7 @@ export async function syncPlanningCenterNow(form: FormData) {
 
 const PcoRef = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 // Review actions return to the dialog, on the tab they came from.
-const reviewAt = (form: FormData) => `&review=${z.enum(['positions', 'people', 'schedule', 'history']).catch('positions').parse(form.get('review'))}#pco`;
+const reviewAt = (form: FormData) => `&review=${z.enum(['positions', 'people', 'schedule', 'writes', 'history']).catch('positions').parse(form.get('review'))}#pco`;
 
 export async function mapPlanningCenterPosition(form: FormData) {
   const ext = PcoRef.parse(form.get('external_id'));
@@ -223,6 +228,44 @@ export async function relinkPlanningCenterPerson(form: FormData) {
     const [r] = await q<{ r: { merged: boolean } }>(`select relink_planning_center_person($1, $2, $3) as r`, [c, ext, person]);
     merged = r.r.merged;
   }, () => person ? (merged ? 'Linked, and the duplicate was merged away.' : 'Linked.') : (merged ? 'Made a new person; the old record was archived.' : 'Made a new person and linked them.'), reviewAt(form));
+}
+
+// ── Planning Center writes (MF-050) ─────────────────────────────────────────────────────────────────────────
+export async function setPlanningCenterWrite(form: FormData) {
+  const kind = z.enum(['workflow_cards', 'shadow_schedule']).parse(form.get('kind'));
+  const on = form.get('on') === '1';
+  await act(form, (q, c) => q(`select set_planning_center_write($1, $2, $3)`, [c, kind, on]),
+    on ? (kind === 'workflow_cards' ? 'Workflow cards switched on.' : 'Shadow scheduling switched on.') : 'Switched off. Nothing new will be written.', reviewAt(form));
+}
+
+export async function linkPathwayWorkflow(form: FormData) {
+  const pathway = Id.parse(form.get('pathway'));
+  const wf = text(form, 'workflow');
+  const workflow = wf && wf !== 'none' ? PcoRef.parse(wf) : null;
+  // step_<planning center step id> = the MissionForm activity that moves the card on from that step
+  const map: Record<string, string> = {};
+  for (const [k, v] of form.entries()) {
+    if (!k.startsWith('step_') || !v) continue;
+    const step = PcoRef.parse(k.slice(5)); const activity = z.string().regex(/^[a-z0-9_-]{1,60}$/).parse(String(v));
+    if (map[activity]) go(Slug.parse(form.get('church')), 'err', 'Each MissionForm step can move the card on from one Planning Center step only.', reviewAt(form));
+    map[activity] = step;
+  }
+  await act(form, (q, c) => q(`select link_pathway_workflow($1, $2, $3, $4)`, [c, pathway, workflow, JSON.stringify(map)]),
+    workflow ? 'Pathway linked to the workflow.' : 'Pathway unlinked from Planning Center.', reviewAt(form));
+}
+
+export async function setShadowPosition(form: FormData) {
+  const team = PcoRef.parse(form.get('external_id'));
+  const position = text(form, 'position', 80);
+  await act(form, (q, c) => q(`select set_planning_center_shadow_position($1, $2, $3)`, [c, team, position === 'none' ? null : position]),
+    position && position !== 'none' ? 'Shadow position saved.' : 'Shadow position cleared.', reviewAt(form));
+}
+
+export async function decideOutboxItem(form: FormData) {
+  const id = Id.parse(form.get('item'));
+  const retry = form.get('retry') === '1';
+  await act(form, async (q, c) => { await q(`select planning_center_outbox_decide($1, $2, $3)`, [c, id, retry]); },
+    retry ? 'Queued again. It goes out next.' : 'Dropped.', reviewAt(form));
 }
 
 export async function notNowFromQueue(form: FormData) {

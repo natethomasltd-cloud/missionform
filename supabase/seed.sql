@@ -111,8 +111,10 @@ insert into procedure_updates (id, church_id, ministry_id, title, published_by) 
   ('80000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002', '12000000-0000-4000-8000-000000000003', 'Sound check now starts at 8:15', '20000000-0000-4000-8000-000000000005');
 insert into update_acknowledgments (church_id, update_id, person_id) values
   ('10000000-0000-4000-8000-000000000002', '80000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007');
-insert into shadow_plans (church_id, enrollment_id, sunday, status, by_person) values
-  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '2026-12-13', 'requested', '20000000-0000-4000-8000-000000000007');
+insert into shadow_plans (id, church_id, enrollment_id, sunday, status, by_person) values
+  ('81000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', '2026-12-13', 'requested', '20000000-0000-4000-8000-000000000007');
+insert into planning_center_shadow_entries (church_id, shadow_plan_id, external_org_id, plan_external_id, plan_person_external_id, service_type_external_id) values
+  ('10000000-0000-4000-8000-000000000002', '81000000-0000-4000-8000-000000000001', 'fictional-org-cedar', 'fic-plan-1', 'fic-pp-9', 'fic-st-1');
 -- Cedar Hill's logo (a 1x1 PNG), for the isolation tests (MF-018).
 insert into church_logos (church_id, mime, bytes, uploaded_by) values
   ('10000000-0000-4000-8000-000000000002', 'image/png', decode('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63f8cfc0f01f0005000201a0f8a1c70000000049454e44ae426082', 'hex'), '20000000-0000-4000-8000-000000000005');
@@ -143,6 +145,16 @@ insert into planning_center_schedule (church_id, external_org_id, external_id, p
   ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-pp-1', 'fic-plan-1', now() + interval '3 days', 'fic-2001', 'fic-team-1', 'Vocalist', 'confirmed');
 insert into planning_center_campuses (church_id, external_org_id, external_id, name) values
   ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-campus-1', 'Cedar Hill Main');
+insert into planning_center_write_switches (church_id, kind, enabled, by_person) values
+  ('10000000-0000-4000-8000-000000000002', 'workflow_cards', false, '20000000-0000-4000-8000-000000000005');
+insert into planning_center_workflows (church_id, external_org_id, external_id, name) values
+  ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-wf-1', 'New vocalists');
+insert into planning_center_pathway_links (church_id, pathway_id, external_org_id, workflow_external_id) values
+  ('10000000-0000-4000-8000-000000000002', '50000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-wf-1');
+insert into planning_center_outbox (church_id, kind, idempotency_key, enrollment_id, payload, status) values
+  ('10000000-0000-4000-8000-000000000002', 'create_card', 'card:seed', '60000000-0000-4000-8000-000000000002', '{}', 'dropped');
+insert into planning_center_cards (church_id, enrollment_id, external_org_id, person_external_id, workflow_external_id, card_external_id) values
+  ('10000000-0000-4000-8000-000000000002', '60000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-2001', 'fic-wf-1', 'fic-card-1');
 insert into servings (id, church_id, person_id, serving_role_id) values
   ('80000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007', '14000000-0000-4000-8000-000000000002');
 insert into pathway_queue_decisions (church_id, serving_id, decision, decided_by) values
