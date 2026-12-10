@@ -7,7 +7,8 @@
 //   DATABASE_CA_CERT   the provider's CA certificate, PEM (public). Required for any non-local host.
 //   MF_ENVIRONMENT     must be "development". The fictional churches are never loaded anywhere else.
 //   LINK_EMAIL         optional: an existing, confirmed Supabase Auth user to link...
-//   LINK_AS            ...to this fictional person: dana, ben, maria, jordan, elena or sam
+//   LINK_AS            ...to this fictional person: dana, ben, maria, jordan, elena or sam, or the exact name of one
+//                      person in the Riverbend test church (for example someone brought in from Planning Center)
 //
 // Verification runs inside a transaction that is always rolled back, so it leaves nothing behind.
 
@@ -111,15 +112,23 @@ for (const f of readdirSync(fixtures).filter((f) => f.endsWith('.sql')).sort()) 
 const email = process.env.LINK_EMAIL?.trim().toLowerCase();
 const as = process.env.LINK_AS?.trim().toLowerCase();
 if (email || as) {
-  if (!email || !as || !PEOPLE[as]) { console.error('Set both LINK_EMAIL and LINK_AS (dana, ben, maria, jordan, elena or sam).'); process.exit(1); }
+  if (!email || !as) { console.error('Set both LINK_EMAIL and LINK_AS (dana, ben, maria, jordan, elena, sam, or a person’s exact name).'); process.exit(1); }
+  let target = PEOPLE[as];
+  if (!target) {
+    // Anyone else by exact name, in the fictional Riverbend church only, and only if the name is unique there.
+    const named = (await client.query(`select id from people where church_id = $1 and archived_at is null and lower(btrim(display_name)) = $2`,
+      [CHURCH.riverbend, process.env.LINK_AS.trim().toLowerCase()])).rows;
+    if (named.length !== 1) { console.error(`No single person named "${process.env.LINK_AS.trim()}" in the Riverbend test church.`); process.exit(1); }
+    target = named[0].id;
+  }
   const users = (await client.query(`select id, email_confirmed_at from auth.users where lower(email) = $1`, [email])).rows;
   if (users.length !== 1) { console.error('No single Supabase Auth user has that email. Invite or create the user in Supabase first.'); process.exit(1); }
   if (!users[0].email_confirmed_at) { console.error('That user’s email is not confirmed yet.'); process.exit(1); }
   await client.query('begin');
   await client.query(`update people set user_id = null where user_id = $1`, [users[0].id]);        // one fictional identity per account
-  for (const pid of [PEOPLE[as]].flat()) await client.query(`update people set user_id = $1 where id = $2`, [users[0].id, pid]);
+  for (const pid of [target].flat()) await client.query(`update people set user_id = $1 where id = $2`, [users[0].id, pid]);
   await client.query('commit');
-  log(`linked that account to the fictional person "${as}"`);
+  log(`linked that account to the fictional person "${process.env.LINK_AS.trim()}"`);
 }
 
 // ---------- The app's least-privileged login (0024) ----------
