@@ -98,3 +98,20 @@ details.more[open]>summary::before{content:"− "}
 .is-limited:focus-visible{outline:3px solid var(--mf-accent-text);outline-offset:2px;border-radius:var(--mf-radius-md)}
 .is-limited thead th{position:sticky;top:0;background:var(--mf-raised);z-index:1}
 .is-limited[data-more]::after{content:attr(data-more);position:sticky;bottom:0;display:block;box-sizing:border-box;width:100%;height:30px;line-height:30px;text-align:center;border-top:1px solid var(--mf-line);background:var(--mf-raised);color:var(--mf-muted);font-size:12px;font-weight:600;pointer-events:none;z-index:2}
+
+/* Dialogs (MF-021 import review): the page behind blurs and takes the surface colour, so it lightens in light
+   mode and darkens in dark mode. */
+.mf-dialog{border:1px solid var(--mf-line);border-radius:var(--mf-radius-lg);background:var(--mf-raised);color:var(--mf-ink);padding:0;
+  width:min(960px,calc(100vw - 24px));max-width:none;max-height:min(88vh,920px);box-shadow:var(--mf-shadow-menu);overflow:hidden}
+.mf-dialog[open]{display:flex;flex-direction:column}
+.mf-dialog::backdrop{background:color-mix(in srgb,var(--mf-surface) 62%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mf-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:var(--mf-space-3);padding:var(--mf-space-4) var(--mf-space-5);
+  background:var(--mf-sunken);border-bottom:1px solid var(--mf-line)}
+.mf-dialog-head h2{font-size:18px}
+.mf-dialog-tabs{display:flex;gap:var(--mf-space-1);padding:0 var(--mf-space-4);border-bottom:1px solid var(--mf-line);overflow-x:auto}
+.mf-tab{display:inline-flex;align-items:center;gap:var(--mf-space-2);min-height:44px;padding:0 var(--mf-space-3);background:none;border:0;
+  border-bottom:3px solid transparent;color:var(--mf-muted);font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.mf-tab.on{color:var(--mf-ink);border-bottom-color:var(--mf-orange)}
+.mf-tab:focus-visible{outline:3px solid var(--mf-focus);outline-offset:-3px}
+.mf-dialog-body{padding:var(--mf-space-5);overflow-y:auto}
+@media (max-width:640px){.mf-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}.mf-dialog-body{padding:var(--mf-space-4)}}

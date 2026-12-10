@@ -23,7 +23,7 @@ function plain(e: unknown): string {
   if (code === '23514') return 'That file type or size isn’t allowed. Use a PNG, JPG or WebP under 512 KB.';
   if (code === '42501' || m.includes('row-level security')) return 'Only a church admin with two-step sign-in can change setup.';
   // The Planning Center import's own messages are written for the admin; show them as they are.
-  if (/^(Choose |Give the new team|That (Planning Center team|MissionForm team|team|person)|Planning Center isn)/.test(m)) return m;
+  if (/^(Choose |Give the new team|That (Planning Center|MissionForm team|team|person|role)|Planning Center isn|Only a church admin)/.test(m)) return m;
   return 'That didn’t save. Try again.';
 }
 // open: the ministry or team to show expanded afterwards, so the next step (add a team, add a role) is right there.
@@ -168,26 +168,48 @@ export async function syncPlanningCenterNow(form: FormData) {
   go(slug, 'ok', `Synced with Planning Center: ${parts.join(', ')}.`, '#pco');
 }
 
-export async function linkPlanningCenterTeam(form: FormData) {
-  const ext = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).parse(form.get('external_id'));
+const PcoRef = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
+// Review actions return to the dialog, on the tab they came from.
+const reviewAt = (form: FormData) => `&review=${z.enum(['positions', 'people', 'history']).catch('positions').parse(form.get('review'))}#pco`;
+
+export async function mapPlanningCenterPosition(form: FormData) {
+  const ext = PcoRef.parse(form.get('external_id'));
+  const choice = text(form, 'role');
+  if (!choice) go(Slug.parse(form.get('church')), 'err', 'Choose a role, or Leave out.', reviewAt(form));
+  const role = choice === 'leave_out' ? null : Id.parse(choice);
+  await act(form, (q, c) => q(`select map_planning_center_position($1, $2, $3)`, [c, ext, role]),
+    role ? 'Position mapped. Its people now serve in that role.' : 'Position left out.', reviewAt(form));
+}
+
+export async function setPlanningCenterTeam(form: FormData) {
+  const ext = PcoRef.parse(form.get('external_id'));
   const target = text(form, 'team');
-  const team = target && target !== 'new' ? Id.parse(target) : null;
-  const ministry = team ? null : Id.safeParse(form.get('ministry')).data ?? null;
-  await act(form, (q, c) => q(`select link_planning_center_team($1, $2, $3, $4, $5)`, [c, ext, team, ministry, text(form, 'name', 80)]),
-    'Team linked. Its people show as already serving.', '#pco');
+  const team = target && target !== 'new' && target !== 'none' ? Id.parse(target) : null;
+  const ministry = target === 'new' ? Id.safeParse(form.get('ministry')).data ?? null : null;
+  if (target === 'new' && !ministry) go(Slug.parse(form.get('church')), 'err', 'Choose the ministry for the new team.', reviewAt(form));
+  await act(form, (q, c) => q(`select set_planning_center_team($1, $2, $3, $4, $5)`, [c, ext, team, ministry, text(form, 'name', 80)]),
+    target === 'none' ? 'Default team removed. Positions keep their roles.' : 'Default team saved. Unmapped positions now use it.', reviewAt(form));
 }
 
-export async function ignorePlanningCenterTeam(form: FormData) {
-  const ext = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).parse(form.get('external_id'));
-  await act(form, (q, c) => q(`select ignore_planning_center_team($1, $2)`, [c, ext]), 'Team left out of MissionForm.', '#pco');
+export async function leaveOutPlanningCenterTeam(form: FormData) {
+  const ext = PcoRef.parse(form.get('external_id'));
+  const out = form.get('out') === '1';
+  await act(form, (q, c) => q(`select leave_out_planning_center_team($1, $2, $3)`, [c, ext, out]),
+    out ? 'Team left out. Its people no longer show as serving from it.' : 'Team brought back.', reviewAt(form));
 }
 
-export async function matchPlanningCenterPerson(form: FormData) {
-  const ext = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).parse(form.get('external_id'));
+export async function relinkPlanningCenterPerson(form: FormData) {
+  const ext = PcoRef.parse(form.get('external_id'));
   const target = text(form, 'person');
+  if (target === 'leave_out') {
+    return act(form, (q, c) => q(`select leave_out_planning_center_person($1, $2)`, [c, ext]), 'Left out. Later syncs won’t bring them in.', reviewAt(form));
+  }
   const person = target && target !== 'new' ? Id.parse(target) : null;
-  await act(form, (q, c) => q(`select match_planning_center_person($1, $2, $3)`, [c, ext, person]),
-    'Matched. The next sync places them on their teams.', '#pco');
+  let merged = false;
+  await act(form, async (q, c) => {
+    const [r] = await q<{ r: { merged: boolean } }>(`select relink_planning_center_person($1, $2, $3) as r`, [c, ext, person]);
+    merged = r.r.merged;
+  }, () => person ? (merged ? 'Linked, and the duplicate was merged away.' : 'Linked.') : (merged ? 'Made a new person; the old record was archived.' : 'Made a new person and linked them.'), reviewAt(form));
 }
 
 export async function notNowFromQueue(form: FormData) {
