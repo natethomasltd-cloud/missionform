@@ -1,0 +1,177 @@
+import 'server-only';
+import { withUser, type Query } from './db';
+import type { Session } from './session';
+import { openTokens, sealTokens } from './token-vault';
+
+// MF-021: the read-only Planning Center import. This file only reads from Planning Center (GET, plus the OAuth
+// token refresh); every write is the database's, through apply_planning_center_snapshot() as the signed-in admin.
+// Endpoints as documented at api.planningcenteronline.com/docs (checked 2026-12-09) and as the fictional dev org
+// (Vigilem Church) returned them.
+const BASE = 'https://api.planningcenteronline.com';
+const USER_AGENT = 'MissionForm (Planning Center integration)';
+const PAGE = 100;
+const MAX_PAGES = 50;                       // 5,000 people or teams: a stop, not a limit any church should meet
+
+type Tokens = { access_token: string; refresh_token: string; created_at?: number; expires_in?: number };
+type Resource = { id: string; type: string; attributes: Record<string, unknown>; relationships?: Record<string, { data: { id: string; type: string } | { id: string; type: string }[] | null }> };
+type Doc = { data: Resource[]; included?: Resource[]; meta?: { next?: { offset?: number } }; links?: { next?: string } };
+export type Diagnostic = { path: string; status: number; ms: number; remaining?: string | null };
+
+export type SyncResult = { ok: true; counts: Record<string, number> } | { ok: false; reason: string };
+
+class PcoError extends Error { constructor(message: string, readonly status: number) { super(message); } }
+
+function client() {
+  const id = process.env.PCO_CLIENT_ID?.trim();
+  const secret = process.env.PCO_CLIENT_SECRET?.trim();
+  if (!id || !secret) throw new PcoError('Planning Center isn’t set up on this server (PCO_CLIENT_ID and PCO_CLIENT_SECRET).', 0);
+  return { id, secret };
+}
+
+// The access token lasts two hours; refresh a little early. A refused refresh means the admin connects again.
+async function freshTokens(q: Query, churchId: string, t: Tokens): Promise<Tokens> {
+  const issued = (t.created_at ?? 0) * 1000;
+  if (issued && Date.now() < issued + ((t.expires_in ?? 7200) - 300) * 1000) return t;
+  const { id, secret } = client();
+  const res = await fetch(`${BASE}/oauth/token`, {
+    method: 'POST', cache: 'no-store',
+    headers: { 'User-Agent': USER_AGENT, 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: t.refresh_token, client_id: id, client_secret: secret }),
+  });
+  if (!res.ok) {
+    if (res.status === 400 || res.status === 401) {
+      await q(`select store_planning_center_tokens($1, null, null, null)`, [churchId]);
+      throw new PcoError('Planning Center needs you to connect again (the saved sign-in has expired).', res.status);
+    }
+    throw new PcoError(`Planning Center couldn’t refresh the connection (status ${res.status}). Try again in a few minutes.`, res.status);
+  }
+  const n = (await res.json()) as Tokens;
+  const next = { access_token: n.access_token, refresh_token: n.refresh_token ?? t.refresh_token, created_at: n.created_at ?? Math.floor(Date.now() / 1000), expires_in: n.expires_in ?? 7200 };
+  const { ciphertext, keyVersion } = sealTokens(next);
+  await q(`select store_planning_center_tokens($1, $2, $3, $4)`, [churchId, ciphertext, keyVersion, new Date((next.created_at + next.expires_in) * 1000)]);
+  return next;
+}
+
+function reader(token: string, diagnostics: Diagnostic[]) {
+  return async function get(path: string): Promise<Doc> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const started = Date.now();
+      const res = await fetch(`${BASE}${path}`, { cache: 'no-store', headers: { 'User-Agent': USER_AGENT, Accept: 'application/json', Authorization: `Bearer ${token}` } });
+      // Paths only, never query values or bodies: nothing personal goes into the sync history.
+      diagnostics.push({ path: path.split('?')[0].replace(/\/\d+(?=\/|$)/g, '/:id'), status: res.status, ms: Date.now() - started, remaining: res.headers.get('x-pco-api-request-rate-count') });
+      if (res.status === 429) {
+        const wait = Math.min(20, Number(res.headers.get('retry-after') ?? '5'));
+        await new Promise((r) => setTimeout(r, wait * 1000));
+        continue;
+      }
+      if (res.status === 401) throw new PcoError('Planning Center didn’t accept the saved sign-in. Connect again.', 401);
+      if (res.status === 403) throw new PcoError('Planning Center refused access. Connect again with an account that can see People and Services.', 403);
+      if (!res.ok) throw new PcoError(`Planning Center returned status ${res.status}. Try again in a few minutes.`, res.status);
+      return (await res.json()) as Doc;
+    }
+    throw new PcoError('Planning Center is busy (rate limited). Try again in a minute.', 429);
+  };
+}
+
+async function all(get: (p: string) => Promise<Doc>, path: string): Promise<Doc> {
+  const out: Doc = { data: [], included: [] };
+  const sep = path.includes('?') ? '&' : '?';
+  for (let page = 0, offset = 0; page < MAX_PAGES; page++) {
+    const d = await get(`${path}${sep}per_page=${PAGE}&offset=${offset}`);
+    out.data.push(...d.data); out.included!.push(...(d.included ?? []));
+    if (!d.links?.next || d.data.length < PAGE) return out;
+    offset += PAGE;
+  }
+  return out;
+}
+
+const one = (r: Resource, rel: string) => { const d = r.relationships?.[rel]?.data; return Array.isArray(d) ? d[0]?.id : d?.id; };
+const many = (r: Resource, rel: string) => { const d = r.relationships?.[rel]?.data; return Array.isArray(d) ? d.map((x) => x.id) : d ? [d.id] : []; };
+
+// Reads the People roster and the Services teams, positions and position assignments.
+async function snapshot(get: (p: string) => Promise<Doc>) {
+  const people = await all(get, '/people/v2/people?fields[Person]=first_name,last_name,child,status,passed_background_check');
+  const teamsDoc = await all(get, '/services/v2/teams?include=team_positions,service_types');
+  const positionsById = new Map((teamsDoc.included ?? []).filter((r) => r.type === 'TeamPosition').map((p) => [p.id, String(p.attributes.name ?? '')]));
+  const teams = [];
+  for (const t of teamsDoc.data) {
+    if (t.attributes.archived_at) continue;
+    const positions = many(t, 'team_positions').map((id) => ({ id, name: positionsById.get(id) ?? 'Position' }));
+    const serviceType = one(t, 'service_types');
+    const members: { person: string; position: string }[] = [];
+    if (serviceType) {
+      for (const p of positions) {
+        const a = await all(get, `/services/v2/service_types/${serviceType}/team_positions/${p.id}/person_team_position_assignments?include=person`);
+        for (const r of a.data) { const person = one(r, 'person'); if (person) members.push({ person, position: p.id }); }
+      }
+    }
+    teams.push({ id: t.id, name: String(t.attributes.name ?? ''), positions, members });
+  }
+  return {
+    people: people.data.map((p) => ({ id: p.id, first_name: p.attributes.first_name, last_name: p.attributes.last_name,
+      child: p.attributes.child === true, status: p.attributes.status ?? 'active', passed_background_check: p.attributes.passed_background_check ?? null })),
+    teams,
+  };
+}
+
+// The whole sync, as the signed-in admin. Planning Center is read outside any database transaction; the snapshot
+// is applied in one. A failure is recorded as a run with its reason, so it shows in setup and can be retried.
+export async function syncPlanningCenter(session: Session, churchId: string): Promise<SyncResult> {
+  const diagnostics: Diagnostic[] = [];
+  try {
+    const tokens = await withUser(session, async (q) => {
+      const [tok] = await q<{ scopes: string[]; token_ciphertext: Buffer }>(`select scopes, token_ciphertext from planning_center_tokens($1)`, [churchId]);
+      if (!tok.scopes.includes('services')) throw new PcoError('Connect Planning Center again so MissionForm can read your Services teams.', 0);
+      return freshTokens(q, churchId, openTokens<Tokens>(tok.token_ciphertext));
+    });
+    const snap = await snapshot(reader(tokens.access_token, diagnostics));
+    const counts = await withUser(session, async (q) => {
+      const [r] = await q<{ run: string }>(`select start_planning_center_sync($1) as run`, [churchId]);
+      const [{ counts }] = await q<{ counts: Record<string, number> }>(`select apply_planning_center_snapshot($1, $2, $3, $4) as counts`,
+        [churchId, r.run, JSON.stringify(snap), JSON.stringify(diagnostics)]);
+      return counts;
+    });
+    return { ok: true, counts };
+  } catch (e) {
+    const known = e instanceof PcoError || (e instanceof Error && /Planning Center|church admin|already running/.test(e.message));
+    const reason = known ? (e as Error).message : 'The sync didn’t finish. Try again.';
+    if (!known) console.error('planning center sync failed:', (e as Error)?.message);
+    try {
+      await withUser(session, async (q) => {
+        const [r] = await q<{ run: string }>(`select start_planning_center_sync($1) as run`, [churchId]);
+        await q(`select fail_planning_center_sync($1, $2, $3, $4)`, [churchId, r.run, reason, JSON.stringify(diagnostics)]);
+      });
+    } catch { /* not an admin, or a run already going: nothing more to record */ }
+    return { ok: false, reason };
+  }
+}
+
+// ── What setup shows ────────────────────────────────────────────────────────────────────────────────────────
+export type PcoImportView = {
+  runs: { id: string; started_at: string; outcome: string | null; counts: Record<string, number>; reason: string | null }[];
+  waiting: { external_id: string; name: string; positions: number; members: number }[];
+  linked: { external_id: string; name: string; team: string; ministry: string }[];
+  held: { external_id: string; name: string }[];
+  unlinkedPeople: { id: string; display_name: string }[];
+  teams: { id: string; name: string; ministry: string }[];
+  ministries: { id: string; name: string }[];
+  queue: { serving_id: string; person_name: string; role_name: string; team_name: string }[];
+};
+
+export async function planningCenterImport(session: Session, churchId: string): Promise<PcoImportView> {
+  return withUser(session, async (q) => ({
+    runs: await q(`select id, started_at, outcome, counts, (select d->>'reason' from jsonb_array_elements(diagnostics) d where d ? 'reason' limit 1) as reason
+      from sync_runs where church_id = $1 and finished_at is not null order by started_at desc limit 5`, [churchId]),
+    waiting: await q(`select external_id, name, jsonb_array_length(positions)::int as positions, jsonb_array_length(members)::int as members
+      from planning_center_teams where church_id = $1 and team_id is null and ignored_at is null order by name`, [churchId]),
+    linked: await q(`select p.external_id, p.name, t.name as team, m.name as ministry from planning_center_teams p
+      join teams t on t.id = p.team_id join ministries m on m.id = t.ministry_id where p.church_id = $1 order by m.name, t.name`, [churchId]),
+    held: await q(`select external_id, name from planning_center_people where church_id = $1 and person_id is null and held_reason is not null order by name`, [churchId]),
+    unlinkedPeople: await q(`select p.id, p.display_name from people p where p.church_id = $1 and p.archived_at is null
+      and not exists (select 1 from external_ids x where x.church_id = p.church_id and x.local_table = 'people' and x.local_id = p.id) order by 2`, [churchId]),
+    teams: await q(`select t.id, t.name, m.name as ministry from teams t join ministries m on m.id = t.ministry_id
+      where t.church_id = $1 and t.archived_at is null and m.archived_at is null order by m.name, t.name`, [churchId]),
+    ministries: await q(`select id, name from ministries where church_id = $1 and archived_at is null order by name`, [churchId]),
+    queue: await q(`select serving_id, person_name, role_name, team_name from pathways_queue($1)`, [churchId]),
+  }));
+}

@@ -130,6 +130,17 @@ insert into external_ids (church_id, provider, external_org_id, external_type, e
 insert into sync_runs (church_id, finished_at, outcome, counts) values
   ('10000000-0000-4000-8000-000000000001', now(), 'ok', '{"people":1}'),
   ('10000000-0000-4000-8000-000000000002', now(), 'ok', '{"people":1}');
+-- The Planning Center import's mirrors and who serves where (0026, MF-021). Cedar Hill has one of each so the
+-- isolation tests have another church's row to aim at.
+insert into planning_center_people (church_id, external_org_id, external_id, name, status, person_id) values
+  ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-2001', 'Cedar person (fictional)', 'active', '20000000-0000-4000-8000-000000000007');
+insert into planning_center_teams (church_id, external_org_id, external_id, name, positions, members, team_id) values
+  ('10000000-0000-4000-8000-000000000002', 'fictional-org-cedar', 'fic-team-1', 'Band', '[{"id": "fic-pos-1", "name": "Vocalist"}]',
+   '[{"person": "fic-2001", "position": "fic-pos-1"}]', '13000000-0000-4000-8000-000000000002');
+insert into servings (id, church_id, person_id, serving_role_id) values
+  ('80000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000007', '14000000-0000-4000-8000-000000000002');
+insert into pathway_queue_decisions (church_id, serving_id, decision, decided_by) values
+  ('10000000-0000-4000-8000-000000000002', '80000000-0000-4000-8000-000000000001', 'not_now', '20000000-0000-4000-8000-000000000005');
 
 -- Documents included in pathways automatically (0019): Riverbend's welcome lesson in every First Impressions
 -- pathway; Cedar Hill's medical emergency plan in its church-wide foundations.

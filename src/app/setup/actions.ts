@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { withUser, type Query } from '@/lib/db';
 import { requireSession } from '@/lib/session';
+import { syncPlanningCenter } from '@/lib/pco-sync';
 
 // Implementation center (MF-018). Each action says what the admin did; row-level security (church admins with a
 // second factor) and the database's own checks decide whether it stands.
@@ -21,6 +22,8 @@ function plain(e: unknown): string {
   if (code === '23505') return 'That already exists.';
   if (code === '23514') return 'That file type or size isn’t allowed. Use a PNG, JPG or WebP under 512 KB.';
   if (code === '42501' || m.includes('row-level security')) return 'Only a church admin with two-step sign-in can change setup.';
+  // The Planning Center import's own messages are written for the admin; show them as they are.
+  if (/^(Choose |Give the new team|That (Planning Center team|MissionForm team|team|person)|Planning Center isn)/.test(m)) return m;
   return 'That didn’t save. Try again.';
 }
 // open: the ministry or team to show expanded afterwards, so the next step (add a team, add a role) is right there.
@@ -147,4 +150,48 @@ export async function launch(form: FormData) {
 export async function disconnectPlanningCenter(form: FormData) {
   await act(form, (q, c) => q(`update integration_connections set status = 'revoked', revoked_at = now()
     where church_id = $1 and provider = 'planning_center' and status <> 'revoked'`, [c]), 'Planning Center disconnected. You can connect again at any time.', '#pco');
+}
+
+// ── Planning Center import (MF-021) ─────────────────────────────────────────────────────────────────────────
+// Read-only: these read from Planning Center and write only to MissionForm, through the database's functions.
+export async function syncPlanningCenterNow(form: FormData) {
+  const slug = Slug.parse(form.get('church'));
+  const session = await requireSession();
+  const [c] = await withUser(session, (q) => q<{ id: string }>(`select id from churches where slug = $1`, [slug]));
+  if (!c) go(slug, 'err', 'Only a church admin with two-step sign-in can sync Planning Center.', '#pco');
+  const r = await syncPlanningCenter(session, c.id);
+  if (!r.ok) go(slug, 'err', r.reason, '#pco');
+  const n = r.ok ? r.counts : {};
+  const parts = [`${n.people_added ?? 0} people added`, `${n.servings_opened ?? 0} new on teams`];
+  if (n.teams_waiting) parts.push(`${n.teams_waiting} team${n.teams_waiting === 1 ? '' : 's'} to link`);
+  if (n.people_held) parts.push(`${n.people_held} to match`);
+  go(slug, 'ok', `Synced with Planning Center: ${parts.join(', ')}.`, '#pco');
+}
+
+export async function linkPlanningCenterTeam(form: FormData) {
+  const ext = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).parse(form.get('external_id'));
+  const target = text(form, 'team');
+  const team = target && target !== 'new' ? Id.parse(target) : null;
+  const ministry = team ? null : Id.safeParse(form.get('ministry')).data ?? null;
+  await act(form, (q, c) => q(`select link_planning_center_team($1, $2, $3, $4, $5)`, [c, ext, team, ministry, text(form, 'name', 80)]),
+    'Team linked. Its people show as already serving.', '#pco');
+}
+
+export async function ignorePlanningCenterTeam(form: FormData) {
+  const ext = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).parse(form.get('external_id'));
+  await act(form, (q, c) => q(`select ignore_planning_center_team($1, $2)`, [c, ext]), 'Team left out of MissionForm.', '#pco');
+}
+
+export async function matchPlanningCenterPerson(form: FormData) {
+  const ext = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).parse(form.get('external_id'));
+  const target = text(form, 'person');
+  const person = target && target !== 'new' ? Id.parse(target) : null;
+  await act(form, (q, c) => q(`select match_planning_center_person($1, $2, $3)`, [c, ext, person]),
+    'Matched. The next sync places them on their teams.', '#pco');
+}
+
+export async function notNowFromQueue(form: FormData) {
+  const serving = Id.parse(form.get('serving'));
+  await act(form, (q, c) => q(`insert into pathway_queue_decisions (church_id, serving_id, decision, decided_by)
+    values ($1, $2, 'not_now', my_person_id($1))`, [c, serving]), 'Taken off the pathways queue.', '#queue');
 }
