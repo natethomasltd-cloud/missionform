@@ -137,6 +137,8 @@ MissionForm has no separately sold modules yet, so there is nothing to entitle a
 
 ## Planning Center architecture lessons for Vigilem Core
 
+When a finding changes a proposed Vigilem relationship or decision, update the [Vigilem architecture whiteboard](VIGILEM-WHITEBOARD.md) alongside its evidence here.
+
 Whenever MissionForm work reveals how Planning Center connects its products, update this section in the same pull request. Record observable behavior, the evidence, and the design decision it informs for Vigilem. Cite official documentation or a reproducible Riverbend test with fictional records. Label each observation **Documented**, **Observed**, or **Open**. Keep proposed Vigilem designs distinct from proven MissionForm patterns.
 
 | Investigate in Planning Center | Record for Vigilem |
