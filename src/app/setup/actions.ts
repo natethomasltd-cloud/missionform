@@ -15,6 +15,9 @@ const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const path = (slug: string) => `/setup?church=${slug}`;
 const go = (slug: string, key: 'ok' | 'err', msg: string, anchor = '', open = ''): never =>
   redirect(`${path(slug)}${open ? `&open=${open}` : ''}&${key}=${encodeURIComponent(msg)}${anchor}`);
+// The Setup tab a form came from, so the admin lands back on it.
+const tabOf = (form: FormData) => { const t = z.enum(['launch', 'church', 'ministries', 'people', 'connections']).safeParse(form.get('tab')); return t.success ? `&tab=${t.data}` : ''; };
+const goTab = (form: FormData, key: 'ok' | 'err', msg: string, anchor = '', open = ''): never => goTab(form, key, msg, `${tabOf(form)}${anchor}`, open);
 const text = (form: FormData, name: string, max = 200) => String(form.get(name) ?? '').trim().slice(0, max);
 
 function plain(e: unknown): string {
@@ -42,15 +45,15 @@ async function act(form: FormData, fn: (q: Query, church: string) => Promise<unk
       churchId = c.id;
       await fn(q, c.id);
     });
-  } catch (e) { go(slug, 'err', plain(e), anchor, back); }
+  } catch (e) { go(slug, 'err', plain(e), `${tabOf(form)}${anchor}`, back); }
   if (churchId) after(() => workPlanningCenterOutbox(session, churchId));
-  go(slug, 'ok', typeof ok === 'function' ? ok() : ok, anchor, (typeof open === 'function' ? open() : open) || back);
+  go(slug, 'ok', typeof ok === 'function' ? ok() : ok, `${tabOf(form)}${anchor}`, (typeof open === 'function' ? open() : open) || back);
 }
 
 export async function saveIdentity(form: FormData) {
   const name = text(form, 'name', 80); const display = text(form, 'displayName', 60); const mission = text(form, 'mission', 300);
   const primary = Hex.parse(form.get('primary')); const accent = form.get('accent') ? Hex.parse(form.get('accent')) : null;
-  if (!name) go(Slug.parse(form.get('church')), 'err', 'Your church needs a name.', '#identity');
+  if (!name) goTab(form, 'err', 'Your church needs a name.', '#identity');
   await act(form, (q, c) => q(
     `update churches set name = $2,
        branding = jsonb_strip_nulls(jsonb_build_object('displayName', nullif($3, ''), 'primary', $4::text, 'accent', $5::text)),
@@ -62,11 +65,11 @@ const MIME: Record<string, number[]> = { 'image/png': [0x89, 0x50, 0x4e, 0x47], 
 export async function uploadLogo(form: FormData) {
   const slug = Slug.parse(form.get('church'));
   const file = form.get('logo');
-  if (!(file instanceof File) || !file.size) go(slug, 'err', 'Choose a logo file first.', '#identity');
+  if (!(file instanceof File) || !file.size) go(slug, 'err', 'Choose a logo file first.', '&tab=church#identity');
   const f = file as File;
   const bytes = Buffer.from(await f.arrayBuffer());
   const magic = MIME[f.type];
-  if (!magic || f.size > 524288 || !magic.every((b, i) => bytes[i] === b)) go(slug, 'err', 'Use a PNG, JPG or WebP logo under 512 KB.', '#identity');
+  if (!magic || f.size > 524288 || !magic.every((b, i) => bytes[i] === b)) go(slug, 'err', 'Use a PNG, JPG or WebP logo under 512 KB.', '&tab=church#identity');
   await act(form, (q, c) => q(
     `insert into church_logos (church_id, mime, bytes, uploaded_by) values ($1, $2, $3, my_person_id($1))
      on conflict (church_id) do update set mime = excluded.mime, bytes = excluded.bytes, uploaded_by = excluded.uploaded_by, at = clock_timestamp()`,
@@ -80,7 +83,7 @@ export async function addThing(form: FormData) {
   const names = form.getAll('name').map((n) => String(n).trim().slice(0, 80))
     .filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).slice(0, 25);
   const parent = form.get('parent') ? Id.parse(form.get('parent')) : null;
-  if (!names.length) go(Slug.parse(form.get('church')), 'err', 'Give it a name.', '', parent ?? '');
+  if (!names.length) goTab(form, 'err', 'Give it a name.', '', parent ?? '');
   const campus = form.get('campus') ? Id.parse(form.get('campus')) : null;
   const created: string[] = []; const skipped: string[] = [];
   // A role goes on a team, or straight into a ministry (MF-D-39): then onto the ministry's hidden direct team.
@@ -115,7 +118,7 @@ const list = (xs: string[]) => xs.length < 3 ? xs.join(' and ') : `${xs.slice(0,
 export async function updateThing(form: FormData) {
   const table = z.enum(['campuses', 'ministries', 'teams', 'serving_roles']).parse(form.get('table'));
   const id = Id.parse(form.get('id')); const name = text(form, 'name', 80);
-  if (!name) go(Slug.parse(form.get('church')), 'err', 'It needs a name.', '', form.get('open') ? String(form.get('open')) : '');
+  if (!name) goTab(form, 'err', 'It needs a name.', '', form.get('open') ? String(form.get('open')) : '');
   await act(form, (q) => {
     if (table === 'ministries') return q(`update ministries set name = $2, safeguarding = $3 where id = $1`, [id, name, form.get('safeguarding') === 'on']);
     if (table === 'teams') return q(`update teams set name = $2, campus_id = $3 where id = $1`, [id, name, form.get('campus') ? Id.parse(form.get('campus')) : null]);
@@ -131,7 +134,7 @@ export async function archiveThing(form: FormData) {
 
 export async function addPerson(form: FormData) {
   const name = text(form, 'name', 80); const email = text(form, 'email', 200).toLowerCase();
-  if (!name) go(Slug.parse(form.get('church')), 'err', 'Give the person a name.', '#people');
+  if (!name) goTab(form, 'err', 'Give the person a name.', '#people');
   await act(form, (q, c) => q(`insert into people (church_id, display_name, email) values ($1, $2, nullif($3, ''))`, [c, name, email]), `Added ${name}. Give them a role below.`, '#people');
 }
 
@@ -142,7 +145,7 @@ export async function grantRole(form: FormData) {
   // every journey and leads every ministry, without the admin's setup powers (MF-D-34).
   const all = form.get('ministry') === 'all';
   const ministry = !all && form.get('ministry') ? Id.parse(form.get('ministry')) : null;
-  if ((role === 'ministry_leader' || role === 'mentor') && !ministry && !all) go(Slug.parse(form.get('church')), 'err', 'Leaders and mentors work in a ministry, or in all ministries. Choose one.', '#people');
+  if ((role === 'ministry_leader' || role === 'mentor') && !ministry && !all) goTab(form, 'err', 'Leaders and mentors work in a ministry, or in all ministries. Choose one.', '#people');
   await act(form, (q, c) => q(`insert into church_memberships (church_id, person_id, role, ministry_id) values ($1, $2, $3, $4)`, [c, person, role, ministry]), all ? 'Role given across all ministries.' : 'Role given.', '#people');
 }
 
@@ -169,14 +172,14 @@ export async function syncPlanningCenterNow(form: FormData) {
   const slug = Slug.parse(form.get('church'));
   const session = await requireSession();
   const [c] = await withUser(session, (q) => q<{ id: string }>(`select id from churches where slug = $1`, [slug]));
-  if (!c) go(slug, 'err', 'Only a church admin with two-step sign-in can sync Planning Center.', '#pco');
+  if (!c) go(slug, 'err', 'Only a church admin with two-step sign-in can sync Planning Center.', '&tab=connections#pco');
   const r = await syncPlanningCenter(session, c.id);
-  if (!r.ok) go(slug, 'err', r.reason, '#pco');
+  if (!r.ok) go(slug, 'err', r.reason, '&tab=connections#pco');
   const n = r.ok ? r.counts : {};
   const parts = [`${n.people_added ?? 0} people added`, `${n.servings_opened ?? 0} new on teams`];
   if (n.teams_waiting) parts.push(`${n.teams_waiting} team${n.teams_waiting === 1 ? '' : 's'} to link`);
   if (n.people_held) parts.push(`${n.people_held} to match`);
-  go(slug, 'ok', `Synced with Planning Center: ${parts.join(', ')}.`, '#pco');
+  go(slug, 'ok', `Synced with Planning Center: ${parts.join(', ')}.`, '&tab=connections#pco');
 }
 
 const PcoRef = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
@@ -186,7 +189,7 @@ const reviewAt = (form: FormData) => `&review=${z.enum(['positions', 'people', '
 export async function mapPlanningCenterPosition(form: FormData) {
   const ext = PcoRef.parse(form.get('external_id'));
   const choice = text(form, 'role');
-  if (!choice) go(Slug.parse(form.get('church')), 'err', 'Choose a role, or Leave out.', reviewAt(form));
+  if (!choice) goTab(form, 'err', 'Choose a role, or Leave out.', reviewAt(form));
   const role = choice === 'leave_out' ? null : Id.parse(choice);
   await act(form, (q, c) => q(`select map_planning_center_position($1, $2, $3)`, [c, ext, role]),
     role ? 'Position mapped. Its people now serve in that role.' : 'Position left out.', reviewAt(form));
@@ -195,7 +198,7 @@ export async function mapPlanningCenterPosition(form: FormData) {
 export async function mapPlanningCenterCampus(form: FormData) {
   const ext = PcoRef.parse(form.get('external_id'));
   const choice = text(form, 'campus');
-  if (!choice) go(Slug.parse(form.get('church')), 'err', 'Choose a campus, or Leave out.', reviewAt(form));
+  if (!choice) goTab(form, 'err', 'Choose a campus, or Leave out.', reviewAt(form));
   const campus = choice === 'leave_out' ? null : Id.parse(choice);
   await act(form, (q, c) => q(`select map_planning_center_campus($1, $2, $3)`, [c, ext, campus]), campus ? 'Campus mapped.' : 'Campus left out.', reviewAt(form));
 }
@@ -205,7 +208,7 @@ export async function setPlanningCenterTeam(form: FormData) {
   const target = text(form, 'team');
   const team = target && target !== 'new' && target !== 'none' ? Id.parse(target) : null;
   const ministry = target === 'new' ? Id.safeParse(form.get('ministry')).data ?? null : null;
-  if (target === 'new' && !ministry) go(Slug.parse(form.get('church')), 'err', 'Choose the ministry for the new team.', reviewAt(form));
+  if (target === 'new' && !ministry) goTab(form, 'err', 'Choose the ministry for the new team.', reviewAt(form));
   await act(form, (q, c) => q(`select set_planning_center_team($1, $2, $3, $4, $5)`, [c, ext, team, ministry, text(form, 'name', 80)]),
     target === 'none' ? 'Default team removed. Positions keep their roles.' : 'Default team saved. Unmapped positions now use it.', reviewAt(form));
 }
@@ -237,8 +240,8 @@ export async function addLink(form: FormData) {
   const kind = z.enum(['background_check', 'other']).parse(form.get('kind'));
   const label = text(form, 'label', 80) || (kind === 'background_check' ? 'Background check' : '');
   const url = String(form.get('url') ?? '').trim();
-  if (!/^https:\/\/\S+$/.test(url) || url.length > 500) go(Slug.parse(form.get('church')), 'err', 'The link needs to start with https:// and have no spaces.', '#links');
-  if (!label) go(Slug.parse(form.get('church')), 'err', 'Give the link a name.', '#links');
+  if (!/^https:\/\/\S+$/.test(url) || url.length > 500) goTab(form, 'err', 'The link needs to start with https:// and have no spaces.', '#links');
+  if (!label) goTab(form, 'err', 'Give the link a name.', '#links');
   const note = kind === 'background_check' ? String(form.get('note') ?? '').trim().slice(0, 1200) || null : null;
   await act(form, (q, c) => q(`insert into church_links (church_id, kind, label, url, note, approved_by) values ($1, $2, $3, $4, $5, my_person_id($1))`,
     [c, kind, label, url, note]), kind === 'background_check' ? 'Background check link saved, with your approval of the wording.' : 'Link saved.', '#links');
@@ -266,7 +269,7 @@ export async function linkPathwayWorkflow(form: FormData) {
   for (const [k, v] of form.entries()) {
     if (!k.startsWith('step_') || !v) continue;
     const step = PcoRef.parse(k.slice(5)); const activity = z.string().regex(/^[a-z0-9_-]{1,60}$/).parse(String(v));
-    if (map[activity]) go(Slug.parse(form.get('church')), 'err', 'Each MissionForm step can move the card on from one Planning Center step only.', reviewAt(form));
+    if (map[activity]) goTab(form, 'err', 'Each MissionForm step can move the card on from one Planning Center step only.', reviewAt(form));
     map[activity] = step;
   }
   await act(form, (q, c) => q(`select link_pathway_workflow($1, $2, $3, $4)`, [c, pathway, workflow, JSON.stringify(map)]),

@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const s = unseal<PcoState>(request.cookies.get(PCO_STATE_COOKIE)?.value);
   const to = (q: Record<string, string>) => {
-    const res = NextResponse.redirect(`${origin}/setup?${new URLSearchParams({ ...(s ? { church: s.slug } : {}), ...q })}`);
+    const res = NextResponse.redirect(`${origin}/setup?${new URLSearchParams({ ...(s ? { church: s.slug } : {}), tab: 'connections', ...q })}`);
     res.cookies.set(PCO_STATE_COOKIE, '', { path: '/api/auth/pco', maxAge: 0 });
     return res;
   };
